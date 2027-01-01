@@ -47,9 +47,10 @@ Island about 650 by 770, today about 290 by 390. The rocks that stand in the sea
 - Secrets have no sign and no marker. One small reward each, never power that others need.
 - Must run on a phone: rooms you cannot see are not drawn or are streamed out.
 - No rows of beds. Our own shapes, never a copy of their rooms.
+- The rectangles in the table only say where and how big. No finished room is a plain box: each has its own outline, thick walls, and roofs at different heights, so it reads as one old castle from outside.
 
 ## Order
-1. **Grey walk-through.** The whole building and island in plain grey at true size, in its own place beside today's Hall, with simple light. Walk every loop, note the seconds. Pictures from eye height in each room and one from above, on the board. **Owner looks at it before any detail is built.**
+1. **Grey walk-through.** The whole building and island in plain grey at true size, in its own place beside today's Hall, with simple light. Walk every loop, note the seconds. Pictures from eye height in each room and one from above, on the board. One pass only, no polish, and no waiting: step 2 starts right after it (changed 2027-01-01, the owner finds the work too slow).
 2. Round hall, throne room, north cliff with the new start of a run, music.
 3. Library, shop, dining hall, garden.
 4. Corridor, dressing room, training yard, armoury, quiet room.
