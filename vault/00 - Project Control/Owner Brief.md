@@ -3,6 +3,8 @@ updated: 2026-12-31
 status: active, this is the job
 ---
 # Owner Brief
+
+> **What this game is, in the owner's words (2026-12-31):** Elden Ring Nightreign in Roblox, "like literally". "I don't want my game to feel like a Roblox game, but I want it to look like a Roblox game ... like it was made in Unreal Engine." Roblox bodies and chunky shapes, with the light, effects, weight, sound and finish of a big game. "There's a difference between a nice low poly and a trash low poly and an AI slop low poly." Mechanics, structure and mood follow Nightreign closely; names, creatures, story and art are our own.
 What the owner asked for on 2026-12-31, then how we do it.
 
 **Asked for**
