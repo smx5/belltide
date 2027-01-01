@@ -412,7 +412,7 @@ return function(hall, kit, racks, showWeapon)
 	end
 	fire(mid * CF(0.4, 3.2, 0.2), 6.8)
 	fire(mid * CF(0.2, 7.6, 0.1), 4.4)
-	lamp(mid * CF(0.6, 10, 1.4), rgb(255, 184, 100), 60, 6.4, true).Name = "Heart"
+	lamp(mid * CF(0.6, 10, 1.4), rgb(255, 184, 100), 60, 3.6, true).Name = "Heart"
 	lamp(mid * CF(0, 5, 0), rgb(255, 150, 60), 22, 1.4)
 	lamp(at(0, 24, 0), rgb(255, 190, 132), 60, 1.8) -- what the stone gives back
 	lamp(pol(318, 40, 26), MOON, 60, 1) -- and what the hole lets in
@@ -747,7 +747,7 @@ return function(hall, kit, racks, showWeapon)
 	box(V3(0.9, 1.3, 0.9), l * CF(5.8, 10.9, -4.2), rgb(255, 170, 96), M.Neon, { ghost = true, noshadow = true, name = "Wick" })
 	box(V3(1.3, 0.24, 1.3), l * CF(5.8, 11.7, -4.2), IRON, M.Metal, { ghost = true, name = "Lantern" })
 	box(V3(1.3, 0.24, 1.3), l * CF(5.8, 10.1, -4.2), IRON, M.Metal, { ghost = true, name = "Lantern" })
-	lamp(l * CF(4.6, 10, -6), rgb(255, 164, 96), 20, 1.8)
+	lamp(l * CF(4.6, 10, -6), rgb(255, 164, 96), 20, 0.7)
 	crate(l * CF(-9.4, 0, -3.4) * A(0, R(20), 0), 3.4)
 	crate(l * CF(-9, 3.4, -3.2) * A(0, R(-14), 0), 2.2)
 	barrel(l * CF(10.2, 0, -3.4), 1.5, 3.8)
@@ -766,10 +766,17 @@ return function(hall, kit, racks, showWeapon)
 	end
 	spot(at(-54, 46, -36).Position, e * V3(0, 0, -2), MOON, 60, 9, 40, true).Parent.Name = "Moon"
 	lamp(e * CF(0, 5, 0), rgb(130, 176, 240), 20, 1.1)
-	for i = 0, 2 do -- the moon has dust to shine on
-		local a0, a1 = at(-58, 50, -41).Position, e * V3(0, 0, 0)
-		local c = box(V3((a1 - a0).Magnitude, 5 + i * 3.4, 5 + i * 3.4), CFrame.lookAt((a0 + a1) / 2, a1) * A(0, R(90), 0), rgb(170, 198, 255), M.Neon, { round = CYL, ghost = true, noshadow = true, t = 0.95, name = "Shaft" })
-		c.CastShadow = false
+	local dust = box(V3(0.2, 0.2, 0.2), CFrame.new(at(-58, 50, -41).Position), MOON, M.SmoothPlastic, { ghost = true, noshadow = true, t = 1, name = "Shaft" }) -- the moon has dust to shine on
+	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+	a0.Parent, a1.Parent = dust, dust
+	a1.WorldPosition = e * V3(0, 0, 0)
+	for _, w in { { 9, 22 }, { 4, 12 } } do
+		local b = Instance.new("Beam")
+		b.Attachment0, b.Attachment1, b.FaceCamera, b.Width0, b.Width1 = a0, a1, true, w[1], w[2]
+		b.Texture, b.TextureMode, b.TextureSpeed = "rbxassetid://135507118763183", Enum.TextureMode.Stretch, 0
+		b.Color, b.LightEmission, b.LightInfluence = ColorSequence.new(rgb(170, 198, 255)), 1, 0
+		b.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.62), NumberSequenceKeypoint.new(0.75, 0.74), NumberSequenceKeypoint.new(1, 1) })
+		b.Parent = dust
 	end
 
 	---------------------------------------------------------------- south-west, first: a shelf of candles, one for everybody they know by name. Eleven are lit
@@ -789,7 +796,7 @@ return function(hall, kit, racks, showWeapon)
 			end
 		end
 	end
-	lamp(l * CF(0, 7, -5), rgb(255, 170, 100), 17, 1.5)
+	lamp(l * CF(0, 7, -5), rgb(255, 170, 100), 17, 0.7)
 	for i = 0, 3 do -- things left for them
 		box(V3(rnd(0.8, 1.6), rnd(0.4, 0.9), rnd(0.8, 1.4)), l * CF(-5 + i * 3.2, 0.4, -5 + rnd(-0.6, 0.6)) * A(0, rnd(0, 3), 0), tone(({ RED, BLUE, OAK, GREEN })[i + 1], 0.2), M.Fabric, { ghost = true, name = "Gift" })
 	end
@@ -841,7 +848,7 @@ return function(hall, kit, racks, showWeapon)
 		box(V3(0.9, 1.2, 0.9), c, q[3], M.Neon, { ghost = true, noshadow = true, t = 0.1, name = "Lantern" })
 		box(V3(1.1, 0.2, 1.1), c * CF(0, 0.7, 0), IRON, M.Metal, { ghost = true, name = "Lantern" })
 	end
-	lamp(l * CF(0, 9, -7), rgb(214, 214, 150), 20, 1.6)
+	lamp(l * CF(0, 9, -7), rgb(214, 214, 150), 20, 0.7)
 
 	---------------------------------------------------------------- south: the way out to the yard, and the fire everybody ends up at
 	l = pol(150, RAD)

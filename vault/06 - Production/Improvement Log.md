@@ -35,3 +35,4 @@ Newest first. One line for each round of the `improve-loop` skill. Nothing goes 
 | 2027-01-01 | The ring round a night fight was a row of blue slabs with glowing bars on top | One picture of cold mist of our own on 44 beams (`veil` in `tools/fx_textures.py`), joined without gaps, drifting. Pictures `arena-night-2027-01-01` |
 | 2027-01-01 | Found on the way: a Beam reads its picture turned by 90 degrees, so the sword streak had hard edges since it was made | Both pictures turned in the tool, with a line that says so |
 | 2027-01-01 | Hall: 25 lamps were bare glowing boxes | Iron cups with the game's own flame. Pictures `hall-door-2027-01-01` |
+| 2027-01-01 | Hall: green sky, pink band on the horizon, a moonbeam of glass boxes, the table fire washing the floor and Old Tobb white | Clock past sunset, darker air, one soft beam, weaker fire. Pictures `hall-inside-2027-01-01`, `hall-door-2027-01-01` |
