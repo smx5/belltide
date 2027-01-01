@@ -4,7 +4,7 @@ updated: 2026-12-31
 # Known Issues
 Worst first. Evidence in [[Audit v7]].
 
-1. **Boss fights are far too long with light hits.** By estimate 235 to 510 light hits, solo. Earlier the complaint was the opposite. Measure real fight times before touching numbers.
+1. **Boss fights are far too long with light hits.** By estimate 235 to 510 light hits, solo, **not counting heavies, crits or stance breaks**. Earlier the complaint was the opposite. Measure real fight times before touching numbers.
 2. **Night-two bosses may be harder than the final.** Per hit they need nearly as many, at a lower level. Check the curve.
 3. **A roll cancels almost any attack**, so attacks carry no risk.
 4. **No way to switch lock-on target** with a gamepad or on a phone.

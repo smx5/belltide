@@ -21,4 +21,4 @@ An attack is read from the **body, the weapon and the sound**, in that order. Ne
 Regular 3 to 6 s. Captain 30 to 60 s. Night boss 2.5 to 4 min. Final 5 to 8 min. Two or three stance breaks per night boss.
 
 ## A boss is hard because of its moves, not its health
-A delayed swing is fixed to a move and has a visible held pose. v7 delays 26% of swings at random: that cannot be learned, so it should go.
+A delayed swing is fixed to a move and has a visible held pose. v7 delays 26% of boss melee and slam openers at random. The glint still comes 0.36 s before the blow, but the wind-up misleads, so it should go.
