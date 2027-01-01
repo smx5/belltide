@@ -18,6 +18,7 @@ Newest first. One line for each round of the `improve-loop` skill. Nothing goes 
 ## How we work
 | Date | What went wrong | What changed |
 |---|---|---|
+| 2026-12-31 | The good modelling work of the first Belltide chat was not being used | Its scripts and pictures are in `reference-local/`, the method is in `blender-models` |
 | 2026-12-31 | New creatures were built from blocks: the Blender tools did not answer and nobody tried running Blender in the background | `blender-models` skill and a tested starter script |
 | 2026-12-31 | Studio was minimized, so nothing could be looked at and a wrong pose was called done | `tools/draw.js` draws the real poses from numbers, without the Studio window |
 | 2026-12-31 | Lessons from earlier chats never reached the builder | collected into one page in the Reference Library |

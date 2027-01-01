@@ -7,9 +7,27 @@ description: Make real 3D models in Blender for Belltide and bring them into Rob
 **Never build a creature, armour or weapon from Roblox blocks as the finished version.** Blocks are only for testing size and timing.
 
 ## What may be blocky
-- The owner's rule: people and anything shaped like a person keep the Roblox body. Their **armour, helmets, hair, cloth and weapons are modelled**, not boxes stuck on.
+- **Anything shaped like a person** (players, people, most mobs, human bosses) keeps the plain Roblox body, only taller, wider or smaller. No modelled hands or bodies. Simple clothes are drawn on as shirt and trousers pictures; the hat, hair, mask, armour pieces, cloak and weapon are modelled. Few pieces, each one clear. "I want my game to still feel like a Roblox game."
 - Beasts, dragons, constructs and strange things get a full model of their own.
 - Chunky and low-poly, few big shapes, a clear outline. Not smooth, not realistic.
+
+## The bar: what the owner already loved
+Earlier work on this game made two characters the owner called "amazing" and "immaculate", and said of the low-poly one "the low poly look is literally perfect". The scripts are in `reference-local/blender/` (on this computer only, never committed), pictures in `reference-local/pictures/`. **Look at the pictures before you model, and build with the same helpers instead of starting from nothing.**
+
+| Script | Use it for |
+|---|---|
+| `duchess.py`, `widow.py` | Full outfits: hat, hair in pointed strands, coat, belt, buckles, feather, blade. `duchess.py -- q` draws a picture in about 10 seconds |
+| `kit.py`, `wear.py` | The basics: shapes, cloth round a body, colour and shade baked into a texture |
+| `bosses.py`, `oaths.py`, `oathkit.py` | The bosses and class armour now in the game |
+| `arms.py`, `gear.py` | Weapons and single armour pieces |
+| `figures.py`, `clothes.py` | People and mobs, drawn clothes |
+| `flameatlas.py`, `fxart.py` | Effect pictures |
+
+Why they worked: one clear outline you know from far away (a wide hat, a long feather); sharp folded planes, not smooth blobs; three or four colours with one bright accent; shading baked into the texture; cloth, hair and feather on bones so they move; small true details (buckle, chain, stitching) in only a few places; a model sheet drawn first with front, side and back, and colours measured from it.
+
+What the owner did not like: modelled hands, shoulder pieces that swing about, the smoother version over the low-poly one, class armour that was "just parts on top of each other".
+
+These two characters are for learning the method. Make new designs and new names, and leave the two originals alone. Scripts write into `reference-local/blender/out` and `renders`.
 
 ## Running Blender
 It does not need to be open, and the Blender MCP tools are not needed. Run it in the background, which takes seconds:
