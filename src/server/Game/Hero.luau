@@ -1344,6 +1344,12 @@ end
 local Skill, Ult = {}, {}
 
 local HOOK = 62 -- studs the chain reaches
+local function missed(p) -- caught nothing: soon ready again
+	p.skillAt = math.min(p.skillAt, now() + 2)
+	local left = math.max(0, p.skillAt - now())
+	p.plr:SetAttribute("SkillAt", workspace:GetServerTimeNow() + left)
+	p.plr:SetAttribute("SkillCd", math.max(left, 0.1))
+end
 local function hook(p, aim)
 	local tok = begin(p, 0.5)
 	Hero.anim(p, "Throw", 1, 0)
@@ -1394,12 +1400,9 @@ local function hook(p, aim)
 			Ctx.fxTo(p.plr, "yank", wall.Position, 3)
 			return
 		end
-		Ctx.fx("chain", p.root, if wall then wall.Position else o + way * HOOK * 0.6) -- caught nothing: soon ready again
+		Ctx.fx("chain", p.root, if wall then wall.Position else o + way * HOOK * 0.6)
 		if Hero.relic(p, "h_wake") <= 0 then -- with that relic the wave has gone out all the same
-			p.skillAt = math.min(p.skillAt, now() + 2)
-			local left = math.max(0, p.skillAt - now())
-			p.plr:SetAttribute("SkillAt", workspace:GetServerTimeNow() + left)
-			p.plr:SetAttribute("SkillCd", math.max(left, 0.1))
+			missed(p)
 		end
 	end)
 end
@@ -1423,7 +1426,41 @@ function Skill.Blade(p, aim)
 		end)
 	end
 end
+local function undertow(p)
+	local rate = 1.25
+	local tok = begin(p, 1.45 / rate)
+	Hero.anim(p, "Whirl", rate, 0)
+	p.armorUntil = now() + 1.1
+	later(p, tok, 0.34, function()
+		local reach = if Hero.relic(p, "h_long") > 0 then 36 else 24
+		Ctx.fx("undertow", p.root, reach)
+		eachFoe(p.root.Position, reach, function(e)
+			if not e.big and not e.def.boss and not e.def.dummy then
+				Ctx.Foes_.unfoot(e, 1.2)
+				Hero.drag(e, p.root.Position, 0.3)
+			end
+		end)
+		if Hero.relic(p, "h_warm") > 0 then
+			for _, q in Hero.living() do
+				if (q.root.Position - p.root.Position).Magnitude < 42 then
+					Hero.heal(q, q.max * 0.22)
+				end
+			end
+		end
+	end)
+	for i, t in Clips.Whirl.hits do
+		later(p, tok, t / rate + 0.06, function() -- just after the blade, so that the dragged are there
+			eachFoe(p.root.Position, 12, function(e)
+				Ctx.Foes_.hurt(e, Hero.damageFor(p, 0.45 + 0.15 * i, e, true), if i == 3 then 50 else 20, p, { heavy = i == 3 })
+			end)
+		end)
+	end
+end
 function Skill.Bastion(p)
+	if D.NewKit.Bastion then
+		undertow(p)
+		return
+	end
 	local tok = begin(p, 0.75)
 	Hero.anim(p, "Bulwark", 1, 0)
 	local long = if Hero.relic(p, "h_long") > 0 then 11 else 6
@@ -1480,7 +1517,7 @@ function Skill.Oracle(p)
 end
 local function thornmark(p, aim)
 	local tok = begin(p, 0.5)
-	p.iUntil, p.grace = now() + 0.6, now() + 1
+	p.iUntil, p.grace = math.max(p.iUntil, now() + 0.6), math.max(p.grace, now() + 1)
 	Hero.anim(p, "DashSlash", 1.25, 0)
 	local seen = {}
 	for i = 0, 10 do -- runs on past the dash: the server sees the player arrive late
@@ -1496,14 +1533,28 @@ local function thornmark(p, aim)
 				end
 				if Hero.relic(p, "h_cold") > 0 then
 					Ctx.Foes_.gather(e, "Frost", 3, p)
+					if e.hp <= 0 or e.invuln then
+						return
+					end
+				end
+				if now() >= e.markUntil then
+					e.spot = nil
+				end
+				if not e.spot and now() >= (e.spotRest or 0) then
+					e.spot = e.max * (if e.def.boss then D.Mark.boss elseif e.def.elite then D.Mark.elite else D.Mark.foe)
 				end
 				e.markUntil = now() + D.Mark.last
-				e.spot = e.max * (if e.def.boss then D.Mark.boss elseif e.def.elite then D.Mark.elite else D.Mark.foe)
 				Ctx.fx("marked", e.model, D.Mark.last)
 			end)
 		end)
 	end
-	if Hero.relic(p, "h_more") > 0 then
+	if Hero.relic(p, "h_more") <= 0 then -- with that relic the arrows have flown all the same
+		task.delay(0.7, function()
+			if not next(seen) and p.plr.Parent then
+				missed(p)
+			end
+		end)
+	else
 		later(p, tok, 0.45, function()
 			local dir = aimDir(p, aim, p.root.Position + Vector3.new(0, 1.2, 0))
 			for i = -4, 4 do

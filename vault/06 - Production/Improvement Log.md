@@ -3,6 +3,7 @@ Newest first. One line for each round of the `improve-loop` skill. Nothing goes 
 
 | Date | Area | Weakest thing | What we tried | Before, after | Kept? |
 |---|---|---|---|---|---|
+| 2027-01-01 | Bastion's skill | a ward, pressed once | a whirl that drags small foes in, after Nightreign | the whirl first carried him 9 studs away from the foes he had pulled; now he stands | yes, **not seen** |
 | 2027-01-01 | Ranger's skill | a press-once volley | a dash that marks a weak spot, after Nightreign | the first version missed most dashes: the server stopped looking before the player arrived there. Now 18 of 18 | yes, **not seen** |
 | 2027-01-01 | Vesper fight length | nobody knows it | a scripted player, twice; in a run the night removed the boss before the end, in the test zone the script was too clumsy | no usable time | dropped, a person has to fight him |
 | 2027-01-01 | Blade's skill | a press-once dash, like everybody's | a hook that pulls, after Nightreign | distances in Current State | yes, **not seen** |

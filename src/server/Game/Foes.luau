@@ -237,6 +237,7 @@ end
 Foes.stagger = stagger
 function Foes.unfoot(e, dur) -- off its feet for a moment. One that already stands open stays open
 	local crit, till = e.crit, e.staggerUntil
+	dur = math.max(dur, till - now())
 	stagger(e, dur, "Stagger", false)
 	if till > now() then
 		e.crit, e.staggerUntil = crit, math.max(till, e.staggerUntil)
@@ -409,6 +410,7 @@ function Foes.hurt(e, amt, poise, p, o)
 			e.spot -= amt
 			if e.spot <= 0 then
 				e.spot, e.markUntil = nil, 0
+				e.spotRest = if e.def.boss then t + D.Mark.rest else 0
 				Ctx.fx("unmarked", e.model, true)
 				local poise = e.poise
 				Foes.unfoot(e, if e.big then 2 else 1.3)

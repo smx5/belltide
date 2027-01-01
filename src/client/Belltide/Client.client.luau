@@ -518,6 +518,9 @@ function Do.art()
 end
 local SK = { Blade = { "DashSlash", 1.1, 0.6 }, Bastion = { "Bulwark", 1, 0.75 }, Oracle = { "Plant", 1.6, 0.9 }, Ranger = { "Bow1", 1.2, 0.55 } }
 local UL = { Blade = { "LeapSlam", 1.1, 1.5 }, Bastion = { "Roar", 1.6, 1.1 }, Oracle = { "CastBig", 1.15, 1.3 }, Ranger = { "BowUp", 1.2, 1 } }
+if D.NewKit.Bastion then
+	SK.Bastion = { "Whirl", 1.25, 1.16 }
+end
 if D.NewKit.Ranger then
 	SK.Ranger = { "DashSlash", 1.25, 0.5 }
 end
@@ -541,6 +544,9 @@ local function special(kind, tab)
 	send(kind, a)
 	start(s[1], s[2], s[3], dir, t, 6)
 	faceNow(dir)
+	if h == "Bastion" and kind == "skill" then
+		act.steps = nil -- he stands, they come to him
+	end
 	if h == "Blade" and not hooks then
 		crescent(s[1], if kind == "ult" then 0.95 else 0.33, 12, D.Colors.gold)
 	end
@@ -1657,6 +1663,12 @@ Fx.proj, Fx.projEnd, Fx.ring, Fx.cancel = Vfx.proj, Vfx.projEnd, Vfx.wave, Vfx.c
 function Fx.ward(r, dur)
 	if r then
 		Vfx.ward(r, dur)
+	end
+end
+function Fx.undertow(r, reach)
+	if r then
+		Vfx.ring(r.Position, 0, reach, 0.34, Color3.fromRGB(190, 178, 156))
+		Audio.play("swingBig", r, 0.7, 1.2)
 	end
 end
 function Fx.ultcast(r, color)
