@@ -1539,6 +1539,7 @@ end
 local mend
 local Verse = {}
 function Verse.ring(p, at) -- two of salt and a star: water bursts up in a ring, then in the middle
+	Ctx.fx("swell", at, 3, 15, 2.8, 0.1, 0.05, 0.5)
 	for i = 0, 6 do
 		task.delay(if i == 6 then 0.42 else i * 0.05, function()
 			local a = i * 1.047
@@ -1573,8 +1574,13 @@ function Verse.sun(p, at) -- three stars: one great one
 	end)
 end
 function Verse.curse(p, at, el, n) -- an element among them: it bursts, and every foe there is full of it
-	Ctx.fx("comet", at, 13, D.Elements[el].color, 0.4)
+	if el ~= "Storm" then
+		Ctx.fx("comet", at, 13, D.Elements[el].color, 0.4)
+	end
 	task.delay(0.4, function()
+		if el == "Storm" then
+			Ctx.fx("strike", at, 46)
+		end
 		eachFoe(at, 13, function(e)
 			Ctx.Foes_.hurt(e, Hero.damageFor(p, 1.8 + 0.6 * n, e, true), 40, p, { heavy = true, chain = true })
 			if e.hp <= 0 then

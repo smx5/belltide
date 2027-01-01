@@ -1744,6 +1744,7 @@ function Fx.hurt(r)
 end
 Fx.boom, Fx.comet, Fx.geyser, Fx.bell, Fx.arrows, Fx.tide, Fx.zap, Fx.burst = Vfx.boom, Vfx.comet, Vfx.geyser, Vfx.bell, Vfx.arrows, Vfx.tide, Vfx.zap, Vfx.burst
 Fx.blast, Fx.refuge, Fx.song, Fx.take = Vfx.blast, Vfx.refuge, Vfx.song, Vfx.take
+Fx.swell, Fx.strike = Vfx.swell, Vfx.strike
 Fx.proj, Fx.projEnd, Fx.ring, Fx.cancel = Vfx.proj, Vfx.projEnd, Vfx.wave, Vfx.cancel
 function Fx.ward(r, dur)
 	if r then

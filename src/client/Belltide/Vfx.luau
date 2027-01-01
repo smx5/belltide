@@ -840,11 +840,80 @@ function V.take(from, root, color) -- a trace drawn off a foe into the hand
 		m.Position = from:Lerp(root.Position, k * k) + Vector3.new(0, math.sin(k * 3.14) * 3, 0)
 	end)
 end
-function V.song(at, r)
-	for i = 0, 2 do
-		task.delay(i * 0.16, V.ring, at, 1, r * (0.4 + i * 0.3), 0.9, D.Colors.sea, 14)
+-- a closed wall of water: stands up at r0, waits, then runs out to r1 and sinks. high in studs, the times in seconds
+function V.swell(at, r0, r1, high, rise, hold, run)
+	at = floor(at)
+	local n, list, t0, c = 40, {}, os.clock(), nil
+	for i = 1, n do
+		list[i] = { part(Vector3.one, CFrame.new(at), Color3.fromRGB(16, 70, 84), Enum.Material.SmoothPlastic), part(Vector3.one, CFrame.new(at), Color3.fromRGB(190, 220, 216), Enum.Material.SmoothPlastic) }
 	end
-	V.emit("glow", at + Vector3.new(0, 2, 0), 50, D.Colors.sea, 2)
+	local wide = 2 * math.tan(math.pi / n)
+	c = RunService.PreRender:Connect(function()
+		local t = os.clock() - t0
+		local out_ = math.clamp((t - rise - hold) / run, 0, 1)
+		if out_ >= 1 then
+			c:Disconnect()
+			for _, q in list do
+				q[1]:Destroy()
+				q[2]:Destroy()
+			end
+			return
+		end
+		local up = math.sin(math.clamp(t / math.max(rise, 0.01), 0, 1) * math.pi / 2)
+		local r = r0 + (r1 - r0) * (1 - (1 - out_) ^ 2)
+		local h = high * up * (1 - out_ ^ 2 * 0.85)
+		local tilt = CFrame.Angles(-0.2 - 0.6 * out_, 0, 0)
+		for i, q in list do
+			local a = i / n * 6.2832
+			local crest = a * 3 + t * 5 -- three swells run round the ring
+			local tall, slope = math.max(0.1, h * (0.88 + 0.12 * math.sin(crest))), h * 0.36 * math.cos(crest) / r
+			local cf = CFrame.new(at) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -r) * tilt
+			q[1].Size, q[1].CFrame = Vector3.new(r * wide + 0.08, tall, 0.7 + h * 0.12), cf * CFrame.new(0, tall / 2, 0)
+			q[2].Size, q[2].CFrame = Vector3.new(r * wide + 0.2, 0.2 + h * 0.07, 1 + h * 0.16), cf * CFrame.new(0, tall, -0.15) * CFrame.Angles(0, 0, -math.atan(slope))
+			q[1].Transparency, q[2].Transparency = out_ ^ 3, out_ ^ 3
+		end
+	end)
+	task.delay(rise + hold, function()
+		for i = 1, 8 do
+			local a = i * 0.785
+			V.emit("drop", at + Vector3.new(math.cos(a) * r0, high * 0.7, math.sin(a) * r0), 8, D.Colors.sea, 1.3)
+		end
+		Audio.play("splash", at, 0.8)
+	end)
+end
+-- lightning out of the sky: one jagged bolt with branches, gone at once
+function V.strike(at, high)
+	at = floor(at)
+	local pale = Color3.fromRGB(206, 226, 255)
+	local function bolt(a, b, n, w, far)
+		local prev, mid = a, nil
+		for i = 1, n do
+			local p = a:Lerp(b, i / n) + (if i < n then Vector3.new(math.random() - 0.5, 0, math.random() - 0.5) * far else Vector3.zero)
+			local s = part(Vector3.new(w, w, (p - prev).Magnitude + w), CFrame.lookAt(prev:Lerp(p, 0.5), p), pale, Enum.Material.Neon, 0)
+			task.delay(0.1, tween, s, 0.08, { Transparency = 1 })
+			Debris:AddItem(s, 0.2)
+			if i == n // 2 then
+				mid = p
+			end
+			prev = p
+		end
+		return mid
+	end
+	local mid = bolt(at + Vector3.new(5, high, 3), at, 8, 0.5, 8)
+	for i = 1, 3 do
+		local a = i * 2.1 + math.random()
+		bolt(mid, mid + Vector3.new(math.cos(a) * 11, -8 - i * 3, math.sin(a) * 11), 4, 0.25, 4)
+	end
+	V.emit("flash", at + Vector3.new(0, 1, 0), 2, pale, 1.6)
+	V.skirt(at, 9, Color3.fromRGB(120, 116, 112))
+	V.debris(at, 6, 7)
+	V.scar(at, 6)
+	light(at + Vector3.new(0, 5, 0), pale, 60, 0.25)
+	Audio.play("zap", at, 0.8)
+	Audio.play("boom", at, 1.2)
+end
+function V.song(at, r)
+	V.swell(at, 8, r, 5, 0.4, 0.3, 0.55)
 	light(at + Vector3.new(0, 4, 0), D.Colors.sea, 60, 1)
 	Audio.play("bell2", at, 0.6)
 	Audio.play("shimmer", at, 0.8)
@@ -859,12 +928,20 @@ function V.blast(from, way, len, k)
 		task.delay(i * 0.035, function()
 			local at = floor(from + way * len * (i / 4.4))
 			V.emit("flash", at + Vector3.new(0, 1.5 + i * 0.5, 0), 4, hot, r * (0.8 + i * 0.2))
+			if k > 0.5 then -- held: it opens into a cone
+				local side = way:Cross(Vector3.yAxis) * i * 1.5
+				V.emit("flash", at + side + Vector3.new(0, 1.5, 0), 3, hot, r * (0.6 + i * 0.2))
+				V.emit("flash", at - side + Vector3.new(0, 1.5, 0), 3, hot, r * (0.6 + i * 0.2))
+			end
 			V.emit("smoke", at + Vector3.new(0, 1 + i * 0.4, 0), 10, Color3.fromRGB(84, 74, 72), r * (0.5 + i * 0.12))
 			V.debris(at, 6 + 5 * k, 6)
 			if i % 2 == 0 then
 				V.scar(at, 4 + i * 0.8 + 2 * k)
 			end
 		end)
+	end
+	if k > 0.5 then
+		V.skirt(floor(from), 7, Color3.fromRGB(122, 112, 104))
 	end
 	light(hand, hot, 40 + 20 * k, 0.35)
 	local near = math.clamp(1 - (workspace.CurrentCamera.CFrame.Position - from).Magnitude / 150, 0, 1)
