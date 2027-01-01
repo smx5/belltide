@@ -102,6 +102,15 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 
 **Checked:** a run starts; the book of enemies opens and lists the six bosses only.
 
+## Night of 2027-01-01: blows, ground slam, light (saved as version 64, not published)
+- Blows judged frame by frame in a night fight. Art director: heavy blow, boss slam, ring and the inside of the hall are good enough to show. The light blow got brighter orange sparks after that verdict and has not been judged again.
+- The sword streak's picture had been lying across since it was made (a Beam reads it turned by 90 degrees). Now one soft edge, gone in 0.15 s.
+- Boss slams no longer leave a white pillar. The bell maul's mouth is dull bronze.
+- The ring round a night fight is a veil of cold mist. Measured closed at radius 500, 300, 190 and 123.
+- Hall: flames in iron cups instead of 25 glowing boxes, night sky without green, soft moonbeam, weaker table fire. The moonbeam was dimmed once more at the end: not looked at since.
+- Ranger's miss costs 5 s (measured), Bastion's Millstone: moved 0.0 and pulled the foes (measured).
+- Not seen by anybody yet: the looks of hook, mark and whirl. Nobody has tested with two players.
+
 ## Next step
 Read first: the top of [[Owner Brief]], and "No sheet, no model" and "What is one piece and what is separate" in the `blender-models` skill. Tool: `tools/model_check.py`. No Bellhound, Tocsin, Warden, Mourner or Walker models.
 **Needs the Studio window open (not minimized): 1, 2 and 3.**

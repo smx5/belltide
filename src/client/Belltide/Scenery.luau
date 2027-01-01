@@ -317,14 +317,16 @@ local function tideWall(dt, pos)
 	local x, z, r = Hud.tideNow()
 	local off = Vector3.new(pos.X - x, 0, pos.Z - z)
 	local show = state:GetAttribute("Phase") == "day" and not inHall() and math.abs(off.Magnitude - r) < 520
-	local count = if show then math.min(N, math.floor(6.283 * r / W) + 1) else 0
+	local wide = if r < 520 then math.max(W, 6.283 * r / N) else W -- near by, the ring is always closed: the pieces stretch
+	local count = if show then math.clamp(math.ceil(6.283 * r / wide - 0.01), 1, N) else 0
 	for i = 1, N do
 		veil[i].Enabled = i <= count
 	end
 	if not show then
 		return
 	end
-	local da = if count < N then 6.283 / count else W / r
+	local da = if r < 520 then 6.283 / count else W / r
+	local tile = da * r / 104 -- how much of the picture one piece shows
 	local first = math.floor(math.atan2(off.Z, off.X) / da) - count // 2
 	for i = 0, count do
 		local n = first + i
@@ -335,7 +337,8 @@ local function tideWall(dt, pos)
 		local along = Vector3.new(-math.sin(a), 0, math.cos(a))
 		post[i].CFrame = CFrame.fromMatrix(Vector3.new(px, g + TALL / 2 - 4, pz), along, Vector3.yAxis)
 		if i > 0 then
-			veil[i]:SetTextureOffset(((n - 1) * 0.25 + phase * 0.02) % 1)
+			veil[i].TextureLength = tile
+			veil[i]:SetTextureOffset(((n - 1) * tile + phase * 0.02) % 1)
 		end
 	end
 end

@@ -775,7 +775,7 @@ return function(hall, kit, racks, showWeapon)
 		b.Attachment0, b.Attachment1, b.FaceCamera, b.Width0, b.Width1 = a0, a1, true, w[1], w[2]
 		b.Texture, b.TextureMode, b.TextureSpeed = "rbxassetid://135507118763183", Enum.TextureMode.Stretch, 0
 		b.Color, b.LightEmission, b.LightInfluence = ColorSequence.new(rgb(170, 198, 255)), 1, 0
-		b.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.62), NumberSequenceKeypoint.new(0.75, 0.74), NumberSequenceKeypoint.new(1, 1) })
+		b.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.82), NumberSequenceKeypoint.new(0.75, 0.86), NumberSequenceKeypoint.new(1, 1) })
 		b.Parent = dust
 	end
 

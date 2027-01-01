@@ -39,7 +39,7 @@ function Grit.throw(kind, pos, dir, n, speed, wide, floor, color, big)
 		if stone then
 			p.Size = V3(0.6 + math.random() * 0.5, 0.4 + math.random() * 0.4, 0.7 + math.random() * 0.6) * big * (0.4 + math.random() * 0.6)
 		end
-		table.insert(live, { turn = if stone then CFrame.Angles(math.random() * 6, math.random() * 6, 0) else nil, spin = 4 + math.random() * 9, p = p, at = pos, v = v, t = 0, life = if spark then 0.35 + math.random() * 0.3 else 0.9, spark = spark, floor = floor, fat = if spark then 0.1 + math.random() * 0.05 else 0.05 + math.random() * 0.07 })
+		table.insert(live, { turn = if stone then CFrame.Angles(math.random() * 6, math.random() * 6, 0) else nil, spin = 4 + math.random() * 9, p = p, at = pos, v = v, t = 0, life = if spark then 0.42 + math.random() * 0.3 else 0.9, spark = spark, floor = floor, fat = if spark then 0.12 + math.random() * 0.05 else 0.05 + math.random() * 0.07 })
 	end
 end
 RunService.PostSimulation:Connect(function(dt)
@@ -72,8 +72,8 @@ RunService.PostSimulation:Connect(function(dt)
 			local fat = g.fat * (if g.spark then 0.4 + 0.6 * f else 1)
 			g.p.Size = V3(fat, fat, math.clamp(s * (if g.spark then 0.03 else 0.018), fat, 1.3))
 			g.p.CFrame = if s > 0.1 then CFrame.lookAlong(g.at, g.v / s, if math.abs(g.v.Y / s) > 0.98 then Vector3.xAxis else Vector3.yAxis) else CFrame.new(g.at)
-			if g.spark and f < 0.45 then
-				g.p.Color = Color3.fromRGB(214, 70, 24) -- cooling
+			if g.spark and f < 0.3 then
+				g.p.Color = Color3.fromRGB(226, 88, 26) -- cooling
 			end
 			i += 1
 		end

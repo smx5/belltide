@@ -21,3 +21,4 @@ Worst first. Evidence in [[Audit v7]].
 15. **Revive bars** have never been tried with two players.
 - Ranger's dash (Thornmark) shows a sword cut and swing sound even with a bow in the hand.
 - Bell maul: its dull mouth was set on the model in the place. `Tailor` still makes it glow if the weapon is ever built again.
+- Hall entrance: the ivy on the garden arch is a row of green boulders. It is part of the arch's own model, so it needs a new arch from Blender: flat leaves, hanging strands, dark olive, a quarter of the stone.

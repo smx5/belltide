@@ -442,7 +442,7 @@ function V.contact(pos, dir, i, k, plate, stuff)
 			Grit.throw("spark", pos, side, 11, 46, 0.34, ground)
 			Grit.throw("spark", pos, side * Vector3.new(-1, 1, -1), 11, 46, 0.34, ground)
 		else
-			Grit.throw("spark", pos, dir, if i > 1 then 22 else 16, if i > 1 then 46 else 34, 0.34, ground)
+			Grit.throw("spark", pos, dir + Vector3.yAxis * 0.35, if i > 1 then 22 else 18, if i > 1 then 46 else 40, 0.34, ground)
 		end
 		light(pos, Color3.fromRGB(255, 170, 90), if i > 1 then 16 else 10, 0.09)
 	else
