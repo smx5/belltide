@@ -36,3 +36,5 @@ status: active
 
 ## Usage
 16. Follow the `model-routing` skill: Sonnet 5.6 reads and researches, Opus 5.6 thinks, builds and judges. Effort is always medium. Independent jobs run side by side.
+17. Use the line map in [[System Inventory]]. Read one section of a long page, not the page. An audit covers only what changed since the last one.
+18. [[Known Issues]] is the live list. [[Audit v7]] is a frozen snapshot: do not read it at the start of a chat.
