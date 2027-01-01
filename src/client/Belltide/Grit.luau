@@ -34,12 +34,12 @@ function Grit.throw(kind, pos, dir, n, speed, wide, floor, color, big)
 		local spark, stone = kind == "spark", kind == "stone"
 		p.Shape = if stone then Enum.PartType.CornerWedge else Enum.PartType.Block
 		p.Material = if spark then Enum.Material.Neon elseif stone then Enum.Material.Slate else Enum.Material.SmoothPlastic
-		p.Color = if spark then Color3.fromRGB(255, 186 - math.random(0, 50), 84) else color
+		p.Color = if spark then Color3.fromRGB(255, 128 - math.random(0, 36), 40) else color
 		p.Transparency = 0
 		if stone then
 			p.Size = V3(0.6 + math.random() * 0.5, 0.4 + math.random() * 0.4, 0.7 + math.random() * 0.6) * big * (0.4 + math.random() * 0.6)
 		end
-		table.insert(live, { turn = if stone then CFrame.Angles(math.random() * 6, math.random() * 6, 0) else nil, spin = 4 + math.random() * 9, p = p, at = pos, v = v, t = 0, life = if spark then 0.28 + math.random() * 0.42 else 0.9, spark = spark, floor = floor, fat = if spark then 0.07 + math.random() * 0.05 else 0.05 + math.random() * 0.07 })
+		table.insert(live, { turn = if stone then CFrame.Angles(math.random() * 6, math.random() * 6, 0) else nil, spin = 4 + math.random() * 9, p = p, at = pos, v = v, t = 0, life = if spark then 0.35 + math.random() * 0.3 else 0.9, spark = spark, floor = floor, fat = if spark then 0.1 + math.random() * 0.05 else 0.05 + math.random() * 0.07 })
 	end
 end
 RunService.PostSimulation:Connect(function(dt)
@@ -70,7 +70,7 @@ RunService.PostSimulation:Connect(function(dt)
 			local s = g.v.Magnitude
 			local f = 1 - g.t / g.life
 			local fat = g.fat * (if g.spark then 0.4 + 0.6 * f else 1)
-			g.p.Size = V3(fat, fat, math.clamp(s * (if g.spark then 0.022 else 0.018), fat, 1.3))
+			g.p.Size = V3(fat, fat, math.clamp(s * (if g.spark then 0.03 else 0.018), fat, 1.3))
 			g.p.CFrame = if s > 0.1 then CFrame.lookAlong(g.at, g.v / s, if math.abs(g.v.Y / s) > 0.98 then Vector3.xAxis else Vector3.yAxis) else CFrame.new(g.at)
 			if g.spark and f < 0.45 then
 				g.p.Color = Color3.fromRGB(214, 70, 24) -- cooling

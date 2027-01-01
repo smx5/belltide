@@ -171,7 +171,7 @@ local ARM = {
 	Key={tip=5.9,brass="cea254",edge="e2ece8",glow="ffba50",iron="3e4a52",steel="96a4aa",wrap="784228"},
 	Harpoon={tip=5.6,edge="b0b8ba",iron="5c626a",rope="a69470",wood="684e3a"},
 	Crook={tip=4.9,bell="8e703e",cloth="60487a",dark="262028",wood="584846"},
-	BellMaul={tip=5.8,a="b0803e",b="6c4e30",dark="2e303c",glow="ffb046",patina="5a9682",rope="ceb07a"},
+	BellMaul={tip=5.8,a="b0803e",b="6c4e30",dark="2e303c",glow="70280c",patina="5a9682",rope="ceb07a"},
 	Coffer={brass="d6a654",glow="ffce6e",iron="464a5c",red="78222e",wood="7a4e34",woodd="543428"},
 }
 local function piece(t, c)

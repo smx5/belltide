@@ -436,7 +436,14 @@ function V.contact(pos, dir, i, k, plate, stuff)
 	local ground = floor(pos).Y
 	V.emit("contact", pos, 1, Color3.fromRGB(255, 232, 196), (if i > 1 then 1.3 else 1) * k * (if plate then 1 else 0.75))
 	if plate then
-		Grit.throw("spark", pos, dir, if i > 1 then 20 else 10, if i > 1 then 46 else 34, 0.34, ground)
+		pos += (workspace.CurrentCamera.CFrame.Position - pos).Unit * 0.5 -- out of the armour
+		if dir.Y < -0.1 then -- a blow from above glances off to both sides
+			local side = workspace.CurrentCamera.CFrame.RightVector + Vector3.yAxis * 0.45
+			Grit.throw("spark", pos, side, 11, 46, 0.34, ground)
+			Grit.throw("spark", pos, side * Vector3.new(-1, 1, -1), 11, 46, 0.34, ground)
+		else
+			Grit.throw("spark", pos, dir, if i > 1 then 22 else 16, if i > 1 then 46 else 34, 0.34, ground)
+		end
 		light(pos, Color3.fromRGB(255, 170, 90), if i > 1 then 16 else 10, 0.09)
 	else
 		Grit.throw("drop", pos, dir, if i > 1 then 16 else 8, if i > 1 then 30 else 22, 0.4, ground, stuff.color)

@@ -8,7 +8,7 @@ local STREAK = "rbxassetid://140563570638162"
 local me = game:GetService("Players").LocalPlayer
 local all = {}
 -- how far out along the blade, how wide against its length, how clear at its best, glow, towards white
-local LAYERS = { { 0.985, 0.045, 0, 1, 0.7 }, { 0.9, 0.2, 0.5, 0.55, 0.25 }, { 0.72, 0.34, 0.8, 0.2, 0 } }
+local LAYERS = { { 0.985, 0.045, 0, 1, 0.7 }, { 0.93, 0.13, 0.72, 0.5, 0.2 } }
 
 function Ribbon.new(w, color)
 	local self = setmetatable({ blades = {}, color = color, on = false, heavy = false, held = false, parts = {} }, Ribbon)
@@ -22,7 +22,7 @@ end
 function Ribbon:blade(w)
 	local tip, hilt = w:FindFirstChild("Tip"), w:FindFirstChild("Hilt")
 	if tip and hilt then
-		table.insert(self.blades, { w = w, tip = tip, hilt = hilt, pts = {}, layers = { {}, {}, {} }, used = 0 })
+		table.insert(self.blades, { w = w, tip = tip, hilt = hilt, pts = {}, layers = { {}, {} } })
 	end
 end
 function Ribbon:destroy()
@@ -34,7 +34,7 @@ function Ribbon:destroy()
 				s.b:Destroy()
 			end
 		end
-		b.layers = { {}, {}, {} }
+		b.layers = { {}, {} }
 	end
 	all[self.blades[1] and self.blades[1].w or 0] = nil
 	self.blades = {}
@@ -59,13 +59,13 @@ local function frame(at, dir)
 	return CFrame.fromMatrix(at, dir, z:Cross(dir), z)
 end
 function Ribbon:step(dt, eye)
-	local life = if self.heavy then 0.2 else 0.15
+	local life = 0.15
 	for _, b in self.blades do
 		local pts = b.pts
 		local tip, hilt = b.tip.WorldPosition, b.hilt.WorldPosition
 		local last = pts[#pts]
 		for i = #pts, 1, -1 do
-			pts[i].age += if self.held then dt * 0.3 else dt -- while the blow hangs, so does its mark
+			pts[i].age += if self.held then dt * 0.6 else dt -- while the blow hangs, so does its mark
 			if pts[i].age > life then
 				table.remove(pts, i)
 			end
@@ -103,12 +103,12 @@ function Ribbon:step(dt, eye)
 				local blade = q.tip - q.hilt
 				local face = blade:Cross(chord)
 				local open = if li == 1 or face.Magnitude < 0.01 then 1 else 0.22 + 0.78 * math.abs(face.Unit:Dot((p1 - eye).Unit))
-				local w = blade.Magnitude * l[2] * open * (if self.heavy then 1.35 else 1)
+				local w = math.min(blade.Magnitude, 9) * l[2] * open * (if self.heavy then 1.8 else 1)
 				local f0, f1 = p.age / life, q.age / life
 				s.beam.Width0, s.beam.Width1 = w * (1 - f0 * 0.75), w * (1 - f1 * 0.75)
 				s.beam.Transparency = NumberSequence.new(1 - (1 - l[3]) * (1 - f0) ^ 1.3, 1 - (1 - l[3]) * (1 - f1) ^ 1.3)
-				local c = if self.heavy then self.color:Lerp(Color3.fromRGB(255, 196, 128), 0.4) else self.color
-				s.beam.Color = ColorSequence.new(c:Lerp(WHITE, l[5]))
+				local c = if self.heavy then self.color:Lerp(Color3.fromRGB(255, 190, 112), 0.8) else self.color
+				s.beam.Color = ColorSequence.new(c:Lerp(WHITE, l[5] * (if self.heavy then 0.45 else 1)))
 				s.beam.Enabled = true
 			end
 			for i = used + 1, #list do

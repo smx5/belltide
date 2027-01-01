@@ -249,6 +249,9 @@ function Rigs.start()
 				end
 				if e.ribbon then
 					local held = os.clock() < r.freeze
+					if on and m:GetScale() > 1.6 and (r.name == "Great3" or r.name == "LeapSlam" or r.name == "GreatFall") then
+						on = false -- a giant's weapon comes straight down at you: its streak stands in the sky like a pillar
+					end
 					e.ribbon.on, e.ribbon.held = on and d < 160, held
 					if on then
 						e.ribbon.heavy = r.name:match("H$") ~= nil or r.name:match("3$") ~= nil or r.name == "Whirl" or r.name == "LeapSlam" or r.name == "GreatFall"

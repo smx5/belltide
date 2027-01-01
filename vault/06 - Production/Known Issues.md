@@ -19,3 +19,5 @@ Worst first. Evidence in [[Audit v7]].
 13. **Very large files:** Hud and Client are over 2,000 lines each.
 14. (fixed 2027-01-01: waking inside the Keep's floor; several levels lost for one death)
 15. **Revive bars** have never been tried with two players.
+- Ranger's dash (Thornmark) shows a sword cut and swing sound even with a bow in the hand.
+- Bell maul: its dull mouth was set on the model in the place. `Tailor` still makes it glow if the weapon is ever built again.
