@@ -292,14 +292,16 @@ D.Enemies = {
 
 	------------------------------------------------------------- night bosses
 	VesperKnight = { name = "Vesper Knight, the First Dusk", weapon = "Greatsword", stance = "great", boss = true, music = "boss1", color = D.Colors.violet,
-		hp = 23800, dmg = 122, speed = 17, poise = 430, tolls = 900, scale = 2.15, attacks = {
-		a { clip = "Great1", next = "Great2", then_ = "Great3", kind = "melee", range = 17, reach = 19, arc = 150, hold = 0.26, cd = 1.5, w = 3 },
-		a { clip = "Great3", kind = "slam", range = 21, radius = 15, ahead = 12, hold = 0.45, cd = 2, dmg = 1.3, heavy = true, w = 2 },
-		a { clip = "LeapSlam", kind = "leap", range = 90, min = 22, radius = 18, hold = 0.12, cd = 4, dmg = 1.35, heavy = true, w = 3 },
-		a { clip = "DashSlash", kind = "dash", range = 70, min = 18, reach = 17, arc = 160, hold = 0.52, cd = 3.4, dmg = 1.15, w = 3, unblock = true },
-		a { clip = "SwordH", kind = "wave", range = 90, min = 14, hold = 0.36, cd = 3, dmg = 0.9, w = 2, phase = 2, count = 3 },
-		a { clip = "Plant", kind = "ring", range = 60, hold = 0.35, cd = 6, dmg = 1.1, w = 2, phase = 2 },
-		a { clip = "Ascend", kind = "skyfall", range = 160, min = 14, radius = 20, count = 1, cd = 16, dmg = 1.2, w = 2, phase = 2 } } },
+		hp = 23800, dmg = 122, speed = 17, poise = 430, tolls = 900, scale = 2.15, opener = "ring", attacks = {
+		-- lock: how long before the blow it stops turning. rest: how long it stands open afterwards. fx "cleave": steel and stone, no magic. Magic is for the second half
+		a { clip = "Great1", next = "Great2", then_ = "Great3", kind = "melee", range = 17, reach = 19, arc = 150, hold = 0.26, cd = 1.5, w = 3, lock = 0.3, rest = 1.5 },
+		a { clip = "GreatFall", kind = "slam", range = 21, radius = 11, ahead = 13, hold = 0.8, cd = 2, dmg = 1.3, heavy = true, w = 2, lock = 0.4, rest = 1.7, tell = "heavy", fx = "cleave" },
+		a { clip = "LeapSlam", kind = "leap", range = 57, min = 30, radius = 14, hold = 0.12, cd = 4, dmg = 1.35, heavy = true, w = 3, land = 0.35, rest = 1.5, tell = "heavy", fx = "cleave" },
+		a { clip = "DashSlash", kind = "dash", range = 39, min = 16, reach = 17, arc = 160, hold = 0.62, cd = 3.4, dmg = 1.15, w = 3, unblock = true, lock = 0.3, rest = 1.2 },
+		a { clip = "SwordH", kind = "wave", range = 90, min = 14, hold = 0.36, cd = 3, dmg = 0.9, w = 2, phase = 2, count = 2, lock = 0.3 },
+		a { clip = "Plant", kind = "ring", range = 60, hold = 0.35, cd = 6, dmg = 1.1, w = 2, phase = 2, tell = "heavy", rest = 1.5, fx = "cleave" },
+		a { clip = "Ascend", kind = "skyfall", range = 160, min = 14, radius = 20, count = 1, cd = 16, dmg = 1.2, w = 2, phase = 2, after = 0.4 },
+		a { clip = "Great2", kind = "melee", range = 15, reach = 18, arc = 150, hold = 0.2, cd = 1.2, w = 2, lock = 0.3, rest = 0.7 } } },
 	PalePrior = { name = "The Pale Prior", weapon = "Staff", stance = "priest", boss = true, music = "boss2", color = D.Colors.sea,
 		hp = 24400, dmg = 130, speed = 14, poise = 400, tolls = 1300, scale = 2.3, keep = 24, attacks = {
 		a { clip = "Cast2", kind = "proj", proj = "orb", range = 120, hold = 0.22, cd = 1.8, speed = 58, homing = 1.5, count = 5, spread = 60, w = 3 },

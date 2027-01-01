@@ -237,6 +237,28 @@ function V.cracks(pos, radius, color)
 		Debris:AddItem(c, 1.5)
 	end
 end
+-- the ground split by a weight: dark jagged clefts that stay a while and close
+function V.scar(pos, radius)
+	local g = floor(pos)
+	local n = math.clamp(math.floor(radius * 0.6), 5, 9)
+	for i = 1, n do
+		local a = i / n * 6.283 + (math.random() - 0.5) * 0.7
+		local at, left = g, radius * (0.55 + math.random() * 0.45)
+		local wide = 0.5 + radius * 0.045
+		for _ = 1, 3 do
+			local len = left * (0.3 + math.random() * 0.15)
+			local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+			local mid = floor(at + dir * len * 0.5)
+			local c = part(Vector3.new(wide, 0.1, len * 1.08), CFrame.lookAlong(mid + Vector3.new(0, 0.05, 0), dir), Color3.fromRGB(26, 22, 24), Enum.Material.Slate, 0)
+			c.CastShadow = false
+			task.delay(1.6 + math.random() * 0.4, tween, c, 1.1, { Transparency = 1, Size = Vector3.new(0.05, 0.1, len) })
+			Debris:AddItem(c, 3.2)
+			at += dir * len
+			a += (math.random() - 0.5) * 0.9
+			wide *= 0.62
+		end
+	end
+end
 function V.debris(pos, radius, n)
 	local g = floor(pos)
 	for i = 1, n do
@@ -280,6 +302,16 @@ function V.boom(pos, r, color, style)
 		-- no ring here: this is the dust of a swing, and a ring would read as an area blast
 		V.shake(0.25 * k, 0.2)
 		Audio.play("rock", pos, 1, 0.6)
+		return
+	end
+	if style == "cleave" then -- a great weapon meets the ground: stone and dust and weight, nothing that glows
+		V.emit("smoke", pos + Vector3.new(0, 0.8, 0), 20, Color3.fromRGB(138, 128, 120), r / 7)
+		V.emit("smoke", pos + Vector3.new(0, 0.4, 0), 10, Color3.fromRGB(92, 84, 80), r / 5)
+		V.scar(pos, r)
+		V.debris(pos, r, 12)
+		V.shake(0.75 * k, 0.4)
+		Audio.play("boom", pos, 0.9, 1)
+		Audio.play("rock", pos, 0.75, 1)
 		return
 	end
 	local big = style == "ult"

@@ -89,13 +89,14 @@ function M.step(dt, root, hum, top, driven, air)
 			elseif ask.Magnitude < sp - 0.5 and cos > 0.8 then
 				a = 48 + 3 * need -- easing off
 			else
-				a = max(48 + 4.2 * need - 1.5 * max(0, sp - 14), 30, 9 * sp * (1 - cos) + 60 * min(1, 3 * (1 - cos)))
+				a = max(56 + 5 * need - 1.5 * max(0, sp - 14), 30, 9 * sp * (1 - cos) + 60 * min(1, 3 * (1 - cos)))
 			end
 			v = if need <= a * dt then ask else v + gap / need * a * dt
 		end
 		M.v, M.ask = v, ask
 	end
 	local s = M.v.Magnitude
+	M.hum, M.word = hum, if driven then nil elseif s > 0.05 then M.v / s * MARK else V0
 	if s > 0.05 and not driven then
 		hum.WalkSpeed = s / MARK
 		hum:Move(M.v / s * MARK, false)
@@ -126,6 +127,14 @@ function M.halt(hum)
 	if M.v.Magnitude > 0.05 and hum then
 		hum:Move(V0, false)
 	end
-	M.v, M.ask, M.idle = V0, V0, true
+	M.v, M.ask, M.idle, M.word = V0, V0, true, nil
 end
+-- The body walks where it was last told to before the frame is drawn, and the stock control script speaks at that moment:
+-- "stop" the instant a key is let go, "the other way" the instant it is turned. So our word comes right after its own,
+-- or the body would stop dead while the legs are still braking
+game:GetService("RunService"):BindToRenderStep("BelltideStride", Enum.RenderPriority.Input.Value + 5, function()
+	if M.word and M.hum and M.hum.Parent then
+		M.hum:Move(M.word, false)
+	end
+end)
 return M

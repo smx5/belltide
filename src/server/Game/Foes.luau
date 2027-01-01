@@ -414,6 +414,8 @@ function Foes.hurt(e, amt, poise, p, o)
 			e.busy, e.invuln, e.shifting = false, false, false
 			if e.def.final then
 				e.force = "skyfall" -- the second half opens from the sky
+			elseif e.def.opener then
+				e.force = e.def.opener
 			end
 		end)
 	end
@@ -535,7 +537,7 @@ local function perform(e, a, p)
 		local hold = a.hold
 		faceTo(e, track())
 		Ctx.fx("anim", e.model, "LeapSlam", 1, hold)
-		tell(e, 0.42 + hold + 0.62, "area", true)
+		tell(e, 0.42 + hold + 0.62, a.tell or "area", true)
 		task.wait(0.42 + hold)
 		if not ok() then return end
 		local t0 = track()
@@ -552,26 +554,29 @@ local function perform(e, a, p)
 		e.hum:ChangeState(Enum.HumanoidStateType.Running)
 		if not ok() then return end
 		e.root.AssemblyLinearVelocity = Vector3.zero
-		Ctx.fx("boom", dest, a.radius, color, "slam")
+		Ctx.fx("boom", dest, a.radius, color, a.fx or "slam")
 		Foes.strike(e, dest, a.radius, mult, { heavy = a.heavy })
 		if grand then
 			e.openUntil = now() + 1.4
 		end
 		if grand then
+			if a.land then -- it stays down where it fell a moment, before the breath goes out of it
+				task.wait(a.land)
+				if not ok() then return end
+			end
 			over = now()
 		else
 			task.wait(0.95)
 		end
 	else
-		-- bosses sometimes hold a swing back to catch a panicked roll
-		local late = if e.def.boss and (a.kind == "melee" or a.kind == "slam") and math.random() < 0.26 then 0.34 else 0
+		-- every blow falls when its body says it will, each time the same, so that it can be learned
 		for i, clip in seq do
 			local def = Clips[clip]
 			local rate = rush * (if e.def.boss then 0.86 elseif e.def.scale > 1.3 then 0.82 else 0.88)
 			local hold = (if i == 1 then a.hold or 0 else (a.hold or 0) * 0.35) / rush
 			-- nobody is ever hit sooner than they could have seen it coming
 			local least = (if i > 1 then TELL.follow elseif e.def.boss then TELL.boss elseif e.def.elite then TELL.elite else TELL.foe) / (if e.phase == 2 then 1.08 else 1)
-			hold += math.max(0, least - (Rig.hitTimes(clip, rate, hold)[1] or 0.5)) + (if i == 1 then late else 0)
+			hold += math.max(0, least - (Rig.hitTimes(clip, rate, hold)[1] or 0.5))
 			local hits = Rig.hitTimes(clip, rate, hold)
 			local first = hits[1] or 0.5
 			faceTo(e, track())
@@ -579,10 +584,11 @@ local function perform(e, a, p)
 			if a.kind == "melee" or a.kind == "dash" then
 				tell(e, first, if a.unblock then "red" elseif a.heavy or i == 3 then "heavy" else "swing", i == 1)
 			else
-				tell(e, first, "area", i == 1)
+				tell(e, first, a.tell or "area", i == 1)
 			end
 			local ahead
-			if a.kind == "slam" then
+			local lock = a.lock or 0.16 -- how long before the blow it stops turning after you
+			if a.kind == "slam" and not a.lock then
 				local d = flat(track() - e.root.Position)
 				ahead = Ctx.ground(e.root.Position + (if d.Magnitude > 1 then d.Unit else e.root.CFrame.LookVector) * a.ahead)
 				Ctx.fx("tele", "slam", ahead, a.radius, first, color, e.model)
@@ -602,8 +608,13 @@ local function perform(e, a, p)
 			while true do
 				local t = now() - t0
 				if not ok() then return end
-				if t < first - 0.16 and not ahead then
+				if t < first - lock and not ahead then
 					faceTo(e, track())
+				elseif a.kind == "slam" and not ahead then -- committed: it falls where you stood at this moment, and the body comes round to it
+					faceTo(e, track())
+					local d = flat(track() - e.root.Position)
+					ahead = Ctx.ground(e.root.Position + (if d.Magnitude > 1 then d.Unit else flat(e.root.CFrame.LookVector).Unit) * a.ahead)
+					Ctx.fx("tele", "slam", ahead, a.radius, math.max(0.05, first - t), color, e.model)
 				end
 				if lunge and t > sFrom and t < sTo then
 					local gap = flat(track() - e.root.Position).Magnitude
@@ -625,7 +636,7 @@ local function perform(e, a, p)
 							Ctx.fx("boom", Ctx.ground(e.root.Position + e.root.CFrame.LookVector * a.reach * 0.6), 5 * e.def.scale, color, "dust")
 						end
 					elseif a.kind == "slam" and n == 1 then
-						Ctx.fx("boom", ahead, a.radius, color, "slam")
+						Ctx.fx("boom", ahead, a.radius, color, a.fx or "slam")
 						Foes.strike(e, ahead, a.radius, mult, { heavy = a.heavy })
 					elseif n == 1 then
 						Foes.cast(e, a, p, mult, color)
@@ -642,12 +653,12 @@ local function perform(e, a, p)
 			end
 		end
 	end
-	local wait_ = a.cd * (0.55 + math.random() * 0.5) / rush * (if e.def.boss then 0.6 else 1)
+	local wait_ = a.after or a.cd * (0.55 + math.random() * 0.5) / rush * (if e.def.boss then 0.6 else 1)
 	-- a committed blow leaves it open to more than a scratch for as long as it breathes
 	if ok() and grand and (over or a.kind == "walls") then
 		over = over or now()
 		local hard = a.heavy or a.unblock or a.then_ or a.kind == "leap"
-		local rest = if hard then 1.15 else 0.92
+		local rest = a.rest or if hard then 1.15 else 0.92
 		wait_ = math.max(0.12, tail + (if hard then 1.15 else 0) + wait_ - (now() - over) - rest)
 		if hard then
 			e.openUntil = now() + rest
@@ -738,6 +749,9 @@ function Foes.cast(e, a, p, mult, color)
 	elseif a.kind == "ring" then
 		-- expanding shockwave: jump or roll through it
 		local c = Ctx.ground(e.root.Position)
+		if a.fx then -- the sword goes into the ground first
+			Ctx.fx("boom", c, 9, color, a.fx)
+		end
 		for i = 1, n do
 			task.delay((i - 1) * 0.85, function()
 				if e.hp <= 0 then return end

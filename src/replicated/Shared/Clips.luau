@@ -736,6 +736,12 @@ vary("Bloom", Clips.SwordH, { W = { 4, 0, 0 }, R = { 0, -30, 0, 0, 0.1 }, RS = {
 vary("Call", Clips.Roar, { W = { -10, 0, 0 }, R = { -4, 0, 0, 0, -1.2 }, RS = { 50, -80, 0 }, RE = { 24 }, RW = { -70 }, LS = { 50, 80, 0 }, LE = { 24 }, RH = { 8, 0, 16 }, RK = { -104 }, LH = { 8, 0, -16 }, LK = { -104 }, N = { 34, 0, 0 } })
 -- the sea is lifted: elbows out, forearms and weapon up
 vary("Drown", Clips.Roar, { W = { 12, 0, 0 }, R = { 4, 0, 0 }, RS = { 92, -88, 0 }, RE = { 92 }, RW = { -86 }, LS = { 92, 88, 0 }, LE = { 92 }, RH = { 2, 0, 10 }, RK = { -4 }, LH = { 2, 0, -10 }, LK = { -4 }, N = { 20, 0, 0 } })
+-- the long fall of a great blade: side on, the weapon far behind the shoulder, the free hand pointing at the one it is meant for
+do
+	local wind = RL({ W = { 16, -58, 0 }, R = { 6, -26, 0, 0, -0.5 }, RS = { 150, -70, 0 }, RE = { 70 }, RW = { -40 }, LS = { 96, 62, 0 }, LE = { 2 }, N = { -6, 76, 0 } }, 1.15)
+	vary("GreatFall", Clips.Great3, wind)
+	Clips.GreatFall.keys[2] = { Clips.Great3.keys[2][1], first(wind, Clips.Great3.lead :: Pose, "both"), "l" }
+end
 -- hands that mean to catch: low, legs wide, both arms open
 vary("Snatch", Clips.DashSlash, { W = { -40, 0, 26 }, R = { -10, 0, 8 }, RS = { 86, -72, 0 }, RE = { 44 }, RW = { 20 }, LS = { 104, 84, 0 }, LE = { 0 }, RH = { 50, 0, 44 }, RK = { -84 }, LH = { 50, 0, -44 }, LK = { -84 }, N = { 52, 0, 0 } })
 -- chains: weapon stood in the ground, the whole body hung off the other arm

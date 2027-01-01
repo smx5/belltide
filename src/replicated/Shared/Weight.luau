@@ -42,7 +42,7 @@ W.give = { small = 1, knight = 0.6, big = 0.3, elite = 0, boss = 0, player = 0 }
 -- the way each cut travels, seen from behind the one who swings
 W.cut = {
 	Sword1 = "left", Sword2 = "right", Sword3 = "down", SwordH = "left", RollCut = "right", RunCut = "down", DashSlash = "left",
-	Great1 = "left", Great2 = "right", Great3 = "down", GreatH = "down", RollGreat = "right", RunGreat = "left", LeapSlam = "down",
+	Great1 = "left", Great2 = "right", Great3 = "down", GreatFall = "down", GreatH = "down", RollGreat = "right", RunGreat = "left", LeapSlam = "down",
 	Spear1 = "thrust", Spear2 = "thrust", Spear3 = "left", RollSpear = "thrust", RunSpear = "thrust", Moon3 = "thrust",
 	Twin1 = "left", Twin2 = "right", Twin3 = "down", Twin4 = "left", TwinRoll = "down", Hal1 = "left", Hal2 = "right", Whirl = "left",
 	Moon1 = "rise", Moon2 = "down", MoonH = "right", Bell1 = "left", Bell2 = "right", Peal = "burst", Claw1 = "left", Claw2 = "down", Plant = "burst", Bulwark = "burst",
