@@ -4,7 +4,7 @@ updated: 2027-01-01
 # Known Issues
 Worst first. Evidence in [[Audit v7]].
 
-1. **Boss fights are far too long with light hits.** By estimate 235 to 510 light hits, solo, **not counting heavies, crits or stance breaks**. Earlier the complaint was the opposite. Measure real fight times before touching numbers.
+1. **Boss fights are far too long with light hits.** By estimate 235 to 510 light hits, solo, **not counting heavies, crits or stance breaks**. Earlier the complaint was the opposite. Measure real fight times before touching numbers. **Tried 2027-01-01 with a scripted player:** four fights of 285 to 420 s, none won. He has about 17,000 health against one player on the first night, a light sword blow does about 60 (level 6, rare sword). 2.5 to 4 minutes would need 70 to 115 harm a second; the script managed 7 to 27. It lands far fewer blows than a person, so this does not prove he is too strong. Numbers not changed.
 2. **Night-two bosses may be harder than the final.** Per hit they need nearly as many, at a lower level. Check the curve.
 3. **A roll out of an attack** now waits until the blade is through. Built, not tested in Play.
 4. **Lock-on switching** works by wheel; stick and swipe are built but not tried on a real device.

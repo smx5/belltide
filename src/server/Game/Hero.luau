@@ -1377,7 +1377,9 @@ local function hook(p, aim)
 			if (size == "small" or size == "knight") and not e.def.dummy then
 				local back = flat(e.root.Position - o)
 				if back.Magnitude > 7 then
-					Ctx.Foes_.drag(e, Ctx.floor(o + back.Unit * 6), 0.28)
+					Ctx.Foes_.unfoot(e, 1.05)
+					local brink = o.Y - Ctx.floor(o + back.Unit * (4 + e.rad)).Y > 11 -- no ground out there: right up to him instead
+					Hero.drag(e, o, 0.28, if brink then 0 else 4)
 				end
 				return
 			end
@@ -1386,16 +1388,19 @@ local function hook(p, aim)
 			return
 		end
 		local wall = workspace:Raycast(o, way * HOOK, Ctx.solid)
-		if wall and flat(wall.Position - o).Magnitude > 10 then
+		if wall and math.abs(wall.Normal.Y) < 0.5 and wall.Material ~= Enum.Material.Water and flat(wall.Position - o).Magnitude > 10 then
 			Ctx.fx("chain", p.root, wall.Position)
 			p.grace = now() + 1.5
 			Ctx.fxTo(p.plr, "yank", wall.Position, 3)
 			return
 		end
 		Ctx.fx("chain", p.root, if wall then wall.Position else o + way * HOOK * 0.6) -- caught nothing: soon ready again
-		p.skillAt = math.min(p.skillAt, now() + 2)
-		p.plr:SetAttribute("SkillAt", workspace:GetServerTimeNow() + 2)
-		p.plr:SetAttribute("SkillCd", 2)
+		if Hero.relic(p, "h_wake") <= 0 then -- with that relic the wave has gone out all the same
+			p.skillAt = math.min(p.skillAt, now() + 2)
+			local left = math.max(0, p.skillAt - now())
+			p.plr:SetAttribute("SkillAt", workspace:GetServerTimeNow() + left)
+			p.plr:SetAttribute("SkillCd", math.max(left, 0.1))
+		end
 	end)
 end
 function Skill.Blade(p, aim)

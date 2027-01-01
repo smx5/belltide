@@ -22,16 +22,18 @@ return function(Hero, kit, Art)
 		end
 		return out
 	end
-	local function drag(e, to, dur) -- small foes only: the great ones stay where they are
+	local function drag(e, to, dur, gap) -- small foes only: the great ones stay where they are
 		if e.big or e.def.boss or e.def.dummy or e.hp <= 0 then
 			return
 		end
 		local from = e.root.Position
-		local goal = to + (if flat(from - to).Magnitude > 0.5 then flat(from - to).Unit * (4 + e.rad) else Vector3.zero)
+		local goal = to + (if flat(from - to).Magnitude > 0.5 then flat(from - to).Unit * ((gap or 4) + e.rad) else Vector3.zero)
+		local mine = {} -- the last one to pull has it
+		e.pull = mine
 		task.spawn(function()
 			local n = math.max(3, math.floor(dur / 0.035))
 			for i = 1, n do
-				if e.hp <= 0 or not e.root.Parent then
+				if e.hp <= 0 or not e.root.Parent or e.pull ~= mine then
 					return
 				end
 				local at = Ctx.ground(from:Lerp(goal, (i / n) ^ 0.6) + Vector3.new(0, 2, 0))
