@@ -21,3 +21,6 @@ Start here. Three pages rule everything else: [[Project Vision]], [[Claude Rules
 | Models and textures | [[Asset Register]] |
 
 **Order of authority:** Vision, then Creative Direction, then design pages, then references, then Claude's own ideas. A lower one never overrules a higher one.
+- [[Lessons]]: what the earlier games taught us
+- [[Nightreign Mechanics - Combat]] and [[Nightreign Mechanics - Runs and Bosses]]
+- [[Improvement Log]]

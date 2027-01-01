@@ -1,7 +1,7 @@
 // bun draw.js <tag> <out.png> [cols] [yaw,pitch] : draws parts dumped by execute_luau as "DRAW <tag>\n#label\nk|x,y,z|r00..r22|sx,sy,sz|rrggbb|neon"
 const fs=require("fs"),zlib=require("zlib");
 const [,,tag,out,colsA,view]=process.argv;
-const dir=process.env.DRAW_DIR||"./";
+const dir=process.env.DRAW_DIR||"./"; // folder with the saved Studio outputs
 const id="bbe94869-ff7a-4a8d-a712-69289fe1129e";
 let txt=null;
 const look=t=>{const k=t.lastIndexOf("DRAW "+tag+"\n");if(k>=0)txt=t.slice(k)};

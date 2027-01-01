@@ -3,6 +3,10 @@ Newest first. Only what the owner decided.
 
 | Date | Decision |
 |---|---|
+| 2026-12-31 | After playing: the effects are bad and come first; the game needs a dragon and bizarre creatures. (Passed on by the main chat.) |
+| 2026-12-31 | Use the mechanics of Nightreign as the default, invent none. Looks, names and world stay ours. Changes come after the owner plays. (Passed on by the main chat.) |
+| 2026-12-31 | Quality before speed, but keep the whole game moving. Aim for the look of polished key art. (Passed on by the main chat.) |
+| 2026-12-31 | The project is public on GitHub. (Passed on by the main chat.) |
 | 2026-12-31 | Keep every enemy we have and add more, from six families: humanoid, beast, undead, construct, otherworldly, mythical. |
 | 2026-12-31 | The manager works alone while the owner is away. Publishing stays with the owner. |
 | 2026-12-31 | Class walks and rolls first. Done. |

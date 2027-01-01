@@ -72,7 +72,6 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 How to see poses without the Studio window: `tools/draw.js`.
 
 ## Waiting for the owner
-- Sign in `gh` so the project can go on GitHub.
 - Play the movement, the Vesper Knight and the new enemies (Bellhound, Warden, Mourner, Walker) and say how they feel. Listen to the late ground attacks.
 - Publish the place. Nothing since the start of this job is with the players yet.
 - Keep the Studio window open (not minimized) while the work goes on, or nothing can be looked at.
