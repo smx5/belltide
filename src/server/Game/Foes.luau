@@ -286,6 +286,12 @@ function Foes.hurt(e, amt, poise, p, o)
 			amt, poise = amt * 0.1, 0
 		end
 	end
+	local lit = false
+	if e.def.crack and p and p.root and not o.dot and not o.chain then
+		local to = flat(p.root.Position - e.root.Position)
+		lit = to.Magnitude > 0.1 and flat(e.root.CFrame.LookVector).Unit:Dot(to.Unit) < -0.2
+		amt, poise = amt * (if lit then 1.6 else 0.75), (poise or 0) * (if lit then 1.8 else 0.8)
+	end
 	amt = math.max(1, math.floor(amt))
 	if e.def.dummy then
 		e.hp = 1e9
@@ -318,7 +324,7 @@ function Foes.hurt(e, amt, poise, p, o)
 		end
 	end
 	e.model:SetAttribute("HP", if e.def.dummy then e.max else math.max(0, e.hp))
-	Ctx.fx("hit", e.model, amt, if o.dot then "dot" elseif broken or t < e.openUntil then "crit" elseif o.heavy or o.tip or o.hard then "heavy" else "light", p and p.plr, o.color)
+	Ctx.fx("hit", e.model, amt, if o.dot then "dot" elseif broken or lit or t < e.openUntil then "crit" elseif o.heavy or o.tip or o.hard then "heavy" else "light", p and p.plr, o.color)
 	if e.hp <= 0 then
 		die(e, p)
 		return
@@ -483,7 +489,7 @@ function Foes.strike(e, center, radius, mult, o)
 		end
 	end
 end
-local function sweep(e, reach, arc, mult, heavy, seen, unblock)
+local function sweep(e, reach, arc, mult, heavy, seen, unblock, inner)
 	local cf = e.root.CFrame
 	local look = flat(cf.LookVector).Unit
 	local c = math.cos(math.rad(arc / 2))
@@ -491,7 +497,7 @@ local function sweep(e, reach, arc, mult, heavy, seen, unblock)
 		if not seen[p] then
 			local d = p.root.Position - cf.Position
 			local f = flat(d)
-			if f.Magnitude < reach + 1 and math.abs(d.Y) < 7 + 4 * e.def.scale and (f.Magnitude < e.rad + 1 or look:Dot(f.Unit) > c) then
+			if f.Magnitude < reach + 1 and f.Magnitude >= (inner or 0) and math.abs(d.Y) < 7 + 4 * e.def.scale and (f.Magnitude < e.rad + 1 or look:Dot(f.Unit) > c) then
 				seen[p] = true
 				Ctx.Hero.incoming(p, e.dmg * mult, { from = cf.Position, foe = e, heavy = heavy, melee = not unblock, unblockable = unblock })
 			end
@@ -655,7 +661,7 @@ local function perform(e, a, p)
 					local n = nextHit
 					nextHit += 1
 					if a.kind == "melee" or a.kind == "dash" then
-						sweep(e, a.reach, a.arc, mult * (if i == 3 then 1.25 else 1), a.heavy or i == 3, seen, a.unblock)
+						sweep(e, a.reach, a.arc, mult * (if i == 3 then 1.25 else 1), a.heavy or i == 3, seen, a.unblock, a.inner)
 						if i == 3 or (a.heavy and n == 1) then
 							Ctx.fx("boom", Ctx.ground(e.root.Position + e.root.CFrame.LookVector * a.reach * 0.6), 5 * e.def.scale, color, "dust")
 						end

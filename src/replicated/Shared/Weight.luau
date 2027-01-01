@@ -45,7 +45,7 @@ W.cut = {
 	Great1 = "left", Great2 = "right", Great3 = "down", GreatFall = "down", GreatH = "down", RollGreat = "right", RunGreat = "left", LeapSlam = "down",
 	Spear1 = "thrust", Spear2 = "thrust", Spear3 = "left", RollSpear = "thrust", RunSpear = "thrust", Moon3 = "thrust",
 	Twin1 = "left", Twin2 = "right", Twin3 = "down", Twin4 = "left", TwinRoll = "down", Hal1 = "left", Hal2 = "right", Whirl = "left",
-	Moon1 = "rise", Moon2 = "down", MoonH = "right", Bell1 = "left", Bell2 = "right", Peal = "burst", Claw1 = "left", Claw2 = "down", Bite = "thrust", Bash = "thrust", Rend = "left", Plant = "burst", Bulwark = "burst",
+	Moon1 = "rise", Moon2 = "down", MoonH = "right", Bell1 = "left", Bell2 = "right", Peal = "burst", Claw1 = "left", Claw2 = "down", Clasp = "burst", Rake = "down", Stomp = "burst", Pound = "down", Bite = "thrust", Bash = "thrust", Rend = "left", Plant = "burst", Bulwark = "burst",
 }
 -- the way it drives a body, in the world. look: where the one who swings is facing
 local SIDE = { left = { 0.86, -1 }, right = { 0.86, 1 }, down = { 0.12, 0 }, rise = { 0.4, 1 }, thrust = { 0, 0 }, burst = { 0, 0 } }
@@ -65,7 +65,7 @@ W.stuff = {
 	petal = { color = rgb(150, 26, 62), bright = rgb(255, 130, 160), kind = "chip" },
 	straw = { color = rgb(196, 160, 92), bright = rgb(240, 214, 150), kind = "chip" },
 }
-W.of = { Warden = "stone", Bellhound = "ink", Tocsin = "ink", Husk = "tide", Harpooner = "tide", Archer = "tide", Knight = "tide", Captain = "ink", Cantor = "light", Choirmaster = "light", PalePrior = "light", Sealkeeper = "stone", RotKeeper = "petal", Gatebreaker = "stone", Brute = "ink", Thief = "light", GaleWidow = "light", ThornRegent = "petal", RegentShade = "petal", Bellringer = "tide", Leviathan = "tide", Dummy = "straw", FrostCaptain = "light", Lio = "light" }
+W.of = { Mourner = "petal", Waystone = "stone", Warden = "stone", Bellhound = "ink", Tocsin = "ink", Husk = "tide", Harpooner = "tide", Archer = "tide", Knight = "tide", Captain = "ink", Cantor = "light", Choirmaster = "light", PalePrior = "light", Sealkeeper = "stone", RotKeeper = "petal", Gatebreaker = "stone", Brute = "ink", Thief = "light", GaleWidow = "light", ThornRegent = "petal", RegentShade = "petal", Bellringer = "tide", Leviathan = "tide", Dummy = "straw", FrostCaptain = "light", Lio = "light" }
 
 function W.get(D, weapon) -- the family a weapon belongs to
 	local w = D.Weapons[weapon or ""]

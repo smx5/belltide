@@ -288,6 +288,17 @@ D.Enemies = {
 		a { clip = "Great3", kind = "slam", range = 17, radius = 12, ahead = 9, hold = 0.35, cd = 2.8, dmg = 1.3, heavy = true },
 		a { clip = "LeapSlam", kind = "leap", range = 55, min = 20, radius = 13, hold = 0.1, cd = 6, dmg = 1.4, heavy = true } } },
 
+	-- inner: closer than this the long arms go over you. It answers that with one slow embrace
+	Mourner = { name = "Thorn Mourner", stance = "mourn", hp = 380, dmg = 50, speed = 8.5, poise = 46, tolls = 52, scale = 1.24, color = rgb(190, 226, 206), attacks = {
+		a { clip = "Claw1", kind = "melee", range = 14, min = 4, reach = 14, inner = 5.5, arc = 130, hold = 0.3, cd = 2.2, w = 3 },
+		a { clip = "Rake", kind = "slam", range = 17, min = 7, ahead = 11, radius = 4.5, hold = 0.3, cd = 3, dmg = 1.3, heavy = true, w = 2 },
+		a { clip = "Clasp", kind = "melee", range = 4.5, reach = 6, arc = 200, hold = 0.5, cd = 3.6, dmg = 1.5, heavy = true, w = 3 } } },
+	-- crack: from behind every blow finds the light and counts for more, on the front it finds stone
+	Waystone = { name = "Waystone Walker", stance = "stone", hp = 980, dmg = 72, speed = 8, poise = 120, tolls = 95, scale = 1.66, crack = true, color = rgb(255, 190, 92), attacks = {
+		a { clip = "Claw1", kind = "melee", range = 9, reach = 11, arc = 130, hold = 0.42, cd = 2.6, w = 2 },
+		a { clip = "Pound", kind = "slam", range = 13, ahead = 8, radius = 6.5, hold = 0.4, cd = 3.4, dmg = 1.3, heavy = true, w = 3 },
+		a { clip = "Stomp", kind = "slam", range = 7, ahead = 1, radius = 11, hold = 0.4, cd = 5, dmg = 0.9, heavy = true, w = 2 } } },
+
 	-- guard: how much its shield takes before it is thrown open. From behind, or in the middle of its own blow, there is no shield
 	Warden = { name = "Unburied Warden", weapon = "OldSword", stance = "ward", hp = 620, dmg = 58, speed = 11, poise = 70, tolls = 70, scale = 1.14, guard = 74, color = rgb(255, 132, 48), attacks = {
 		a { clip = "Bash", kind = "melee", range = 9, reach = 8.5, arc = 90, hold = 0.16, cd = 2.4, w = 3 },
@@ -430,10 +441,10 @@ end
 -- what waits at the small places, drawn fresh each day
 D.Packs = {
 	camp = { { "Harpooner", "Husk", "Husk", "Husk", "Archer" }, { "Knight", "Husk", "Husk", "Archer" }, { "Brute", "Husk", "Husk" }, { "Harpooner", "Harpooner", "Cantor", "Husk" }, { "Harpooner", "Bellhound", "Bellhound" } },
-	ruin = { { "Warden", "Husk" }, { "Warden", "Warden" }, { "Husk", "Husk", "Husk" }, { "Knight", "Archer" }, { "Cantor", "Husk", "Husk" } },
+	ruin = { { "Mourner", "Mourner" }, { "Mourner", "Husk", "Husk" }, { "Waystone" }, { "Warden", "Husk" }, { "Warden", "Warden" }, { "Husk", "Husk", "Husk" }, { "Knight", "Archer" }, { "Cantor", "Husk", "Husk" } },
 	rise = { { "Cantor", "Cantor", "Knight" }, { "Cantor", "Archer", "Archer" } },
 	font = { { "Husk", "Husk" }, {}, {} },
-	roam = { { "Warden" }, { "Bellhound", "Bellhound", "Bellhound" }, { "Bellhound", "Bellhound" }, { "Husk", "Husk", "Husk" }, { "Husk", "Harpooner" }, { "Knight", "Husk" }, { "Cantor", "Husk", "Husk" }, { "Knight", "Knight" }, { "Archer", "Archer", "Husk" } },
+	roam = { { "Waystone" }, { "Mourner" }, { "Mourner", "Mourner" }, { "Warden" }, { "Bellhound", "Bellhound", "Bellhound" }, { "Bellhound", "Bellhound" }, { "Husk", "Husk", "Husk" }, { "Husk", "Harpooner" }, { "Knight", "Husk" }, { "Cantor", "Husk", "Husk" }, { "Knight", "Knight" }, { "Archer", "Archer", "Husk" } },
 }
 -- wandering merchants, paid in tolls
 D.Goods = {
@@ -737,6 +748,8 @@ D.Options = {
 	{ id = "oGoal", name = "Goal line", desc = "What to do next, at the top of the screen", values = { "On", "Off" } },
 }
 D.Codex = {
+	Mourner = "They walked to the first graves to weep for a night, and the night never ended. What they held has grown through them. The arms take everything at a distance and nothing at the foot of the stone: step in close, and step out again when they open.",
+	Waystone = "The road was marked with stones so that nobody would lose the way home. When nobody came, the stones went to look. The face is only rock. The light they kept for travellers leaks out behind, and that is where they break.",
 	Warden = "Each king of this land was buried with one guard, standing. The kings are dust. Nobody told the guards. A blow on the shield is a blow he will answer: break it with heavy ones, step behind him, or strike while his own arm is out.",
 	Bellhound = "They were bred to answer the evening bell and bring the lost home. The bell has cracked, and they still go out at dusk. They circle before they come. Keep the pack in front of you, step aside when one folds low, and strike while it finds its feet.",
 	Tocsin = "The first of them, and the mother of most. She calls, and they come. Put the young ones down before you turn to her, and never stand still when her shoulders drop.",

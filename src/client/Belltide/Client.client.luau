@@ -1496,6 +1496,7 @@ function Fx.anim(m, clip, rate, hold)
 		Rigs.play(m, clip, rate, hold)
 		if clip ~= "" then
 			swingFx(m, clip, rate, hold)
+			A.Blow.voice(m, clip)
 			if m:GetAttribute("Beast") and clip ~= "Spent" then
 				A.Blow.beast(m, clip)
 				return

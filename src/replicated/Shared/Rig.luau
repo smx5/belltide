@@ -86,6 +86,8 @@ local STANCE: { [string]: { [string]: Vector3 } } = {
 	twin = { W = S(-5, -4, 0), N = S(3, 4, 0), RS = S(20, -8, 12), RE = S(58, 0, 0), RW = S(-54, 0, 0), LS = S(26, 8, -12), LE = S(62, 0, 0), LW = S(-54, 0, 0) },
 	moon = { W = S(-6, 22, 0), N = S(4, -20, 0), RS = S(18, 26, 6), RE = S(62, 0, 0), RW = S(-88, 0, 0), LS = S(20, 14, -6), LE = S(60, 0, 0) },
 	ward = { W = S(-8, -14, 0), N = S(4, 12, 0), RS = S(14, -14, 20), RE = S(62, 0, 0), RW = S(-40, 0, 0), LS = S(52, 26, 0), LE = S(64, 0, 0) }, -- behind a tall shield
+	mourn = { W = S(-30, 6, 4), N = S(20, -8, 12), RS = S(34, 0, 7), RE = S(14, 0, 0), LS = S(26, 0, -9), LE = S(22, 0, 0) }, -- bowed over, the arms hang to the ground
+	stone = { W = S(-12, 0, 0), N = S(8, 0, 0), RS = S(14, 0, 16), RE = S(20, 0, 0), LS = S(10, 0, -16), LE = S(24, 0, 0) },
 	husk = { W = S(-26, 8, 6), N = S(16, -10, -8), RS = S(38, 0, 6), RE = S(24, 0, 0), LS = S(26, 0, -10), LE = S(40, 0, 0) },
 	priest = { W = S(-10, 0, 0), N = S(8, 0, 0), RS = S(40, -10, 10), RE = S(60, 0, 0), RW = S(-8, 0, 0), LS = S(46, 10, -6), LE = S(84, 0, 0) },
 	vigil = { W = S(-2, -8, 0), N = S(5, 10, 0), RS = S(4, -4, 24), RE = S(46, 0, 0), RW = S(40, -30, 0), LS = S(6, 6, -13), LE = S(26, 0, 0) },
@@ -833,6 +835,7 @@ function Rig.step(self: any, dt: number)
 	base.RW, base.LW = V0, V0
 
 	local stanceName = self.model:GetAttribute("Stance") or "none"
+	local speedK = clamp(speed / 5, 0, 1)
 	local st = y.hold[stanceName] or STANCE[stanceName] or STANCE.none
 	for k, v in st do
 		local w = if k == "W" or k == "N" then 1 - 0.75 * run else 1 - 0.55 * run
@@ -975,6 +978,20 @@ function Rig.step(self: any, dt: number)
 		base.LE = mix(base.LE, S(el, 0, 0), w)
 		base.RS = mix(base.RS, S(if L1 then abx else afx, 0, if L1 then abz else afz), w * armed)
 		base.RE = mix(base.RE, S(el, 0, 0), w * armed)
+	end
+	if stanceName == "mourn" then -- it drifts bowed, and the long arms come after the body like something dragged
+		local w = sin(self.phase - 1.3)
+		base.W += S(-20, 7 * sin(self.phase), 5 * sin(self.phase)) * speedK
+		base.N += S(18, 0, 0) * speedK
+		base.RS = base.RS:Lerp(st.RS + S(-16 + 9 * w, 0, 0) * speedK, 0.85)
+		base.LS = base.LS:Lerp(st.LS + S(-16 - 9 * w, 0, 0) * speedK, 0.85)
+		base.RE, base.LE = base.RE:Lerp(st.RE, 0.85), base.LE:Lerp(st.LE, 0.85)
+	elseif stanceName == "stone" then -- it goes over from one foot to the other like a stone being walked
+		local w = sin(self.phase)
+		base.R += S(0, 7 * w, 7 * w) * speedK
+		base.W += S(-4, 0, -4 * w) * speedK
+		base.RS = base.RS:Lerp(st.RS + S(14 * w, 0, 4), 0.7)
+		base.LS = base.LS:Lerp(st.LS + S(-14 * w, 0, -4), 0.7)
 	end
 	if stanceName == "ward" and self.tired < 0.5 then -- the shield stays up while he walks, it only rocks with the step
 		base.LS = base.LS:Lerp(st.LS, 0.88)
