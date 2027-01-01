@@ -37,3 +37,12 @@ Found by searching the owner's own messages in all earlier chats (1 January 2027
 8. **Sounds do not fit.** They judge sound by ear: offer two or three to listen to.
 
 Run `bun tools/check_code.js` before every commit that touches `src`. It must say OK. When the same mistake happens twice, add a check for it there, or a line here if a script cannot see it.
+
+## The base comes first
+The owner's plan: Belltide is also the base for later games. Get movement, combat, effects, models and saving right once, bring it out, see if people like it, then reuse it for new ideas.
+- Keep the general parts (movement, hits, effects, sound, saving, interface) free of Belltide's names and story. Those belong in the data tables.
+- Do not build a separate framework or a second game for this now. Belltide being good comes first.
+
+## Before a big job, and small faults on the way
+- Before a big or unclear job, say in two or three plain sentences what you understood and what the owner will see at the end. Go on unless it is a matter of taste or hard to undo.
+- A small fault found on the way goes in `Known Issues.md`, not straight into a fix. Before fixing from that list, read all of it: several faults often have one cause. Anything that loses progress, breaks a run or can be cheated is fixed at once.
