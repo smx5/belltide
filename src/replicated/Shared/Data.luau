@@ -59,16 +59,21 @@ D.Heroes = {
 
 -- the kits after Nightreign, one hero at a time. false gives that hero the old one back
 D.NewKit = { Blade = true, Ranger = true, Bastion = true }
+D.Blast = { full = 1.2, weak = { 4.5, 110, 17, 7 }, strong = { 7.5, 200, 26, 10 } } -- seconds held for all of it; damage, stance damage, how far, how wide to each side. Our guess
+D.Refuge = { reach = 15, last = 6 } -- the ground a Bastion came down on. Our guess
 D.Mark = { last = 10, boss = 0.05, elite = 0.08, foe = 0.15, rest = 20 } -- seconds it stays, the share of its health that breaks it, seconds before a boss can be broken so again. Our guess
 if D.NewKit.Ranger then
 	D.Heroes.Ranger.skill, D.Heroes.Ranger.skillDesc, D.Heroes.Ranger.skillCd = "Thornmark", "Dash through a foe untouched and mark its weak spot. Everyone hurts it more, and together you can break it", 10
+	D.Heroes.Ranger.ult, D.Heroes.Ranger.ultDesc = "The Long Thorn", "One great arrow through foes, walls and hills. It raises the fallen it passes"
 end
 if D.NewKit.Bastion then
 	D.Heroes.Bastion.skill, D.Heroes.Bastion.skillDesc, D.Heroes.Bastion.skillCd = "Millstone", "Turn with your whole weight: small foes all around are dragged into the blows", 13
+	D.Heroes.Bastion.ult, D.Heroes.Bastion.ultDesc = "Bellfall", "Leap and come down like a bell. The fallen near you rise, and on that ground nothing can hurt you or your allies for a while"
 end
 if D.NewKit.Blade then
 	D.Heroes.Blade.passive = "Lives through one deadly blow, once between wayside bells. Perfect dodges restore stamina"
 	D.Heroes.Blade.skill, D.Heroes.Blade.skillDesc, D.Heroes.Blade.skillCd = "Gravehook", "Hook a small foe to your feet, or haul yourself to a great one or a wall", 10
+	D.Heroes.Blade.ult, D.Heroes.Blade.ultDesc = "Last Toll", "A blast out of your open hand, and nothing can touch you meanwhile. Hold to make it greater. In the air it throws you up again"
 end
 
 ----------------------------------------------------------------- attributes: what makes one oath different from the next

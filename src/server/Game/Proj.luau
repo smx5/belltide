@@ -68,7 +68,7 @@ function Proj.step(dt)
 			end
 			nxt = Vector3.new(nxt.X, g.Y + 2.4, nxt.Z)
 		else
-			local hit = workspace:Raycast(b.pos, step, params)
+			local hit = not b.ghost and workspace:Raycast(b.pos, step, params)
 			if hit then
 				nxt, dead = hit.Position, true
 			end
@@ -78,6 +78,14 @@ function Proj.step(dt)
 			local seg = nxt - b.pos
 			local k = if seg.Magnitude > 0.01 then math.clamp((c - b.pos):Dot(seg) / seg:Dot(seg), 0, 1) else 0
 			return (b.pos + seg * k - c).Magnitude < r
+		end
+		if b.raise then
+			for _, q in Ctx.Players do
+				if q.downed and q.root and not b.seen[q] and near(q.root.Position, b.radius + 4) then
+					b.seen[q] = true
+					b.raise(q)
+				end
+			end
 		end
 		if b.team == "hero" then
 			for _, e in table.clone(Ctx.Foes) do

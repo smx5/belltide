@@ -294,13 +294,13 @@ return function(D)
 	relic("later", "One More Round", "h_again", 1, "Last Toll lands a second time", { one = true, hero = "Blade" })
 	relic("hearth", "Hearthstone Shard", "h_warm", 1, if D.NewKit.Bastion then "Millstone also heals you and allies near you" else "Bulwark also heals everyone it covers", { one = true, hero = "Bastion" })
 	relic("hinge", "Iron Hinge", "h_long", 1, if D.NewKit.Bastion then "Millstone pulls from half as far again" else "Bulwark lasts 5 seconds longer", { one = true, hero = "Bastion" })
-	relic("peals", "Two Bells", "h_again", 1, "Great Bell falls twice", { one = true, hero = "Bastion" })
+	relic("peals", "Two Bells", "h_again", 1, if D.NewKit.Bastion then "Bellfall strikes a second time" else "Great Bell falls twice", { one = true, hero = "Bastion" })
 	relic("scald", "Boiling Verse", "h_scald", 1, "Mending Tide burns every foe it touches", { one = true, hero = "Oracle" })
 	relic("breath", "Her Humming", "h_hum", 1, "Mending Tide also gives everyone mana and stamina", { one = true, hero = "Oracle" })
 	relic("sky", "Fallen Sky", "h_more", 1, "Starfall drops half as many stars again", { one = true, hero = "Oracle" })
 	relic("quiver", "Pip's Quiver", "h_more", 1, if D.NewKit.Ranger then "Thornmark ends in a fan of nine arrows" else "Fan Volley looses nine arrows", { one = true, hero = "Ranger" })
 	relic("frosttip", "Winter Fletching", "h_cold", 1, if D.NewKit.Ranger then "Thornmark chills what it marks" else "Fan Volley chills what it hits", { one = true, hero = "Ranger" })
-	relic("downpour", "Downpour", "h_long", 1, "Thornrain falls for twice as long", { one = true, hero = "Ranger" })
+	relic("downpour", "Downpour", "h_long", 1, if D.NewKit.Ranger then "A second great arrow follows the first" else "Thornrain falls for twice as long", { one = true, hero = "Ranger" })
 	D.RelicById = {}
 	for _, r in D.Relics do
 		D.RelicById[r.id] = r

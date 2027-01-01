@@ -492,6 +492,10 @@ function Hero.hurt(p, amt, o)
 		end
 		return false
 	end
+	if not o.pure and t < (p.refugeUntil or 0) then
+		Ctx.fx("block", p.root.Position + Vector3.new(0, 1, 0), p.char)
+		return false
+	end
 	if not o.pure and t < (p.paperUntil or 0) and t >= p.iUntil then
 		p.paperUntil, p.iUntil = 0, t + 0.6
 		Ctx.fx("boom", p.root.Position, 7, D.Items.ward.color, "arrive")
@@ -817,7 +821,7 @@ local function shoot(p, kind, dir, mult, poise, o)
 	end
 	Ctx.Proj.fire({
 		kind = kind, owner = p, team = "hero", pos = (if o.hug then Ctx.ground(p.root.Position) + Vector3.new(0, 2.4, 0) else p.root.Position + Vector3.new(0, 1.2, 0)) + dir * (if o.hug then 5 else 2.5), vel = dir * (o.speed or 130),
-		radius = o.radius or 1.6, life = o.life or 1.4, hug = o.hug, blast = o.blast, homing = o.homing, target = o.target, pierce = o.pierce, rehit = o.rehit,
+		radius = o.radius or 1.6, life = o.life or 1.4, hug = o.hug, blast = o.blast, homing = o.homing, target = o.target, pierce = o.pierce, rehit = o.rehit, ghost = o.ghost, raise = o.raise,
 		color = if el then D.Elements[el].color else (if kind == "arrow" then D.Colors.bone else hero.color),
 		hit = function(e)
 			local far = kind == "arrow" and p.root and (e.root.Position - p.root.Position).Magnitude > 55
@@ -1583,7 +1587,22 @@ function Skill.Ranger(p, aim)
 	end)
 end
 
+local function raise(p, q)
+	if q ~= p and q.downed and not q.waking then
+		Hero.revive(q, p)
+	end
+end
 function Ult.Blade(p)
+	if D.NewKit.Blade then -- let go of in Act.loose
+		local tok = begin(p, 2.6)
+		p.iUntil = now() + 2.5
+		p.blast = { t = now(), tok = tok }
+		Hero.anim(p, "Bash", 1, 9)
+		later(p, tok, 2.1, function()
+			Act.loose(p)
+		end)
+		return
+	end
 	local tok = begin(p, 1.5)
 	p.iUntil = now() + 1.2
 	p.grace = now() + 2
@@ -1602,7 +1621,83 @@ function Ult.Blade(p)
 		end
 	end)
 end
+function Act.loose(p, aim)
+	local c = p.blast
+	p.blast = nil
+	if not c or c.tok ~= p.token or not p.alive or p.downed or not p.root then
+		return
+	end
+	local wind, held = Clips.Bash.wind, now() - c.t
+	local k = math.clamp((held - wind) / D.Blast.full, 0, 1)
+	local rest = math.max(0, wind - held)
+	local tok = begin(p, rest + 0.68)
+	p.iUntil = now() + rest + 0.5
+	Ctx.fx("hold", p.char, false, k)
+	later(p, tok, rest + 0.1, function()
+		local way = flat(aimDir(p, aim, p.root.Position))
+		way = if way.Magnitude > 0.1 then way.Unit else flat(p.root.CFrame.LookVector).Unit
+		local a, b, from, v = D.Blast.weak, D.Blast.strong, p.root.Position, {}
+		for i = 1, 4 do
+			v[i] = a[i] + (b[i] - a[i]) * k
+		end
+		local function go(part_)
+			Ctx.fx("blast", from, way, v[3], k)
+			eachFoe(from + way * v[3] / 2, v[3] / 2 + v[4], function(e)
+				local d = flat(e.root.Position - from)
+				local along = d:Dot(way)
+				if along > -3 and along < v[3] + e.rad and (d - way * along).Magnitude < v[4] + e.rad then
+					Ctx.Foes_.hurt(e, Hero.damageFor(p, v[1] * part_, e, true), v[2] * part_, p, { heavy = true })
+				end
+			end)
+		end
+		go(1)
+		if Hero.relic(p, "h_again") > 0 then
+			task.delay(0.5, go, 0.55)
+		end
+	end)
+end
+local function bellfall(p)
+	local tok = begin(p, 1.5)
+	p.iUntil = now() + 1.6
+	Hero.anim(p, "LeapSlam", 1.1, 0)
+	later(p, tok, 1.05 / 1.1, function()
+		local at = Ctx.ground(p.root.Position + flat(p.root.CFrame.LookVector).Unit * 3)
+		local function land(k)
+			Ctx.fx("boom", at, 18, D.Colors.ember)
+			eachFoe(at, 18, function(e)
+				Ctx.Foes_.hurt(e, Hero.damageFor(p, 3.6 * k, e, true), 240 * k, p, { heavy = true })
+			end)
+		end
+		land(1)
+		if Hero.relic(p, "h_again") > 0 then
+			task.delay(0.8, land, 0.55)
+		end
+		local r, last = D.Refuge.reach, D.Refuge.last
+		Ctx.fx("refuge", at, r, last)
+		local function near(q)
+			return q.root and (q.root.Position - at).Magnitude < r
+		end
+		for _, q in Ctx.Players do
+			if near(q) then
+				raise(p, q)
+			end
+		end
+		local ends = now() + last
+		while now() < ends do
+			for _, q in Ctx.Players do
+				if near(q) and q.alive then
+					q.refugeUntil = math.min(ends, now() + 0.2)
+				end
+			end
+			task.wait(0.1)
+		end
+	end)
+end
 function Ult.Bastion(p, aim)
+	if D.NewKit.Bastion then
+		bellfall(p)
+		return
+	end
 	local tok = begin(p, 1.1)
 	p.iUntil = now() + 0.9
 	Hero.anim(p, "Roar", 1.6, 0)
@@ -1647,6 +1742,25 @@ function Ult.Ranger(p, aim)
 	local tok = begin(p, 1)
 	p.iUntil = now() + 0.7
 	Hero.anim(p, "BowUp", 1.2, 0)
+	if D.NewKit.Ranger then
+		later(p, tok, 0.48, function()
+			local function loose()
+				if not p.root then
+					return
+				end
+				local dir = aimDir(p, aim, p.root.Position + Vector3.new(0, 1.2, 0))
+				shoot(p, "great", dir, 7, 120, { speed = 240, radius = 3.5, life = 1, pierce = true, ghost = true, oath = true, raise = function(q)
+					raise(p, q)
+				end })
+				Ctx.fxTo(p.plr, "recoil", -flat(dir) * 0.6)
+			end
+			loose()
+			if Hero.relic(p, "h_long") > 0 then
+				task.delay(0.45, loose)
+			end
+		end)
+		return
+	end
 	local at = aimPoint(p, aim, 95)
 	later(p, tok, 0.48, function()
 		local n = if Hero.relic(p, "h_long") > 0 then 24 else 12

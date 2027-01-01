@@ -778,6 +778,46 @@ function V.ward(root, dur)
 	Debris:AddItem(s, dur)
 	Audio.play("bell2", root)
 end
+-- fire thrown out of a hand along the ground. k: how long it was held, 0 to 1
+function V.blast(from, way, len, k)
+	local hand = from + way * 2.5 + Vector3.new(0, 0.6, 0)
+	local hot, r = Color3.fromRGB(255, 150, 64), 1.8 + 1.5 * k
+	V.emit("flash", hand, 4, hot, 2.2 + 1.6 * k)
+	Grit.throw("spark", hand, way + Vector3.yAxis * 0.25, math.floor(30 + 24 * k), 66 + 34 * k, 0.5, floor(from).Y)
+	for i = 1, 4 do
+		task.delay(i * 0.035, function()
+			local at = floor(from + way * len * (i / 4.4))
+			V.emit("flash", at + Vector3.new(0, 1.5 + i * 0.5, 0), 4, hot, r * (0.8 + i * 0.2))
+			V.emit("smoke", at + Vector3.new(0, 1 + i * 0.4, 0), 10, Color3.fromRGB(84, 74, 72), r * (0.5 + i * 0.12))
+			V.debris(at, 6 + 5 * k, 6)
+			if i % 2 == 0 then
+				V.scar(at, 4 + i * 0.8 + 2 * k)
+			end
+		end)
+	end
+	light(hand, hot, 40 + 20 * k, 0.35)
+	local near = math.clamp(1 - (workspace.CurrentCamera.CFrame.Position - from).Magnitude / 150, 0, 1)
+	V.shake((0.6 + 0.5 * k) * near, 0.4)
+	Audio.play("boom", from, 1.15 - 0.3 * k, 1 + 0.3 * k)
+	Audio.play("rock", from)
+end
+-- ground on which nothing can be hurt: a shell standing in the floor, and slow embers rising inside it
+function V.refuge(at, r, last)
+	local s = part(Vector3.one * 2, CFrame.new(at), D.Colors.ember, Enum.Material.ForceField, 0.25)
+	s.Shape = Enum.PartType.Ball
+	tween(s, 0.4, { Size = Vector3.one * r * 2 }, Enum.EasingStyle.Back)
+	task.delay(last - 0.5, tween, s, 0.5, { Transparency = 1 })
+	Debris:AddItem(s, last)
+	light(at + Vector3.new(0, 3, 0), D.Colors.ember, r * 2.4, last)
+	Audio.play("bell2", at, 0.8)
+	task.spawn(function()
+		for _ = 1, math.floor(last / 0.3) do
+			local a, d = math.random() * 6.283, math.sqrt(math.random()) * r * 0.8
+			V.emit("glow", at + Vector3.new(math.cos(a) * d, 0.6, math.sin(a) * d), 2, D.Colors.ember, 0.7)
+			task.wait(0.3)
+		end
+	end)
+end
 function V.tide(at, r)
 	for i = 0, 2 do
 		task.delay(i * 0.14, function()
@@ -834,7 +874,17 @@ local shots = {}
 function V.proj(id, kind, pos, vel, life, color, target, homing, hug)
 	local p
 	local s = { pos = pos, vel = vel, t = os.clock(), life = life, target = target, homing = homing, hug = hug, kind = kind, color = color }
-	if kind == "arrow" or kind == "harpoon" then
+	if kind == "great" then
+		p = part(Vector3.new(0.34, 0.34, 11), CFrame.lookAlong(pos, vel), Color3.fromRGB(74, 62, 48), Enum.Material.Wood)
+		local tip = Instance.new("SpecialMesh") -- a thorn: thick at the front, drawn out to nothing behind
+		tip.MeshType, tip.Scale = Enum.MeshType.Sphere, Vector3.new(2.6, 2.6, 1)
+		tip.Parent = p
+		V.emit("flash", pos, 2, color, 1.2)
+		V.emit("dust", floor(pos), 6, Color3.fromRGB(128, 122, 116), 1)
+		light(pos, color, 34, 0.3)
+		Audio.play("arrow", pos, 0.5, 1.4)
+		Audio.play("swingBig", pos, 0.8)
+	elseif kind == "arrow" or kind == "harpoon" then
 		p = part(if kind == "arrow" then Vector3.new(0.16, 0.16, 3.4) else Vector3.new(0.35, 0.35, 7), CFrame.lookAlong(pos, vel), color, if kind == "arrow" then nil else Enum.Material.Metal)
 		Audio.play("arrow", pos, if kind == "arrow" then 1 else 0.6)
 	elseif kind == "wave" then
@@ -855,12 +905,15 @@ function V.proj(id, kind, pos, vel, life, color, target, homing, hug)
 	end
 	if kind ~= "wave" and kind ~= "cyclone" then
 		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
-		local w = if kind == "arrow" then 0.18 else 0.6
+		local w = if kind == "arrow" then 0.18 elseif kind == "great" then 0.42 else 0.6
 		a0.Position, a1.Position = Vector3.new(0, w, 0), Vector3.new(0, -w, 0)
 		a0.Parent, a1.Parent = p, p
 		local t = Instance.new("Trail")
 		t.Attachment0, t.Attachment1, t.Color, t.LightEmission, t.FaceCamera = a0, a1, ColorSequence.new(color), 1, true
 		t.Lifetime, t.Transparency, t.WidthScale = if kind == "arrow" then 0.14 else 0.32, NumberSequence.new(0.15, 1), NumberSequence.new(1, 0)
+		if kind == "great" then
+			t.Lifetime, t.Transparency, t.LightEmission = 0.3, NumberSequence.new(0.45, 1), 0.5
+		end
 		t.Parent = p
 	end
 	s.part = p

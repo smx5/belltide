@@ -519,13 +519,13 @@ end
 local SK = { Blade = { "DashSlash", 1.1, 0.6 }, Bastion = { "Bulwark", 1, 0.75 }, Oracle = { "Plant", 1.6, 0.9 }, Ranger = { "Bow1", 1.2, 0.55 } }
 local UL = { Blade = { "LeapSlam", 1.1, 1.5 }, Bastion = { "Roar", 1.6, 1.1 }, Oracle = { "CastBig", 1.15, 1.3 }, Ranger = { "BowUp", 1.2, 1 } }
 if D.NewKit.Bastion then
-	SK.Bastion = { "Whirl", 1.25, 1.16 }
+	SK.Bastion, UL.Bastion = { "Whirl", 1.25, 1.16 }, { "LeapSlam", 1.1, 1.5 }
 end
 if D.NewKit.Ranger then
 	SK.Ranger = { "DashSlash", 1.25, 0.5 }
 end
 if D.NewKit.Blade then
-	SK.Blade = { "Throw", 1, 0.5 }
+	SK.Blade, UL.Blade = { "Throw", 1, 0.5 }, { "Bash", 1, 2.6 }
 end
 local function special(kind, tab)
 	local h = me:GetAttribute("Hero") or "Blade"
@@ -538,8 +538,11 @@ local function special(kind, tab)
 	elseif h == "Ranger" and kind == "skill" and D.NewKit.Ranger then
 		dir = meleeDir(24) -- at whoever is near, and out the other side
 	elseif h == "Bastion" and kind == "ult" then
-		local _, near = meleeDir(40)
+		local way, near = meleeDir(40)
 		a = if near then near.Position else a
+		if D.NewKit.Bastion then
+			dir, t = way, near
+		end
 	end
 	send(kind, a)
 	start(s[1], s[2], s[3], dir, t, 6)
@@ -547,9 +550,40 @@ local function special(kind, tab)
 	if h == "Bastion" and kind == "skill" then
 		act.steps = nil -- he stands, they come to him
 	end
-	if h == "Blade" and not hooks then
+	if h == "Blade" and D.NewKit.Blade and kind == "ult" then
+		local e = Rigs.live[char]
+		if e then
+			e.rig.holdT = 9
+		end
+		act.steps, A.blast = nil, act.t0
+		Vfx.charge(char, Clips.Bash.wind + D.Blast.full, D.Colors.gold)
+	elseif h == "Blade" and not hooks then
 		crescent(s[1], if kind == "ult" then 0.95 else 0.33, 12, D.Colors.gold)
 	end
+end
+-- the hand opens
+function A.loose()
+	A.blast = nil
+	local e, dir = Rigs.live[char], meleeDir(D.Blast.strong[3])
+	if e then
+		e.rig.holdT = 0
+	end
+	act.busy = clock() + 0.68
+	act.dir = dir
+	faceNow(dir)
+	send("loose", root.Position + dir * 20)
+	local mine = root
+	task.delay(0.1, function()
+		if root ~= mine then
+			return
+		end
+		if hum.FloorMaterial == Enum.Material.Air then
+			local v = mine.AssemblyLinearVelocity
+			mine.AssemblyLinearVelocity = V3(v.X, 52, v.Z)
+		else
+			Fx.recoil(-dir * 0.3)
+		end
+	end)
 end
 function Do.skill()
 	if workspace:GetServerTimeNow() >= (me:GetAttribute("SkillAt") or 0) then
@@ -797,8 +831,11 @@ A.Ult = action("Ult", { K.V, K.DPadUp }, function()
 	if Hud.relicChoice and UIS.PreferredInput == Enum.PreferredInput.Gamepad then
 		Hud.relicChoice(2)
 	else
+		A.ultDown = true
 		want("ult")
 	end
+end, function()
+	A.ultDown = false
 end)
 A.Flask = action("Flask", { K.R, K.ButtonX }, function() want("flask") end)
 A.Guard = action("Guard", { K.F, K.ButtonL1 }, function() guard(true) end, function() guard(false) end)
@@ -1062,6 +1099,16 @@ RunService.PreSimulation:Connect(function(dt)
 		A.hold()
 	elseif act.charging and (not A.heavyDown or t - act.charging > 1.9) then
 		A.release()
+	end
+	if A.blast then
+		local held = t - act.t0
+		if A.blast ~= act.t0 then
+			A.blast = nil
+		elseif held > Clips.Bash.wind and (not A.ultDown or held > Clips.Bash.wind + D.Blast.full + 0.25) then
+			A.loose()
+		elseif hum.FloorMaterial == Enum.Material.Air and root.AssemblyLinearVelocity.Y < -4 then -- he hangs in the air meanwhile
+			root.AssemblyLinearVelocity = V3(root.AssemblyLinearVelocity.X * 0.9, -4, root.AssemblyLinearVelocity.Z * 0.9)
+		end
 	end
 	if guarding and A.spent() then
 		guarding = false
@@ -1659,6 +1706,7 @@ function Fx.hurt(r)
 	end
 end
 Fx.boom, Fx.comet, Fx.geyser, Fx.bell, Fx.arrows, Fx.tide, Fx.zap, Fx.burst = Vfx.boom, Vfx.comet, Vfx.geyser, Vfx.bell, Vfx.arrows, Vfx.tide, Vfx.zap, Vfx.burst
+Fx.blast, Fx.refuge = Vfx.blast, Vfx.refuge
 Fx.proj, Fx.projEnd, Fx.ring, Fx.cancel = Vfx.proj, Vfx.projEnd, Vfx.wave, Vfx.cancel
 function Fx.ward(r, dur)
 	if r then
