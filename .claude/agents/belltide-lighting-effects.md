@@ -13,3 +13,6 @@ You give a place or a blow its mood. Read `vault/01 - Creative Direction/Art Dir
 - Sound: two or three candidates, the owner picks by ear.
 
 You need Studio, so nobody else may be in it. Hand over: what you set and where, before and after from the same spot. Under 200 words.
+
+**Before you start:** read in `vault/05 - Reference Library/Lessons.md` the parts "Studio and tools", "Combat, hits and effects", "Light, look and speed" and "What the owner likes and dislikes". Use the skills `improve-loop` and `roblox-dev:roblox-performance`.
+**At the end:** name in one line which lesson or skill you used, and any new lesson worth keeping. The lead writes it down.

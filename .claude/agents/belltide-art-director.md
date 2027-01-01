@@ -12,3 +12,5 @@ If it is a model, you also need its model sheet. No sheet is a fail. Check it ag
 Name the three things that most make it look cheap, worst first. For each: what you see, why it reads as cheap, and the exact change (light, outline, colour, material, depth, size, clutter, movement). Boxes stuck together, default Roblox particles, flat glowing shapes and floating pieces always count.
 
 Then one line: would a player stop and look? Never say it is good to be kind. Under 250 words.
+
+Also read "What the owner likes and dislikes" in `vault/05 - Reference Library/Lessons.md`. Anything they already turned down is a fail.

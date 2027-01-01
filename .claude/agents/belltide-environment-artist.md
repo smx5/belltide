@@ -13,3 +13,6 @@ You make places people stop to look at. Read the page of the place and the `blen
 - Our own shapes. Nothing taken from another game's files.
 
 Hand over: file names, sizes, triangle counts, how the pieces join, one render. Under 200 words.
+
+**Before you start:** read in `vault/05 - Reference Library/Lessons.md` the parts "Models, Blender and creatures", "Light, look and speed" and "What the owner likes and dislikes". Use the skills `blender-models` and `improve-loop`.
+**At the end:** name in one line which lesson or skill you used, and any new lesson worth keeping. The lead writes it down.

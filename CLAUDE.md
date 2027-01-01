@@ -32,6 +32,7 @@ The owner asked for a team that works like a real studio (2027-01-01). The chat 
 - The art director's no sends it back. At most three rounds, then tell the manager chat what stands in the way.
 - At most two makers at the same time, never on the same files, one in Studio, one in Blender. Each member costs usage: what the lead can do in a few steps, the lead does.
 - Nothing goes on the board that the art director would not stop and look at.
+- **Lessons and skills are used every time.** Each member reads its part of `vault/05 - Reference Library/Lessons.md` and uses the skills named in its file. The owner called this the most important thing. The lead writes new lessons down the same day, and a piece without the line "lesson or skill used" is not finished.
 
 The live game is the place open in Roblox Studio. `src/` is a copy: after changing a script in Studio, copy it here in the same job. Never publish the place without the owner's yes.
 
