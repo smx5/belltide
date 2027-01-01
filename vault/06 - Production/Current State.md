@@ -68,20 +68,21 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 - Hits: thin sparks along the cut where a solid stick of light was. The flash on the body is much weaker, so armour stays visible.
 - The glowing floor circle (V.ring, used about 30 times) is now low dust everywhere. Seen so far: sword blows on a Knight only.
 
+**Real models instead of blocks (owner: "he's making models out of blocks ... I don't want this for my game")**
+- Bellhound: done as a model, 42 meshes, no visible blocks (`tools/models/hound.py`). Walks, bites, rends and leaps in Play, two at once at full speed. Seen in one still picture. **Art director has not seen it.** One measurement put a paw 1.06 studs under the floor; cause not checked.
+- Tocsin: should get the same body, larger. Not looked at. Her own scarred version is in the script (`scarred`), not exported.
+- **Still blocks: Unburied Warden, Thorn Mourner, Waystone Walker.**
+- Pieces live in `Assets.Beasts`; `Beast.build` puts them on the joints and turns them by 180 degrees. Old block body: `ServerStorage.BellhoundBlocks`.
+
 ## Next step
-0. **Read first (added by the manager chat, 2026-12-31).** The owner saw that the new enemies are made of blocks and does not want that. Use the `blender-models` skill: Blender runs in the background here, tested, no window needed. Remake Warden's armour and weapon, the Mourner and the Walker as real models, then the Bellhound and Tocsin if they are blocks too, before any new creature. Keep their code and attacks. Do the sparks and the other effects first. The dragon is modelled from the start.
-   The owner told the manager chat directly that skills and agents may be added freely, so the improve-loop line in `CLAUDE.md` and `belltide-art-director` are in: nothing is waiting on that any more.
-The order is in [[Owner Brief]]. Part 1, effects:
-1. Sparks are now too faint: fewer but brighter and hotter, on armour; dark chips or splash on soft bodies.
-2. Reviewer on sword swing, hit and slam with the before and after pictures. Push after that.
-3. Look at everything that used the ring (level up, entrances, skills, heals): does it still say what it must?
-4. Own textures (impact, dust, smoke, ember, crack). Then parry, stance break, spell, boss entrance, boss death.
-Then the dragon: one page of design, `belltide-brain` once, build.
-Left from before: reviewer again on Warden, Mourner and Walker; planted boss weapons seen from the side.
-How to see poses without the Studio window: `tools/draw.js`.
+1. `belltide-art-director` on the Bellhound (pictures "bellhound model, four sides" and "in the game"). Check the paws on the floor.
+2. Tocsin: export the scarred version, upload, `Assets.Beasts.Tocsin`, own rig.
+3. Warden: modelled armour, helm, shield and sword over the Roblox body. Then the Mourner, then the Walker.
+4. Effects: look at the stronger sparks (changed, not seen yet) and the slam, then the rest in the [[Owner Brief]].
+5. Dragon, strange night boss, character kits.
+Push after review.
 
 ## Waiting for the owner
-- Two changes the main chat passed on are not made, because they change how Claude itself is set up: a line in `CLAUDE.md` about the improve loop, and a new agent `belltide-art-director`. The mechanics rule is in the Owner Brief, not in Claude Rules. Say yes here and they are added.
 - Play the movement, the Vesper Knight and the new enemies (Bellhound, Warden, Mourner, Walker) and say how they feel. Listen to the late ground attacks.
 - Publish the place. Nothing since the start of this job is with the players yet.
 - Keep the Studio window open (not minimized) while the work goes on, or nothing can be looked at.
