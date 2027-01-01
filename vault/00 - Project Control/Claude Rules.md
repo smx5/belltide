@@ -35,4 +35,4 @@ status: active
 15. A blank Studio picture means the window is minimized, not a bug. If a playtest was stopped by hand, the owner is using the PC: do not restart it.
 
 ## Usage
-16. Follow the `model-routing` skill: Sonnet 5.6 reads, Opus 5.6 builds and decides. Few agents, short reports.
+16. Follow the `model-routing` skill: Sonnet 5.6 reads and researches, Opus 5.6 thinks, builds and judges. Effort is always medium. Independent jobs run side by side.

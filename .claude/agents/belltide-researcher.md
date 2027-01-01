@@ -2,6 +2,7 @@
 name: belltide-researcher
 description: Researches games, player feedback, Roblox features and craft for Belltide. Use when a question is not already answered in vault/05 - Reference Library.
 model: sonnet
+effort: medium
 ---
 You research for Belltide, an original co-op dark-fantasy expedition game on Roblox.
 

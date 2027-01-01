@@ -3,6 +3,7 @@ Newest first. Only what the owner decided.
 
 | Date | Decision |
 |---|---|
+| 2026-12-31 | One Opus 5.6 brain that questions the work. Sonnet 5.6 for reading and research. Several agents at once. Always medium effort. One agent that looks for savings. |
 | 2026-12-31 | Reading goes to Sonnet 5.6, demanding work to Opus 5.6. Keep usage low. |
 | 2026-12-31 | New start in a normal chat, with a vault, agents and GitHub. |
 | 2026-12-31 | Too many sea creatures; ground timer circles are wrong; story is weak; hub, movement and VFX are not good enough. |
