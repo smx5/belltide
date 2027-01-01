@@ -265,6 +265,27 @@ function Foes.hurt(e, amt, poise, p, o)
 	end
 	local t = now()
 	local broken = t < e.staggerUntil and e.big
+	if e.def.guard and p and p.root and e.target and (not e.busy or t < (e.bareAt or 0)) and not o.dot and not o.chain and not o.parry and t >= e.staggerUntil then
+		local to = flat(p.root.Position - e.root.Position)
+		if to.Magnitude > 0.1 and flat(e.root.CFrame.LookVector).Unit:Dot(to.Unit) > 0.35 then -- it lands on the shield
+			if t - (e.wardT or 0) > 6 then
+				e.ward = e.def.guard
+			end
+			e.ward -= (poise or 0) * (if o.heavy then 2 else 1)
+			e.wardT, e.engaged = t, t
+			local at = e.root.Position + to.Unit * 2 * e.def.scale
+			Ctx.fx("block", at, e.model)
+			if e.ward <= 0 then
+				e.ward = e.def.guard
+				Ctx.did(p, "break")
+				stagger(e, 2.6, "Stagger", true)
+				Ctx.fx("broken", e.model)
+				return
+			end
+			e.nextAtk = math.min(e.nextAtk, t + 0.45) -- and he answers it
+			amt, poise = amt * 0.1, 0
+		end
+	end
 	amt = math.max(1, math.floor(amt))
 	if e.def.dummy then
 		e.hp = 1e9
@@ -577,6 +598,9 @@ local function perform(e, a, p)
 			-- nobody is ever hit sooner than they could have seen it coming
 			local least = (if i > 1 then TELL.follow elseif e.def.boss then TELL.boss elseif e.def.elite then TELL.elite else TELL.foe) / (if e.phase == 2 then 1.08 else 1)
 			hold += math.max(0, least - (Rig.hitTimes(clip, rate, hold)[1] or 0.5))
+			if i == 1 and e.def.guard then -- the shield covers him until his own arm goes out
+				e.bareAt = now() + (Rig.hitTimes(clip, rate, hold)[1] or 0.5) - 0.12
+			end
 			local hits = Rig.hitTimes(clip, rate, hold)
 			local first = hits[1] or 0.5
 			faceTo(e, track())
@@ -836,7 +860,13 @@ function Foes.cast(e, a, p, mult, color)
 			end
 		end)
 	elseif a.kind == "summon" then
-		for i = 1, n do
+		local alive = 0
+		for _, f in Ctx.Foes do
+			if f.def == D.Enemies[a.summon] and f.hp > 0 and (f.root.Position - e.root.Position).Magnitude < 150 then
+				alive += 1
+			end
+		end
+		for i = 1, math.min(n, n + 1 - alive) do -- never more than one over the call
 			local r = 6.28 * i / n
 			local s = Foes.spawn(a.summon, Ctx.ground(e.root.Position + Vector3.new(math.cos(r) * 16, 0, math.sin(r) * 16)), { rise = true, hp = 0.6 })
 			if a.life then

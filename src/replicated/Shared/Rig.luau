@@ -85,6 +85,7 @@ local STANCE: { [string]: { [string]: Vector3 } } = {
 	bow = { W = S(-4, 10, 0), N = S(2, -8, 0), LS = S(20, 8, -14), LE = S(46, 0, 0), LW = S(0, 0, 0), RS = S(6, -6, 9), RE = S(28, 0, 0) },
 	twin = { W = S(-5, -4, 0), N = S(3, 4, 0), RS = S(20, -8, 12), RE = S(58, 0, 0), RW = S(-54, 0, 0), LS = S(26, 8, -12), LE = S(62, 0, 0), LW = S(-54, 0, 0) },
 	moon = { W = S(-6, 22, 0), N = S(4, -20, 0), RS = S(18, 26, 6), RE = S(62, 0, 0), RW = S(-88, 0, 0), LS = S(20, 14, -6), LE = S(60, 0, 0) },
+	ward = { W = S(-8, -14, 0), N = S(4, 12, 0), RS = S(14, -14, 20), RE = S(62, 0, 0), RW = S(-40, 0, 0), LS = S(52, 26, 0), LE = S(64, 0, 0) }, -- behind a tall shield
 	husk = { W = S(-26, 8, 6), N = S(16, -10, -8), RS = S(38, 0, 6), RE = S(24, 0, 0), LS = S(26, 0, -10), LE = S(40, 0, 0) },
 	priest = { W = S(-10, 0, 0), N = S(8, 0, 0), RS = S(40, -10, 10), RE = S(60, 0, 0), RW = S(-8, 0, 0), LS = S(46, 10, -6), LE = S(84, 0, 0) },
 	vigil = { W = S(-2, -8, 0), N = S(5, 10, 0), RS = S(4, -4, 24), RE = S(46, 0, 0), RW = S(40, -30, 0), LS = S(6, 6, -13), LE = S(26, 0, 0) },
@@ -350,12 +351,31 @@ end
 
 -- a long blade carried low must not plough the ground: the wrist lifts it, and the arm helps when that is not enough
 -- blow: the same for a blow that comes down. Without it the steel went through the floor to the hilt, just when it should be seen
+local bearOne
+local HELD = { "blade", "tipAt", "bladeS", "bladeT", "wrist", "drag", "dragV" }
 local function bear(self: any, dt: number, out: any, pos: Vector3, blow: boolean?)
+	bearOne(self, dt, out, pos, blow, "Weapon")
+	if self.model:FindFirstChild("Weapon2") then -- the blade in the other hand, with a wrist of its own
+		local o, mine = self.other, {}
+		if not o then
+			o = { bladeS = "L", bladeT = 0, wrist = 0, drag = V0, dragV = V0 }
+			self.other = o
+		end
+		for _, f in HELD do
+			mine[f], self[f] = self[f], o[f]
+		end
+		bearOne(self, dt, out, pos, blow, "Weapon2")
+		for _, f in HELD do
+			o[f], self[f] = self[f], mine[f]
+		end
+	end
+end
+function bearOne(self: any, dt: number, out: any, pos: Vector3, blow: boolean?, name: string)
 	local g = self.gait
 	self.bladeT -= dt
 	if self.bladeT < 0 or self.blade and self.blade.Parent ~= self.model then
 		self.bladeT = 1.2
-		local w, hand = self.model:FindFirstChild("Weapon"), nil
+		local w, hand = self.model:FindFirstChild(name), nil
 		self.blade, self.tipAt = nil, nil
 		local tip = w and w:FindFirstChild("Tip")
 		if tip then
@@ -398,7 +418,9 @@ local function bear(self: any, dt: number, out: any, pos: Vector3, blow: boolean
 		local y = height(if blow then 0 else self.wrist)
 		local least = 0.22 * g.k
 		if blow then
-			least = -0.3 * g.k -- the edge bites, and stays in sight
+			-- the edge bites, and stays in sight. Once it has landed a long blade stands deeper in the ground, or it would lie there flat
+			local hits = self.clip.clip.hits
+			least = -(if hits and self.t >= hits[1] - 0.04 then max(0.3, 0.12 * (self.tipAt :: any).Magnitude / g.k) else 0.3) * g.k
 			if y < least then
 				local way = if point(40).Z < point(-40).Z then 1 else -1 -- up and ahead, never back between the legs
 				local early = not self.clip.clip.hits or self.t <= (self.clip.clip.wind or 0) + 0.02 -- drawn back it may hang behind the body
@@ -426,7 +448,8 @@ local function bear(self: any, dt: number, out: any, pos: Vector3, blow: boolean
 					end
 				end
 				want = at
-				self.wrist = if early then self.wrist + clamp(at - self.wrist, -900 * dt, 900 * dt) else at
+				local most = (if early then 900 else 2400) * dt
+				self.wrist += clamp(at - self.wrist, -most, most)
 			end
 		elseif y < least or abs(self.wrist) > 0.5 then
 			local best, at = -9, 0
@@ -952,6 +975,10 @@ function Rig.step(self: any, dt: number)
 		base.LE = mix(base.LE, S(el, 0, 0), w)
 		base.RS = mix(base.RS, S(if L1 then abx else afx, 0, if L1 then abz else afz), w * armed)
 		base.RE = mix(base.RE, S(el, 0, 0), w * armed)
+	end
+	if stanceName == "ward" and self.tired < 0.5 then -- the shield stays up while he walks, it only rocks with the step
+		base.LS = base.LS:Lerp(st.LS, 0.88)
+		base.LE = base.LE:Lerp(st.LE, 0.94)
 	end
 	if self.lookYaw ~= 0 or self.lookPitch ~= 0 then
 		base.N += S(self.lookPitch * 0.6, self.lookYaw * 0.6, 0)

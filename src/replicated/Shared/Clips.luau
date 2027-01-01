@@ -754,6 +754,13 @@ vary("Sow", Clips.Plant, { W = { -12, 0, -38 }, R = { 0, 0, -10 }, RS = { 46, -7
 -- out of nowhere, from above: the point over the shoulder
 vary("Pierce", Clips.Spear1, { W = { 14, -40, 12 }, R = { 6, -20, 0 }, RS = { 150, -70, 0 }, RE = { 60 }, RW = { -100, 0 }, LS = { 100, 60, 0 }, LE = { 0 }, RH = { -20, 0, 10 }, RK = { -10 }, LH = { 74, 0, -10 }, LK = { -80 }, N = { -10, 56, 0 } })
 
+-- a shield driven forward with the whole body behind it
+Clips.Bash = { dur = 1.1, wind = 0.42, hits = { 0.54 }, step = { { 0.42, 0.58, 30 } }, keys = {
+	{ 0.42, RL({ W = { -4, 46, 0 }, R = { -2, 22, 0, 0, -0.35 }, RS = { -20, 0, 30 }, RE = { 50 }, LS = { 30, 30, -20 }, LE = { 104 }, N = { 0, -60, 0 } }, 0.7), "io" },
+	{ 0.54, LL({ W = { -22, -44, 0 }, R = { -12, -16, 0 }, RS = { -30, 0, 40 }, RE = { 40 }, LS = { 84, 16, 0 }, LE = { 20 }, N = { 14, 50, 0 } }, 1.2), "x" },
+	{ 0.74, LL({ W = { -24, -48, 0 }, R = { -12, -18, 0 }, RS = { -30, 0, 40 }, RE = { 40 }, LS = { 80, 14, 0 }, LE = { 26 }, N = { 14, 54, 0 } }, 1.2), "o" },
+	{ 1.1, {}, "io" },
+} }
 -- four legs: only the times live here, for the server. The body of a beast is moved by Shared.Beast
 Clips.Bite = { dur = 0.9, wind = 0.3, hits = { 0.42 }, step = { { 0.3, 0.46, 30 } }, keys = { { 0.9, {}, "io" } } }
 Clips.Rend = { dur = 1, wind = 0.28, hits = { 0.4 }, step = { { 0.28, 0.42, 16 } }, keys = { { 1, {}, "io" } } }

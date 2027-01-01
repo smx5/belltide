@@ -288,6 +288,12 @@ D.Enemies = {
 		a { clip = "Great3", kind = "slam", range = 17, radius = 12, ahead = 9, hold = 0.35, cd = 2.8, dmg = 1.3, heavy = true },
 		a { clip = "LeapSlam", kind = "leap", range = 55, min = 20, radius = 13, hold = 0.1, cd = 6, dmg = 1.4, heavy = true } } },
 
+	-- guard: how much its shield takes before it is thrown open. From behind, or in the middle of its own blow, there is no shield
+	Warden = { name = "Unburied Warden", weapon = "OldSword", stance = "ward", hp = 620, dmg = 58, speed = 11, poise = 70, tolls = 70, scale = 1.14, guard = 74, color = rgb(255, 132, 48), attacks = {
+		a { clip = "Bash", kind = "melee", range = 9, reach = 8.5, arc = 90, hold = 0.16, cd = 2.4, w = 3 },
+		a { clip = "Sword1", next = "Sword2", kind = "melee", range = 9, reach = 9.5, arc = 120, hold = 0.36, cd = 2, w = 2 },
+		a { clip = "Sword3", kind = "melee", range = 12, min = 5, reach = 10, arc = 70, hold = 0.46, cd = 3, dmg = 1.35, heavy = true, w = 2 } } },
+
 	-- hunts in a pack: it trots round you out of reach, and one at a time they come in
 	Bellhound = { name = "Bellhound", hp = 290, dmg = 44, speed = 21, poise = 34, tolls = 26, scale = 1.05, color = rgb(255, 150, 62), prowl = 17, attacks = {
 		a { clip = "Bite", kind = "melee", range = 7.5, reach = 8, arc = 80, hold = 0.14, cd = 1.9, w = 2 },
@@ -424,10 +430,10 @@ end
 -- what waits at the small places, drawn fresh each day
 D.Packs = {
 	camp = { { "Harpooner", "Husk", "Husk", "Husk", "Archer" }, { "Knight", "Husk", "Husk", "Archer" }, { "Brute", "Husk", "Husk" }, { "Harpooner", "Harpooner", "Cantor", "Husk" }, { "Harpooner", "Bellhound", "Bellhound" } },
-	ruin = { { "Husk", "Husk", "Husk" }, { "Knight", "Archer" }, { "Cantor", "Husk", "Husk" } },
+	ruin = { { "Warden", "Husk" }, { "Warden", "Warden" }, { "Husk", "Husk", "Husk" }, { "Knight", "Archer" }, { "Cantor", "Husk", "Husk" } },
 	rise = { { "Cantor", "Cantor", "Knight" }, { "Cantor", "Archer", "Archer" } },
 	font = { { "Husk", "Husk" }, {}, {} },
-	roam = { { "Bellhound", "Bellhound", "Bellhound" }, { "Bellhound", "Bellhound" }, { "Husk", "Husk", "Husk" }, { "Husk", "Harpooner" }, { "Knight", "Husk" }, { "Cantor", "Husk", "Husk" }, { "Knight", "Knight" }, { "Archer", "Archer", "Husk" } },
+	roam = { { "Warden" }, { "Bellhound", "Bellhound", "Bellhound" }, { "Bellhound", "Bellhound" }, { "Husk", "Husk", "Husk" }, { "Husk", "Harpooner" }, { "Knight", "Husk" }, { "Cantor", "Husk", "Husk" }, { "Knight", "Knight" }, { "Archer", "Archer", "Husk" } },
 }
 -- wandering merchants, paid in tolls
 D.Goods = {
@@ -474,7 +480,7 @@ D.Test = Vector3.new(5200, 40, 0) -- the proving ground
 
 D.NightBoss = { { "VesperKnight", "Bellringer" }, { "PalePrior", "GaleWidow" } } -- one of each pair per night
 D.Finals = { "Leviathan", "ThornRegent" }
-D.Plate = { Knight = true, Captain = true, Gatebreaker = true, Sealkeeper = true, VesperKnight = true, Bellringer = true, Bastion = true } -- these ring when they are struck
+D.Plate = { Warden = true, Knight = true, Captain = true, Gatebreaker = true, Sealkeeper = true, VesperKnight = true, Bellringer = true, Bastion = true } -- these ring when they are struck
 require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Chimes"))(D)
 D.Omen = 1.35 -- seconds between the sign and the guardian itself
 D.Kin = { -- who walks in front of each guardian
@@ -731,6 +737,7 @@ D.Options = {
 	{ id = "oGoal", name = "Goal line", desc = "What to do next, at the top of the screen", values = { "On", "Off" } },
 }
 D.Codex = {
+	Warden = "Each king of this land was buried with one guard, standing. The kings are dust. Nobody told the guards. A blow on the shield is a blow he will answer: break it with heavy ones, step behind him, or strike while his own arm is out.",
 	Bellhound = "They were bred to answer the evening bell and bring the lost home. The bell has cracked, and they still go out at dusk. They circle before they come. Keep the pack in front of you, step aside when one folds low, and strike while it finds its feet.",
 	Tocsin = "The first of them, and the mother of most. She calls, and they come. Put the young ones down before you turn to her, and never stand still when her shoulders drop.",
 	VesperKnight = "Night guardian. Fights on foot and never stops walking towards you. The delayed overhead is a trap: wait for the shoulder to drop, then roll. Wounded, it calls down violet blades around itself.",

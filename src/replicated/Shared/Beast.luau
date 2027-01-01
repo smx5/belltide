@@ -310,6 +310,27 @@ function M.step(self, dt)
 			self.blow = nil
 		end
 	end
+	-- the ground under the front and the back paws: on a hill the whole body lies along it
+	self.feel = (self.feel or 0) - dt
+	if self.feel <= 0 then
+		self.feel = 0.1
+		local skip = RaycastParams.new()
+		skip.RespectCanCollide = true
+		skip.FilterDescendantsInstances = game:GetService("CollectionService"):GetTagged("Rig")
+		skip:AddToFilter(self.model or root.Parent)
+		local function under(z)
+			local hit = workspace:Raycast(root.CFrame * V3(0, 0.6 * k, z * k), V3(0, -(STAND + 2.6) * k, 0), skip)
+			return if hit then clamp((hit.Position.Y - root.Position.Y) / k + STAND, -1.3, 1.3) else 0
+		end
+		self.hfTo, self.hbTo = under(-1.1), under(1.7)
+	end
+	local near = 1 - exp(-dt * 12)
+	self.hf = (self.hf or 0) + (self.hfTo - (self.hf or 0)) * near
+	self.hb = (self.hb or 0) + (self.hbTo - (self.hb or 0)) * near
+	local hf, hb = self.hf, self.hb
+	local slope = deg(atan2(hf - hb, 2.8)) * (1 - p.loose)
+	pitch += slope
+	lift += (hf * 0.6 + hb * 0.4) * (1 - p.loose)
 	local jit = V0
 	if self.shake > 0 then
 		self.shake = max(0, self.shake - dt)
@@ -349,14 +370,15 @@ function M.step(self, dt)
 			reachZ = -1 + 2 * smooth(s)
 			up = sin(math.pi * s ^ 0.8) * (0.42 + 0.75 * run)
 		end
-		if leg.down == false and u < duty and self.onStep and front and go > 0.5 then
+		if leg.up and u < duty and self.onStep and front and go > 0.5 then
 			self.onStep(speed, leg.side, root.CFrame * V3(leg.side * 0.6 * k, -STAND * k, -1.1 * k), false)
 		end
-		leg.down = nil
+		leg.up = u >= duty
 		local moving = if speed > 0 then go else go * 0.25
-		local step = dir * reachZ * sweep * moving * (if self.act then 0.5 else 1)
+		local step = dir * reachZ * sweep * moving * (if self.act then clamp(speed / 10, 0.5, 1) else 1)
 		up *= go
-		local base = if front then V3(leg.side * 0.6, -STAND, -1.02 - p.frontZ + step.Z) else V3(leg.side * 0.52, -STAND, 1.72 - p.hindZ + step.Z)
+		local level = -STAND + (if front then hf else hb) * (1 - p.loose)
+		local base = if front then V3(leg.side * 0.6, level, -1.02 - p.frontZ + step.Z) else V3(leg.side * 0.52, level, 1.72 - p.hindZ + step.Z)
 		local from = if front then bodyAt * CFrame.new(leg.side * 0.64, -0.3, -1.05) else hipsAt * CFrame.new(leg.side * 0.48, -0.15, 1.15)
 		local foot = base + V3(step.X, up + (if front then p.frontY else p.hindY) * (1 - p.loose), 0)
 		local to = from:PointToObjectSpace(foot + V3(0, 0.22, 0))
@@ -366,7 +388,7 @@ function M.step(self, dt)
 		end
 		local side = atan2(to.X, -to.Y)
 		local down = sqrt(to.X * to.X + to.Y * to.Y)
-		local tip = pitch + (if front then 0 else hips)
+		local tip = pitch - slope + (if front then 0 else hips)
 		local s = name:sub(1, 1)
 		if front then
 			local a1, a2 = reach(A1, A2, -down, to.Z, -1)

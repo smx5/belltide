@@ -16,7 +16,7 @@ end
 R.POI = {
 	Keep = P("castle", "KINGSREST KEEP", 0, 0, 205, 166, { tier = 3, elite = "Castellan", mobs = { "Knight", "Knight", "Knight", "Knight", "Archer", "Archer", "Archer", "Brute", "Brute", "Cantor", "Harpooner", "Harpooner" } }),
 	Cathedral = P("major", "CATHEDRAL OF THE DROWNED CHOIR", 80, -1230, 115, 205, { tier = 2, elite = "Choirmaster", mobs = { "Knight", "Knight", "Cantor", "Cantor", "Cantor", "Husk", "Husk", "Husk" } }),
-	Gravewatch = P("major", "GRAVEWATCH", 880, -700, 92, 128, { elite = "Sealkeeper", mobs = { "Husk", "Husk", "Husk", "Husk", "Husk", "Archer", "Cantor" } }),
+	Gravewatch = P("major", "GRAVEWATCH", 880, -700, 92, 128, { elite = "Sealkeeper", mobs = { "Warden", "Warden", "Husk", "Husk", "Husk", "Archer", "Cantor" } }),
 	FortVesper = P("fort", "FORT VESPER", -1080, -180, 100, 132, { tier = 2, elite = "Captain", mobs = { "Knight", "Knight", "Archer", "Archer", "Harpooner", "Brute" } }),
 	Wreckers = P("major", "WRECKER'S COVE", 1330, 1010, 95, 5, { elite = "OldHarpooner", mobs = { "Harpooner", "Harpooner", "Harpooner", "Husk", "Husk", "Brute" } }),
 	Saltmarsh = P("major", "THE SALTMARSH", -1000, 1080, 110, 3, { elite = "Sealkeeper", mobs = { "Husk", "Husk", "Husk", "Husk", "Archer", "Harpooner", "Cantor" } }),
@@ -28,7 +28,7 @@ R.POI = {
 	Harrow = P("town", "HARROWGATE", -600, 430, 120, 58, { mobs = { "Husk", "Husk", "Husk", "Husk", "Harpooner", "Harpooner", "Knight", "Archer" } }),
 	Saltward = P("fort", "FORT SALTWARD", 640, 1060, 85, 34, { tier = 2, elite = "Gatebreaker", mobs = { "Knight", "Harpooner", "Harpooner", "Archer", "Archer", "Husk" } }),
 	Quarry = P("major", "THE HOLLOW QUARRY", 690, -160, 78, 88, { tier = 2, mobs = { "Brute", "Brute", "Husk", "Husk", "Husk", "Archer" } }),
-	HighMarch = P("major", "THE OLD MARCH WALL", -420, -560, 72, 150, { mobs = { "Knight", "Archer", "Bellhound", "Bellhound", "Bellhound" } }),
+	HighMarch = P("major", "THE OLD MARCH WALL", -420, -560, 72, 150, { mobs = { "Warden", "Archer", "Bellhound", "Bellhound", "Bellhound" } }),
 
 	Kingsmead = P("field", "KINGSMEAD", -480, -30, 95, 92),
 	GullsRest = P("field", "GULLS' REST", 330, 900, 95, 36),

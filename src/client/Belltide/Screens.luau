@@ -834,11 +834,14 @@ return function(H, kit)
 		end
 		table.insert(order, "Tocsin")
 		table.insert(order, "Bellhound")
+		table.insert(order, "Warden")
 		for _, id in order do
 			local e = D.Enemies[id]
 			local a, b = e.name:match("^(.-), (.+)$")
 			if id == "Bellhound" then
 				b = "Hunts in packs"
+			elseif id == "Warden" then
+				b = "Still on watch"
 			end
 			table.insert(list, { name = a or e.name, sub = b or "Guardian of the night", text = D.Codex[id] or "Nobody has come back to describe it.", color = e.color, model = RS.Assets.Rigs[e.outfit or id] })
 		end
