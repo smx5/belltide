@@ -1,11 +1,14 @@
 ---
 updated: 2026-12-31
-status: waiting for the owner's go
+status: A done, B and C open
 ---
 # Next Build Plan
-From the main brain. Key claims checked in the source; nothing here has been played yet. Paths under `src/`.
+From the main brain. Key claims checked in the source; B and C have not been played yet. Paths under `src/`.
 
-## A. Every class moves its own way in real runs
+## A. Every class moves its own way in real runs (DONE 2026-12-31)
+Played with real input, four classes, 20 to 31 rolls and 24 to 31 backsteps each, then 20 to 25 backsteps each at 150 ms lag. Style is right in the hall and after every oath change. No snapping back. A direct trace shows each dodge costs 17 once.
+**Still to check:** one Bastion step of 21 and one Ranger step of 26 under lag were sent but not seen charged; forward rolls under lag; a real run, a revive, leaving the test zone; how it looks to a second player. The owner has not played it.
+
 Today only the test zone sets `Style` (Zone:110) and everywhere else it is removed (Zone:153-155).
 
 **Walks:** set `Style` to `p.hero` when the body is made (Hero, about 259). Zone:110-117 and 153-155 give back `p.hero` instead of nil.

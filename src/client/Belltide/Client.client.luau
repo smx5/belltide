@@ -535,7 +535,7 @@ local function roll()
 	end
 	A.pay(D.Stamina.roll)
 	local way = A.Moves.Styles[char:GetAttribute("Style") or ""] -- a dodge of its own, see Shared.Moves
-	act.rollAt = t + 0.42
+	act.rollAt = t + (if way then way.dodge.dur + way.dodge.rest else 0.42)
 	local look = flat(root.CFrame.LookVector).Unit
 	local asked = A.Stride.raw.Magnitude > 0.1
 	local dir = if asked then unit(A.Stride.raw) else look

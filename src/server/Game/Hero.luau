@@ -257,6 +257,7 @@ function Hero.spawn(p, cf, hall)
 	end
 	m:SetAttribute("Rigged", true)
 	m:SetAttribute("Hero", p.hero)
+	m:SetAttribute("Style", p.hero) -- each oath carries itself its own way, see Shared.Moves
 	local glow = Instance.new("PointLight")
 	glow.Name, glow.Color, glow.Range, glow.Brightness = "Lantern", Color3.fromRGB(255, 232, 200), 20, 0.55
 	glow.Parent = root
@@ -1247,12 +1248,17 @@ function Act.roll(p, how, again)
 	if not spend(p, St.roll * (1 - Hero.relic(p, "lung"))) then
 		return
 	end
-	p.rollAt, p.rolled = t + 0.4, t
-	begin(p, 0.4)
-	p.iUntil = t + 0.44
-	p.perfectUntil = t + 0.26
-	if type(how) == "string" and Moves.Clips[how] and p.char:GetAttribute("Style") then
-		Hero.anim(p, how, 1, 0)
+	-- the times come from the style this server put on the body, never from the message
+	local way = Moves.Styles[p.char:GetAttribute("Style") or ""]
+	local mine = way and (if how == way.back.clip then way.back else way.dodge)
+	local dur = if mine then mine.dur else 0.4
+	local safe = math.min(0.44, dur + 0.04)
+	p.rollAt, p.rolled = t + (if mine then dur + mine.rest - 0.08 else 0.4), t -- a little early, for messages that arrive bunched up
+	begin(p, dur)
+	p.iUntil = t + safe
+	p.perfectUntil = t + math.min(0.26, safe)
+	if mine and how == mine.clip then
+		Hero.anim(p, how, mine.rate, 0)
 	else
 		Hero.anim(p, OVER[how] or "Roll", 1.1, 0)
 	end

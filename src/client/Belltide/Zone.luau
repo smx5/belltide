@@ -187,7 +187,7 @@ function Zone.start(Fx, Hud, Audio)
 			Hud.note(name .. ". " .. more)
 			Audio.play("shimmer", nil, 1.1, 0.5)
 		elseif kind == "style" then
-			Hud.note(if name then "You now move like " .. name:sub(1, 1) .. name:sub(2):lower() else "You move as you did before")
+			Hud.note(if name then "You now move like " .. name:sub(1, 1) .. name:sub(2):lower() else "You move like yourself again")
 			Audio.play("metal", nil, 1.1, 0.6)
 		elseif kind == "rest" then
 			Hud.note(name .. " goes back to sleep")

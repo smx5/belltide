@@ -113,8 +113,8 @@ for _, r in Z.moves.rows do
 	end)
 end
 plate(Z.moves.rest, 3.1, function(p)
-	if p.char and p.char:GetAttribute("Style") then
-		p.char:SetAttribute("Style", nil)
+	if p.char and p.char:GetAttribute("Style") ~= p.hero then
+		p.char:SetAttribute("Style", p.hero)
 		Ctx.fxTo(p.plr, "plate", "style")
 	end
 end)
@@ -150,8 +150,8 @@ local function step()
 			end
 		else
 			p.plate = nil
-			if not p.test and p.char and p.char:GetAttribute("Style") then -- only to be tried on here, for now
-				p.char:SetAttribute("Style", nil)
+			if not p.test and p.char and p.char:GetAttribute("Style") ~= p.hero then -- another oath's way is only tried on here
+				p.char:SetAttribute("Style", p.hero)
 			end
 		end
 	end

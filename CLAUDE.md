@@ -2,6 +2,8 @@
 
 You manage this project. Before any work read `vault/00 - Project Control/Project Vision.md`, `vault/00 - Project Control/Claude Rules.md` and `vault/06 - Production/Current State.md`, then only the page of the area you work on. `vault/Home.md` is the index.
 
+**Start here:** `vault/00 - Project Control/Owner Brief.md` is the current job.
+
 ## How work flows
 1. **Think**: `belltide-brain` at the start of an area, after a disappointing result and after the owner's feedback.
 2. **Look up**: `belltide-scout` (files) and `belltide-researcher` (web), side by side, only for what the vault does not answer.

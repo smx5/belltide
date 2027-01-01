@@ -1,6 +1,6 @@
 -- How each oath carries itself. A style is laid over the one shared way of moving in Shared.Rig and Shared.Gait: a model
 -- with the attribute Style = "Blade" moves like the Blade. Without the attribute nothing changes.
--- Being tried out in the test zone (Shared.ZoneMap "moves"); no hero wears one in a run yet.
+-- Every hero wears their own (Hero.spawn). In the test zone (Shared.ZoneMap "moves") anybody can try on the others.
 local S = Vector3.new
 local M = {}
 -- gait: what the stride is multiplied by. 2 its length, 3 ground covered on one foot, 4 how far the hips sink, 5 how much they bob, 6 how high the foot is carried, 7 how far the heel peels
@@ -53,7 +53,7 @@ M.Kinds = {
 	{ id = "Locked", name = "LOCKED ON", say = "Side to side with the eyes on a foe" },
 	{ id = "Jump", name = "JUMP", say = "From the push off to the landing" },
 	{ id = "Dodge", name = "DODGE", say = "From the first dip to the way up" },
-	{ id = "Back", name = "BACKSTEP", say = "Dodge without a direction. New: today this rolls forward" },
+	{ id = "Back", name = "BACKSTEP", say = "Dodge without a direction: a step back" },
 }
 M.Words = {
 	Blade = { "The steady duelist", "Tall and even. The sword trails low behind the hip. A clean, quick roll." },

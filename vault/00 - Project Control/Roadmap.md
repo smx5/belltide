@@ -1,4 +1,6 @@
 # Roadmap
+**The job right now:** [[Owner Brief]]. It sets the order; the list below is the older one.
+
 **Next job, with exact lines:** [[Next Build Plan]]
 
 One area at a time. An area ends when the owner has played it and said yes.
