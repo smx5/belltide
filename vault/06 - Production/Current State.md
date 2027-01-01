@@ -124,6 +124,16 @@ All four heroes have the new kit. Old ones: `D.NewKit` in `Data.luau`. What they
 - Pictures: `ults-2027-01-01.jpg`, `oracle-verses-2027-01-01.jpg`. The art director has not seen them.
 
 ## Next step
+
+**Order after the owner's review (passed on by the manager chat, 2027-01-01). This comes before the numbered list below.**
+1. Five wide pictures of the island by day, from the editor, into `reference-local/review/`: from high up, ground level towards the Keep, Harrow, the Chapel, the Quarry. Tell the manager chat. Take them first, they are quick.
+2. **Hall entrance, properly:** arch, leaves, posts, ground, path. Not one more small swap. The owner: "still looks bad", only the flames changed.
+3. Propose ONE area of the island for the first rework, with pictures. Build nothing before the yes.
+4. Husk: hood leans back and runs into the cape in folds (no tall hat from the side), cape narrower so more of the pale upper arm shows, hood opening larger. Then the art director, then a picture in the game's night light beside a player. Not into the game before the owner's yes.
+5. The open faults before the next push (point 2 below).
+6. Later: weapon that fills the camera in the slam, faults in saving and cheating.
+
+Leave alone: sword swing, hits and the flinch (the owner is happy for now). The mist ring: way better than the glass walls, but no new one until the owner has chosen between ideas. No new abilities for now. The review board is fed from here: before each part read the owner's unanswered reviews once.
 Read first: the top of [[Owner Brief]], and "No sheet, no model" in the `blender-models` skill. No Bellhound, Tocsin, Warden, Mourner or Walker models.
 1. **Drowned Husk:** new model after sheet 06 is ready (`tools/models/husk.py`, picture in `reference-local/compare/husk.jpg`). Waits for the owner's yes. Then: into the game beside the old one, walk, attack, die.
 2. **Before the next push (reviewer: no push yet, commits 4fd3107 and later are local only):**

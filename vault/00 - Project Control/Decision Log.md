@@ -20,3 +20,11 @@ Newest first. Only what the owner decided.
 | 2026-12-30 | Boss attacks must be readable by body and sound. Bosses must not die in a few hits. The goal and healing must be clear to a new player. |
 | 2026-12-29 | Blocky Roblox bodies with drawn clothes for everything humanoid. |
 | 2026-12-27 | No swimming. Dark, moody target: chunky blue-grey cliffs, olive grass, warm fires, violet sky. |
+
+## 2027-01-01, the owner's review by voice (passed on by the manager chat)
+- Sword swing and hits: fine, happy for now.
+- Mist ring: way better than the glass walls. The owner wants to choose between ideas first; their own idea is a low ground fire with burned land behind it.
+- Hall entrance: "still looks bad".
+- The island probably needs a rework.
+- "We don't need to put bells on everything." No bell on new creatures, places or props unless it is needed there. What exists stays.
+- Testing: one quick try that a thing works, no long series. Saving, lost progress and cheating still get proper tests.
