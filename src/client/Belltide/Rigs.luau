@@ -8,6 +8,7 @@ local Clips = require(RS.Shared.Clips)
 local Cloth = require(script.Parent:WaitForChild("Cloth"))
 local Storm = require(script.Parent:WaitForChild("Storm"))
 local React = require(script.Parent:WaitForChild("React"))
+local Beast = require(RS.Shared:WaitForChild("Beast"))
 local D = require(RS.Shared.Data)
 
 local Rigs = { live = {}, onStep = nil }
@@ -79,13 +80,21 @@ local function add(m)
 	end
 	local root = m:WaitForChild("HumanoidRootPart", 8)
 	local t0 = os.clock()
+	local beast = m:GetAttribute("Beast")
 	repeat
-		local j = Rig.findJoints(m)
+		local j = if beast then {} else Rig.findJoints(m)
+		if beast then -- every joint has to be there, and so does what hangs on it
+			for _, d in m:GetDescendants() do
+				if d:IsA("Motor6D") and d.Part0 and d.Part1 then
+					table.insert(j, d)
+				end
+			end
+		end
 		local n = 0
 		for _ in j do
 			n += 1
 		end
-		if n >= 15 then
+		if n >= (if beast then 21 else 15) then
 			break
 		end
 		task.wait(0.1)
@@ -93,7 +102,7 @@ local function add(m)
 	if not root or not m.Parent then
 		return
 	end
-	local e = { model = m, rig = Rig.new(m), root = root }
+	local e = { model = m, rig = (if beast then Beast else Rig).new(m), root = root }
 	live[m] = e
 	e.rig.react = React.step -- blows bend whatever is playing
 	e.rig.onStep = function(speed, side, at, hard)

@@ -237,6 +237,32 @@ function Blow.block(pos, char, mine)
 	end
 end
 -- one of a camp has seen you, lifts its weapon and shouts for the rest
+-- a beast is heard before it is seen: a snarl for the teeth, a low growl for the leap, a howl for the others, and the cracked bell
+function Blow.beast(m, clip)
+	local head = m:FindFirstChild("Head")
+	if not head or (head.Position - workspace.CurrentCamera.CFrame.Position).Magnitude > 190 then
+		return
+	end
+	local low = 1 / m:GetScale() ^ 0.45
+	if clip == "Bite" or clip == "Rend" then
+		Audio.play("snarl", head, (if clip == "Bite" then 1.15 else 0.95) * low)
+	elseif clip == "LeapSlam" then
+		Audio.play("growl", head, 1.25 * low, 1.3)
+		task.delay(0.5, function()
+			if head.Parent and not m:GetAttribute("Dead") then
+				Audio.play("bell2", head, 1.9 * low, 0.35)
+			end
+		end)
+	elseif clip == "Howl" or clip == "Rally" or clip == "Roar" then
+		Audio.play("howl", head, low)
+		Audio.play("bell2", head, 1.6 * low, 0.3)
+	elseif clip == "Death" then
+		Audio.play("snarl", head, 1.5 * low, 0.8)
+		Audio.play("bell2", head, 1.3 * low, 0.6)
+	elseif clip:sub(1, 3) == "Hit" or clip == "Stumble" then
+		Audio.play("snarl", head, 1.7 * low, 0.5)
+	end
+end
 function Blow.rally(m)
 	local head = m:FindFirstChild("Head")
 	if not head or (head.Position - workspace.CurrentCamera.CFrame.Position).Magnitude > 160 then

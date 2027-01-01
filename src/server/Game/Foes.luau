@@ -1107,6 +1107,10 @@ local function think(e, living)
 	if held and not e.def.keep then -- not its turn: a step back, and round
 		want = math.max(want, 11)
 	end
+	local prowl = e.def.prowl and (held or t < e.nextAtk - 0.5)
+	if prowl then -- an animal does not stand in front of you and wait
+		want = e.def.prowl
+	end
 	local move
 	local speed = e.def.speed * slow * (if e.phase == 2 then 1.15 else 1)
 	if dist > want + 3 then
@@ -1114,10 +1118,13 @@ local function think(e, living)
 		if dist > 34 then
 			speed *= if e.def.boss then 1.7 else 1.35
 		end
-	elseif dist < want * (if e.def.keep or held then 0.6 else 0.35) then
-		move, speed = -dir + side * 0.4, speed * 0.6
+	elseif dist < want * (if e.def.keep or held or prowl then 0.6 else 0.35) then
+		move, speed = -dir + side * (if prowl then 0.9 else 0.4), speed * (if prowl then 0.8 else 0.6)
 	else
-		move, speed = side, speed * 0.4
+		move, speed = side, speed * (if prowl then 0.55 else 0.4)
+	end
+	if prowl and dist > 5 then -- it trots the way it is looking, and looks at you again before it comes
+		faceTo(e, pos + move * 10)
 	end
 	-- keep the pack from stacking up
 	for _, f in Ctx.Foes do

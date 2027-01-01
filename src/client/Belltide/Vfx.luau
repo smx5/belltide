@@ -249,7 +249,11 @@ function V.scar(pos, radius)
 			local len = left * (0.3 + math.random() * 0.15)
 			local dir = Vector3.new(math.cos(a), 0, math.sin(a))
 			local mid = floor(at + dir * len * 0.5)
-			local c = part(Vector3.new(wide, 0.1, len * 1.08), CFrame.lookAlong(mid + Vector3.new(0, 0.05, 0), dir), Color3.fromRGB(26, 22, 24), Enum.Material.Slate, 0)
+			local dip = floor(at + dir * len).Y - at.Y -- it follows the ground down a slope; a real edge ends it
+			if math.abs(dip) > len * 0.9 then
+				break
+			end
+			local c = part(Vector3.new(wide, 0.1, len * 1.08), CFrame.lookAlong(mid + Vector3.new(0, 0.05, 0), dir + Vector3.new(0, dip / len, 0)), Color3.fromRGB(26, 22, 24), Enum.Material.Slate, 0)
 			c.CastShadow = false
 			task.delay(1.6 + math.random() * 0.4, tween, c, 1.1, { Transparency = 1, Size = Vector3.new(0.05, 0.1, len) })
 			Debris:AddItem(c, 3.2)
@@ -422,7 +426,7 @@ function V.glint(model, color, size)
 	local at = w and w:FindFirstChild("Tip")
 	local a = Instance.new("Attachment")
 	if not at then
-		local h = model:FindFirstChild("RightHand")
+		local h = model:FindFirstChild(if model:GetAttribute("Beast") then "Jaw" else "RightHand")
 		if not h then
 			return
 		end

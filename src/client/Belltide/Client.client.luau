@@ -449,6 +449,7 @@ function A.release()
 		e.rig.holdT = 0
 	end
 	act.t0, act.steps = t - gone, Clips[clip].step
+	act.hitsT = act.t0 -- the blow falls later now, and a roll still has to wait for it
 	act.busy = act.t0 + Clips[clip].dur * 0.8 / w.rate
 	if w.kind == "melee" then
 		local dir, tg = meleeDir(w.range + 4)
@@ -562,6 +563,7 @@ local function roll()
 	if act.hitsT == act.t0 and #act.hits <= 2 and t < act.busy then
 		for _, h in act.hits do
 			if t > act.t0 + h - 0.14 and t < act.t0 + h + 0.12 then
+				buffered.t = t -- the press stays fresh for as long as it is made to wait
 				return true
 			end
 		end
@@ -931,7 +933,8 @@ UIS.InputChanged:Connect(function(io, gp)
 		end
 	elseif io.UserInputType == Enum.UserInputType.MouseWheel and not gp then
 		if lock then
-			local m = beside(if io.Position.Z > 0 then 1 else -1) or acquire(lock)
+			local m = clock() - (A.wheelT or 0) > 0.12 and (beside(if io.Position.Z > 0 then 1 else -1) or acquire(lock))
+			A.wheelT = clock() -- a trackpad sends one push as a long row of small ones
 			if m then
 				setLock(m)
 			end
@@ -944,16 +947,16 @@ local dragging
 UIS.TouchStarted:Connect(function(io, gp)
 	if not gp and io.Position.X > cam.ViewportSize.X * 0.4 then
 		dragging = io
-		A.swipe = 0
+		A.swipe, A.swiped = 0, false
 	end
 end)
 UIS.TouchMoved:Connect(function(io)
 	if io == dragging and not Hud.modal then
 		if lock then -- with a foe held the same thumb picks the next one
 			A.swipe += io.Delta.X
-			if math.abs(A.swipe) > 55 then
+			if math.abs(A.swipe) > 55 and not A.swiped then -- once for each time the thumb comes down
 				A.flick(math.sign(A.swipe))
-				A.swipe = 0
+				A.swiped = true
 			end
 			return
 		end
@@ -1012,7 +1015,8 @@ RunService.PreSimulation:Connect(function(dt)
 		return
 	end
 	-- when the ground was last under these feet. Going up is a jump, whatever the floor says
-	if hum:GetState() == Enum.HumanoidStateType.Jumping or hum.FloorMaterial == Enum.Material.Air and root.AssemblyLinearVelocity.Y > 8 or t < lift.stop or A.Climb.on or Dream.glide.on then
+	local rising = hum:GetState() == Enum.HumanoidStateType.Jumping or hum.FloorMaterial == Enum.Material.Air and root.AssemblyLinearVelocity.Y > 8 or t < lift.stop or A.Climb.on or Dream.glide.on
+	if rising then
 		A.footT = -9
 	elseif hum.FloorMaterial ~= Enum.Material.Air then
 		A.footT = t
@@ -1023,16 +1027,19 @@ RunService.PreSimulation:Connect(function(dt)
 		A.bound = bound
 		hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, not bound)
 	end
-	if A.footT == -9 and not bound then
-		A.jumpT = nil -- already on the way up
+	local leapt = false
+	if rising and not bound then
+		A.jumpT = nil -- already on the way up. On the way down it is kept for the landing
 	elseif A.jumpT and not bound and not A.bound and t - A.jumpT < 0.3 and t - (A.footT or -9) < 0.1 and not Hud.modal then
 		A.jumpT = nil
 		act.busy = math.min(act.busy, t)
 		hum.JumpHeight = if sprinting and not A.spent() then 9.5 else 8
 		hum:ChangeState(Enum.HumanoidStateType.Jumping)
-		A.footT = -9
+		A.footT, A.leapT, leapt = -9, t, true
 	end
-	pump()
+	if not leapt then -- the body has to leave the ground first; a blow asked for with it follows in the air
+		pump()
+	end
 	if act.can and A.heavyDown and t < act.busy and t - act.t0 > 0.2 then
 		A.hold()
 	elseif act.charging and (not A.heavyDown or t - act.charging > 1.9) then
@@ -1043,7 +1050,7 @@ RunService.PreSimulation:Connect(function(dt)
 		send("guard", false)
 		Rigs.stop(char, 0.15)
 	end
-	if wantGuard and not guarding and t >= act.busy and not Hud.modal and not A.spent() then
+	if wantGuard and not guarding and not leapt and t >= act.busy and not Hud.modal and not A.spent() then
 		guarding = true
 		send("guard", true)
 		Rigs.play(char, "Guard", 1, 0)
@@ -1067,7 +1074,7 @@ RunService.PreSimulation:Connect(function(dt)
 		send("sprint", false)
 	end
 	local top = (if Hud.modal then 0 elseif guarding then D.Move.guard elseif busy then D.Move.busy elseif rushing then D.Move.sprint + (D.Move.surge - D.Move.sprint) * (A.surge or 0) elseif spent then D.Move.walk * D.Stamina.slow else D.Move.walk) * ranger * (if me:GetAttribute("Fast") then 4 else 1)
-	hum.JumpHeight = if busy or guarding or Hud.modal then 0 elseif rushing then 9.5 else 8
+	hum.JumpHeight = if (busy or guarding or Hud.modal) and t - (A.leapT or -9) > 0.1 then 0 elseif rushing then 9.5 else 8
 
 	-- facing
 	local lr = aliveFoe(lock)
@@ -1489,6 +1496,10 @@ function Fx.anim(m, clip, rate, hold)
 		Rigs.play(m, clip, rate, hold)
 		if clip ~= "" then
 			swingFx(m, clip, rate, hold)
+			if m:GetAttribute("Beast") and clip ~= "Spent" then
+				A.Blow.beast(m, clip)
+				return
+			end
 			if clip == "Spent" then
 				A.Blow.spent(m)
 			elseif clip == "Rally" then

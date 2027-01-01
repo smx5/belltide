@@ -288,6 +288,12 @@ D.Enemies = {
 		a { clip = "Great3", kind = "slam", range = 17, radius = 12, ahead = 9, hold = 0.35, cd = 2.8, dmg = 1.3, heavy = true },
 		a { clip = "LeapSlam", kind = "leap", range = 55, min = 20, radius = 13, hold = 0.1, cd = 6, dmg = 1.4, heavy = true } } },
 
+	-- hunts in a pack: it trots round you out of reach, and one at a time they come in
+	Bellhound = { name = "Bellhound", hp = 290, dmg = 44, speed = 21, poise = 34, tolls = 26, scale = 1.05, color = rgb(255, 150, 62), prowl = 17, attacks = {
+		a { clip = "Bite", kind = "melee", range = 7.5, reach = 8, arc = 80, hold = 0.14, cd = 1.9, w = 2 },
+		a { clip = "Rend", kind = "melee", range = 6, reach = 7.5, arc = 150, hold = 0.2, cd = 2.6, dmg = 1.15 },
+		a { clip = "LeapSlam", kind = "leap", range = 34, min = 13, radius = 5.5, hold = 0.18, cd = 4.2, dmg = 1.25, heavy = true, w = 2, fx = "dust" } } },
+
 	Thief = { name = "Toll Thief", outfit = "Husk", stance = "husk", hp = 300, dmg = 0, speed = 25, poise = 1e6, tolls = 200, scale = 0.8, flee = true, glow = rgb(255, 214, 90), attacks = {} },
 
 	------------------------------------------------------------- night bosses
@@ -393,7 +399,12 @@ captain("EmberBrute", "Brute", { name = "The Ember Glutton", hp = 12300, dmg = 1
 	combo, slam, leap, a { clip = "Rift", kind = "line", range = 90, min = 8, radius = 9, hold = 0.24, cd = 5, dmg = 1.05, w = 3, count = 3 }, ringOut } })
 captain("RotKeeper", "Sealkeeper", { name = "Keeper of the Red Bloom", hp = 11600, dmg = 92, speed = 15, poise = 270, tolls = 560, scale = 1.85, tone = rgb(206, 52, 78), drop = 3, attacks = {
 	combo, slam, leap, a { clip = "Sow", kind = "briar", range = 80, radius = 9, count = 2, hold = 0.2, cd = 9, dmg = 0.28, w = 3 }, a { clip = "Call", kind = "summon", range = 120, summon = "Husk", count = 3, cd = 20, w = 2 } } })
-D.FieldBosses = { "Captain", "OldHarpooner", "Gatebreaker", "Choirmaster", "Sealkeeper" }
+captain("Tocsin", "Bellhound", { name = "Tocsin, Mother of the Pack", hp = 7000, dmg = 84, speed = 21, poise = 200, tolls = 430, scale = 2.05, prowl = 24, attacks = {
+	a { clip = "Bite", next = "Rend", kind = "melee", range = 13, reach = 14, arc = 110, hold = 0.3, cd = 1.9, w = 4 },
+	a { clip = "Rend", kind = "melee", range = 11, reach = 14, arc = 200, hold = 0.36, cd = 2.6, dmg = 1.1, w = 2 },
+	a { clip = "LeapSlam", kind = "leap", range = 62, min = 20, radius = 11, hold = 0.26, cd = 4.5, dmg = 1.35, heavy = true, w = 3, land = 0.3, rest = 1.5, fx = "cleave" },
+	a { clip = "Howl", kind = "summon", range = 120, summon = "Bellhound", count = 2, hold = 0.1, cd = 26, w = 2, phase = 1 } } })
+D.FieldBosses = { "Tocsin", "Captain", "OldHarpooner", "Gatebreaker", "Choirmaster", "Sealkeeper" }
 require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Arms"))(D) -- weapons, relics, marks, items
 do -- the whole cast slowed together
 	local seen = {}
@@ -412,11 +423,11 @@ do -- the whole cast slowed together
 end
 -- what waits at the small places, drawn fresh each day
 D.Packs = {
-	camp = { { "Harpooner", "Husk", "Husk", "Husk", "Archer" }, { "Knight", "Husk", "Husk", "Archer" }, { "Brute", "Husk", "Husk" }, { "Harpooner", "Harpooner", "Cantor", "Husk" } },
+	camp = { { "Harpooner", "Husk", "Husk", "Husk", "Archer" }, { "Knight", "Husk", "Husk", "Archer" }, { "Brute", "Husk", "Husk" }, { "Harpooner", "Harpooner", "Cantor", "Husk" }, { "Harpooner", "Bellhound", "Bellhound" } },
 	ruin = { { "Husk", "Husk", "Husk" }, { "Knight", "Archer" }, { "Cantor", "Husk", "Husk" } },
 	rise = { { "Cantor", "Cantor", "Knight" }, { "Cantor", "Archer", "Archer" } },
 	font = { { "Husk", "Husk" }, {}, {} },
-	roam = { { "Husk", "Husk", "Husk" }, { "Husk", "Harpooner" }, { "Knight", "Husk" }, { "Cantor", "Husk", "Husk" }, { "Knight", "Knight" }, { "Archer", "Archer", "Husk" } },
+	roam = { { "Bellhound", "Bellhound", "Bellhound" }, { "Bellhound", "Bellhound" }, { "Husk", "Husk", "Husk" }, { "Husk", "Harpooner" }, { "Knight", "Husk" }, { "Cantor", "Husk", "Husk" }, { "Knight", "Knight" }, { "Archer", "Archer", "Husk" } },
 }
 -- wandering merchants, paid in tolls
 D.Goods = {
@@ -720,6 +731,8 @@ D.Options = {
 	{ id = "oGoal", name = "Goal line", desc = "What to do next, at the top of the screen", values = { "On", "Off" } },
 }
 D.Codex = {
+	Bellhound = "They were bred to answer the evening bell and bring the lost home. The bell has cracked, and they still go out at dusk. They circle before they come. Keep the pack in front of you, step aside when one folds low, and strike while it finds its feet.",
+	Tocsin = "The first of them, and the mother of most. She calls, and they come. Put the young ones down before you turn to her, and never stand still when her shoulders drop.",
 	VesperKnight = "Night guardian. Fights on foot and never stops walking towards you. The delayed overhead is a trap: wait for the shoulder to drop, then roll. Wounded, it calls down violet blades around itself.",
 	Bellringer = "Night guardian. Its anchor chain hauls you across the field, so roll sideways, never backwards. Each toll sends a ring along the ground. Jump late or roll through.",
 	PalePrior = "Night guardian. Keeps his distance and fills the air. Break the line of sight, close in during the long prayer, and strike his stance while he chants.",

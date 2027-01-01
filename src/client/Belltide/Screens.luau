@@ -832,10 +832,15 @@ return function(H, kit)
 		for _, id in D.Finals do
 			table.insert(order, id)
 		end
+		table.insert(order, "Tocsin")
+		table.insert(order, "Bellhound")
 		for _, id in order do
 			local e = D.Enemies[id]
 			local a, b = e.name:match("^(.-), (.+)$")
-			table.insert(list, { name = a or e.name, sub = b or "Guardian of the night", text = D.Codex[id] or "Nobody has come back to describe it.", color = e.color, model = RS.Assets.Rigs[id] })
+			if id == "Bellhound" then
+				b = "Hunts in packs"
+			end
+			table.insert(list, { name = a or e.name, sub = b or "Guardian of the night", text = D.Codex[id] or "Nobody has come back to describe it.", color = e.color, model = RS.Assets.Rigs[e.outfit or id] })
 		end
 		H.book("The Book of Sovereigns", "In the words of those they beat", list)
 	end

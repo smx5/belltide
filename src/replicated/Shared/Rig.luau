@@ -349,7 +349,8 @@ local function clear(self: any, s: string, out: any)
 end
 
 -- a long blade carried low must not plough the ground: the wrist lifts it, and the arm helps when that is not enough
-local function bear(self: any, dt: number, out: any, pos: Vector3)
+-- blow: the same for a blow that comes down. Without it the steel went through the floor to the hilt, just when it should be seen
+local function bear(self: any, dt: number, out: any, pos: Vector3, blow: boolean?)
 	local g = self.gait
 	self.bladeT -= dt
 	if self.bladeT < 0 or self.blade and self.blade.Parent ~= self.model then
@@ -380,17 +381,54 @@ local function bear(self: any, dt: number, out: any, pos: Vector3)
 		local arm = r0 * CFrame.new(pos) * turn(out.R) * r1 * w0 * turn(out.W) * C.W * w1 * a.a0 * turn(out[s .. "S"]) * C[s .. "S"] * a.a1 * a.b0 * inv[s .. "S"] * turn(out[s .. "E"]) * C[s .. "E"] * a.b1 * h0
 		local tick = min(dt, 0.034)
 		-- the steel comes a beat after the hand that carries it
+		if blow then
+			self.drag, self.dragV = self.drag * 0.8, V0
+		end
 		self.dragV += Vector3.new(clamp(-self.tipV, -140, 140) * 5 - self.dipV * 26, clamp(-self.spin, -500, 500) * 2.6, 0) * tick - (self.drag * 130 + self.dragV * 10) * tick
 		self.drag += self.dragV * tick
 		self.drag = Vector3.new(clamp(self.drag.X, -20, 20), clamp(self.drag.Y, -20, 20), 0)
-		out[s .. "W"] += self.drag
+		out[s .. "W"] += if blow then V0 else self.drag
 		local wr = out[s .. "W"]
-		local function height(k: number): number
-			return (arm * inv[s .. "E"] * turn(wr + S(k, 0, 0)) * C[s .. "W"] * h1 * (self.tipAt :: any)).Y - g.floor
+		local function point(k: number): Vector3
+			return arm * inv[s .. "E"] * turn(wr + S(k, 0, 0)) * C[s .. "W"] * h1 * (self.tipAt :: any)
 		end
-		local y = height(self.wrist)
+		local function height(k: number): number
+			return point(k).Y - g.floor
+		end
+		local y = height(if blow then 0 else self.wrist)
 		local least = 0.22 * g.k
-		if y < least or abs(self.wrist) > 0.5 then
+		if blow then
+			least = -0.3 * g.k -- the edge bites, and stays in sight
+			if y < least then
+				local way = if point(40).Z < point(-40).Z then 1 else -1 -- up and ahead, never back between the legs
+				local early = self.t <= (self.clip.clip.wind or 0) + 0.02 -- drawn back it may hang behind the body
+				if early and abs(self.wrist) > 3 then
+					way = if self.wrist > 0 then 1 else -1 -- the side it has already chosen
+				end
+				local best, at = y, 0
+				for i = 1, 30 do
+					local a1, a2 = height(way * i * 5), if early and abs(self.wrist) <= 3 or i > 29 then height(-way * i * 5) else -99
+					if a1 >= least or a2 >= least then
+						local sign = if a1 >= a2 then way else -way
+						local from, to = (i - 1) * 5, i * 5
+						for _ = 1, 4 do -- exactly as far as it takes, so that it never jumps
+							local half = (from + to) / 2
+							if height(sign * half) >= least then
+								to = half
+							else
+								from = half
+							end
+						end
+						at = sign * to
+						break
+					elseif max(a1, a2) > best then
+						best, at = max(a1, a2), (if a1 > a2 then way else -way) * i * 5
+					end
+				end
+				want = at
+				self.wrist = if early then self.wrist + clamp(at - self.wrist, -420 * dt, 420 * dt) else at
+			end
+		elseif y < least or abs(self.wrist) > 0.5 then
 			local best, at = -9, 0
 			for _, k in { 0, -12, 12, -24, 24, -38, 38, -54, 54, -72, 72 } do
 				local h = height(k)
@@ -1050,6 +1088,8 @@ function Rig.step(self: any, dt: number)
 	self.outPos = pos
 	if self.near and (src == base or cur and cur.clip.upper) and self.air < 0.5 then
 		bear(self, dt, out, pos)
+	elseif self.near and cur and cur.clip.trail and not cur.clip.bury and self.air < 0.5 then
+		bear(self, dt, out, pos, true)
 	end
 	-- feet stay level with the ground while planted
 	if g and g.set and f >= 1 and (src == base or cur and cur.clip.upper) then

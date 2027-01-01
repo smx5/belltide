@@ -7,6 +7,7 @@ export type Pose = { [string]: { number } }
 export type Key = { any }
 export type Clip = {
 	dur: number, keys: { Key }, wind: number?, hits: { number }?, upper: boolean?, free: boolean?, loop: boolean?,
+	bury: boolean?, -- the weapon is meant to go into the ground
 	step: { { number } }?, trail: { number }?, hold: boolean?, big: Pose?, ground: boolean?,
 	lead: Pose?, hands: string?, bigLead: Pose?, -- what comes straight after the wind-up, for a player and for a foe
 }
@@ -622,7 +623,7 @@ Clips.Roar = { dur = 2.4, hits = { 0.8 }, keys = {
 	{ 1.8, LL({ W = { 34, 0, 0 }, R = { 10, 0, 0 }, N = { 30, 0, 0 }, RS = { 14, -54, 80 }, RE = { 26 }, LS = { 14, 54, -80 }, LE = { 26 } }, 0.85), "io" },
 	{ 2.4, {}, "io" },
 } }
-Clips.Plant = { dur = 1.6, wind = 0.6, hits = { 0.76 }, keys = {
+Clips.Plant = { bury = true, dur = 1.6, wind = 0.6, hits = { 0.76 }, keys = {
 	{ 0.6, LL({ W = { 20, 0, 0 }, RS = { 150, 6, 0 }, RE = { 60 }, RW = { -110 }, LS = { 150, -6, 0 }, LE = { 60 }, N = { -10, 0, 0 } }, 0.3), "o" },
 	{ 0.78, CR({ W = { -36, 0, 0 }, R = { -10, 0, 0 }, RS = { 60, 10, 0 }, RE = { 30 }, RW = { -150 }, LS = { 60, -10, 0 }, LE = { 30 }, N = { 20, 0, 0 } }, 0.85), "x" },
 	{ 1.2, CR({ W = { -36, 0, 0 }, R = { -10, 0, 0 }, RS = { 60, 10, 0 }, RE = { 32 }, RW = { -150 }, LS = { 60, -10, 0 }, LE = { 32 }, N = { 20, 0, 0 } }, 0.85), "o" },
@@ -738,7 +739,7 @@ vary("Call", Clips.Roar, { W = { -10, 0, 0 }, R = { -4, 0, 0, 0, -1.2 }, RS = { 
 vary("Drown", Clips.Roar, { W = { 12, 0, 0 }, R = { 4, 0, 0 }, RS = { 92, -88, 0 }, RE = { 92 }, RW = { -86 }, LS = { 92, 88, 0 }, LE = { 92 }, RH = { 2, 0, 10 }, RK = { -4 }, LH = { 2, 0, -10 }, LK = { -4 }, N = { 20, 0, 0 } })
 -- the long fall of a great blade: side on, the weapon far behind the shoulder, the free hand pointing at the one it is meant for
 do
-	local wind = RL({ W = { 16, -58, 0 }, R = { 6, -26, 0, 0, -0.5 }, RS = { 150, -70, 0 }, RE = { 70 }, RW = { -40 }, LS = { 96, 62, 0 }, LE = { 2 }, N = { -6, 76, 0 } }, 1.15)
+	local wind = RL({ W = { 16, -58, 0 }, R = { 6, -26, 0, 0, -0.5 }, RS = { 116, -72, 0 }, RE = { 0 }, RW = { -84 }, LS = { 96, 62, 0 }, LE = { 2 }, N = { -6, 76, 0 } }, 1.15)
 	vary("GreatFall", Clips.Great3, wind)
 	Clips.GreatFall.keys[2] = { Clips.Great3.keys[2][1], first(wind, Clips.Great3.lead :: Pose, "both"), "l" }
 end
@@ -752,5 +753,10 @@ vary("Gyre", Clips.CastBig, { W = { 6, 0, 16 }, R = { 2, 0, 6 }, RS = { 176, 0, 
 vary("Sow", Clips.Plant, { W = { -12, 0, -38 }, R = { 0, 0, -10 }, RS = { 46, -74, 0 }, RE = { 0 }, RW = { -84 }, LS = { 150, 80, 0 }, LE = { 0 }, RH = { 44, 0, 24 }, RK = { -84 }, LH = { 2, 0, -30 }, LK = { -6 }, N = { 0, 0, 26 } })
 -- out of nowhere, from above: the point over the shoulder
 vary("Pierce", Clips.Spear1, { W = { 14, -40, 12 }, R = { 6, -20, 0 }, RS = { 150, -70, 0 }, RE = { 60 }, RW = { -100, 0 }, LS = { 100, 60, 0 }, LE = { 0 }, RH = { -20, 0, 10 }, RK = { -10 }, LH = { 74, 0, -10 }, LK = { -80 }, N = { -10, 56, 0 } })
+
+-- four legs: only the times live here, for the server. The body of a beast is moved by Shared.Beast
+Clips.Bite = { dur = 0.9, wind = 0.3, hits = { 0.42 }, step = { { 0.3, 0.46, 30 } }, keys = { { 0.9, {}, "io" } } }
+Clips.Rend = { dur = 1, wind = 0.28, hits = { 0.4 }, step = { { 0.28, 0.42, 16 } }, keys = { { 1, {}, "io" } } }
+Clips.Howl = { dur = 1.5, wind = 0.9, hits = { 0.95 }, keys = { { 1.5, {}, "io" } } }
 
 return Clips
