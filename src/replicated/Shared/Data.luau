@@ -58,7 +58,11 @@ D.Heroes = {
 }
 
 -- the kits after Nightreign, one hero at a time. false gives that hero the old one back
-D.NewKit = { Blade = true }
+D.NewKit = { Blade = true, Ranger = true }
+D.Mark = { last = 10, boss = 0.05, elite = 0.08, foe = 0.15 } -- seconds it stays, and the share of its health that breaks it. Our guess
+if D.NewKit.Ranger then
+	D.Heroes.Ranger.skill, D.Heroes.Ranger.skillDesc, D.Heroes.Ranger.skillCd = "Thornmark", "Dash through a foe untouched and mark its weak spot. Everyone hurts it more, and together you can break it", 10
+end
 if D.NewKit.Blade then
 	D.Heroes.Blade.passive = "Lives through one deadly blow, once between wayside bells. Perfect dodges restore stamina"
 	D.Heroes.Blade.skill, D.Heroes.Blade.skillDesc, D.Heroes.Blade.skillCd = "Gravehook", "Hook a small foe to your feet, or haul yourself to a great one or a wall", 10

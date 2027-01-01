@@ -739,39 +739,41 @@ local function hints()
 end
 
 -- the training card
-local les = frame(hud, UDim2.new(0.5, 0, 0, 132), UDim2.fromOffset(820, 142), rgb(10, 10, 16), 0.1, Vector2.new(0.5, 0))
-new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.22, 0.1), NumberSequenceKeypoint.new(0.78, 0.1), NumberSequenceKeypoint.new(1, 1) }) }, les)
-les.Visible = false
-local lesN = text(les, "", UDim2.fromOffset(0, 12), UDim2.new(1, 0, 0, 18), 15, rgb(190, 182, 164), BODY)
-local lesT = text(les, "", UDim2.fromOffset(0, 28), UDim2.new(1, 0, 0, 34), 30, C.gold)
-local lesS = text(les, "", UDim2.fromOffset(110, 60), UDim2.new(1, -220, 0, 44), 20, C.bone)
-lesS.TextWrapped = true
-local lesK = text(les, "", UDim2.fromOffset(0, 104), UDim2.new(1, 0, 0, 20), 18, C.bone)
-lesK.RichText = true
-local lesSkip = new("TextButton", { Text = "Skip this step", Font = SERIF, TextSize = 18, TextColor3 = C.bone, BackgroundColor3 = rgb(24, 22, 26), BackgroundTransparency = 0.2, Position = UDim2.new(0.5, 0, 1, 10), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(150, 36), Visible = false }, les)
-lesSkip.Activated:Connect(function()
-	H.act("lessonSkip")
-end)
-function H.lesson(i, n)
-	local def = i and D.Lessons[i]
-	H.lessonOn = def ~= nil
-	les.Visible = def ~= nil
-	if not def then
-		return
-	end
-	local touch = UIS.PreferredInput == Enum.PreferredInput.Touch
-	lesN.Text = "LESSON " .. i .. " OF " .. #D.Lessons
-	lesT.Text, lesS.Text = def.title, def.say
-	local pips = if def.need > 1 then ("<font color='#ffce60'>%d of %d</font>"):format(math.min(n, def.need), def.need) else ""
-	lesK.Text = "<font color='#e8c680'>[" .. def.keys[if touch then 3 elseif UIS.PreferredInput == Enum.PreferredInput.Gamepad then 2 else 1] .. "]</font>    " .. pips .. (if touch then "" else "   <font color='#968e82'>" .. H.key("N", "D-pad down") .. " to skip</font>")
-	lesSkip.Visible = touch
-	if n >= def.need then
-		lesT.Text = "Good!"
-		Audio.play("shimmer", nil, 1.2)
-		les.BackgroundColor3 = rgb(70, 56, 24)
-		tween(les, 0.9, { BackgroundColor3 = rgb(14, 13, 18) })
-	elseif n > 0 then
-		Audio.play("coin", nil, 1.3)
+do
+	local les = frame(hud, UDim2.new(0.5, 0, 0, 132), UDim2.fromOffset(820, 142), rgb(10, 10, 16), 0.1, Vector2.new(0.5, 0))
+	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.22, 0.1), NumberSequenceKeypoint.new(0.78, 0.1), NumberSequenceKeypoint.new(1, 1) }) }, les)
+	les.Visible = false
+	local lesN = text(les, "", UDim2.fromOffset(0, 12), UDim2.new(1, 0, 0, 18), 15, rgb(190, 182, 164), BODY)
+	local lesT = text(les, "", UDim2.fromOffset(0, 28), UDim2.new(1, 0, 0, 34), 30, C.gold)
+	local lesS = text(les, "", UDim2.fromOffset(110, 60), UDim2.new(1, -220, 0, 44), 20, C.bone)
+	lesS.TextWrapped = true
+	local lesK = text(les, "", UDim2.fromOffset(0, 104), UDim2.new(1, 0, 0, 20), 18, C.bone)
+	lesK.RichText = true
+	local lesSkip = new("TextButton", { Text = "Skip this step", Font = SERIF, TextSize = 18, TextColor3 = C.bone, BackgroundColor3 = rgb(24, 22, 26), BackgroundTransparency = 0.2, Position = UDim2.new(0.5, 0, 1, 10), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(150, 36), Visible = false }, les)
+	lesSkip.Activated:Connect(function()
+		H.act("lessonSkip")
+	end)
+	function H.lesson(i, n)
+		local def = i and D.Lessons[i]
+		H.lessonOn = def ~= nil
+		les.Visible = def ~= nil
+		if not def then
+			return
+		end
+		local touch = UIS.PreferredInput == Enum.PreferredInput.Touch
+		lesN.Text = "LESSON " .. i .. " OF " .. #D.Lessons
+		lesT.Text, lesS.Text = def.title, def.say
+		local pips = if def.need > 1 then ("<font color='#ffce60'>%d of %d</font>"):format(math.min(n, def.need), def.need) else ""
+		lesK.Text = "<font color='#e8c680'>[" .. def.keys[if touch then 3 elseif UIS.PreferredInput == Enum.PreferredInput.Gamepad then 2 else 1] .. "]</font>    " .. pips .. (if touch then "" else "   <font color='#968e82'>" .. H.key("N", "D-pad down") .. " to skip</font>")
+		lesSkip.Visible = touch
+		if n >= def.need then
+			lesT.Text = "Good!"
+			Audio.play("shimmer", nil, 1.2)
+			les.BackgroundColor3 = rgb(70, 56, 24)
+			tween(les, 0.9, { BackgroundColor3 = rgb(14, 13, 18) })
+		elseif n > 0 then
+			Audio.play("coin", nil, 1.3)
+		end
 	end
 end
 

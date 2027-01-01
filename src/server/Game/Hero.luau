@@ -1478,7 +1478,45 @@ function Skill.Oracle(p)
 		end
 	end)
 end
+local function thornmark(p, aim)
+	local tok = begin(p, 0.5)
+	p.iUntil, p.grace = now() + 0.6, now() + 1
+	Hero.anim(p, "DashSlash", 1.25, 0)
+	local seen = {}
+	for i = 0, 10 do -- runs on past the dash: the server sees the player arrive late
+		later(p, tok, 0.18 + i * 0.045, function()
+			eachFoe(p.root.Position, 6, function(e)
+				if seen[e] then
+					return
+				end
+				seen[e] = true
+				Ctx.Foes_.hurt(e, Hero.damageFor(p, 1, e, true), 14, p, { heavy = true })
+				if e.hp <= 0 or e.invuln then
+					return
+				end
+				if Hero.relic(p, "h_cold") > 0 then
+					Ctx.Foes_.gather(e, "Frost", 3, p)
+				end
+				e.markUntil = now() + D.Mark.last
+				e.spot = e.max * (if e.def.boss then D.Mark.boss elseif e.def.elite then D.Mark.elite else D.Mark.foe)
+				Ctx.fx("marked", e.model, D.Mark.last)
+			end)
+		end)
+	end
+	if Hero.relic(p, "h_more") > 0 then
+		later(p, tok, 0.45, function()
+			local dir = aimDir(p, aim, p.root.Position + Vector3.new(0, 1.2, 0))
+			for i = -4, 4 do
+				shoot(p, "arrow", CFrame.Angles(0, math.rad(i * 5), 0):VectorToWorldSpace(dir), 0.8, 8, { speed = 190, pierce = true, oath = true })
+			end
+		end)
+	end
+end
 function Skill.Ranger(p, aim)
+	if D.NewKit.Ranger then
+		thornmark(p, aim)
+		return
+	end
 	local tok = begin(p, 0.55)
 	Hero.anim(p, "Bow1", 1.2, 0)
 	later(p, tok, 0.26, function()

@@ -298,8 +298,8 @@ return function(D)
 	relic("scald", "Boiling Verse", "h_scald", 1, "Mending Tide burns every foe it touches", { one = true, hero = "Oracle" })
 	relic("breath", "Her Humming", "h_hum", 1, "Mending Tide also gives everyone mana and stamina", { one = true, hero = "Oracle" })
 	relic("sky", "Fallen Sky", "h_more", 1, "Starfall drops half as many stars again", { one = true, hero = "Oracle" })
-	relic("quiver", "Pip's Quiver", "h_more", 1, "Fan Volley looses nine arrows", { one = true, hero = "Ranger" })
-	relic("frosttip", "Winter Fletching", "h_cold", 1, "Fan Volley chills what it hits", { one = true, hero = "Ranger" })
+	relic("quiver", "Pip's Quiver", "h_more", 1, if D.NewKit.Ranger then "Thornmark ends in a fan of nine arrows" else "Fan Volley looses nine arrows", { one = true, hero = "Ranger" })
+	relic("frosttip", "Winter Fletching", "h_cold", 1, if D.NewKit.Ranger then "Thornmark chills what it marks" else "Fan Volley chills what it hits", { one = true, hero = "Ranger" })
 	relic("downpour", "Downpour", "h_long", 1, "Thornrain falls for twice as long", { one = true, hero = "Ranger" })
 	D.RelicById = {}
 	for _, r in D.Relics do

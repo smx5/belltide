@@ -518,6 +518,9 @@ function Do.art()
 end
 local SK = { Blade = { "DashSlash", 1.1, 0.6 }, Bastion = { "Bulwark", 1, 0.75 }, Oracle = { "Plant", 1.6, 0.9 }, Ranger = { "Bow1", 1.2, 0.55 } }
 local UL = { Blade = { "LeapSlam", 1.1, 1.5 }, Bastion = { "Roar", 1.6, 1.1 }, Oracle = { "CastBig", 1.15, 1.3 }, Ranger = { "BowUp", 1.2, 1 } }
+if D.NewKit.Ranger then
+	SK.Ranger = { "DashSlash", 1.25, 0.5 }
+end
 if D.NewKit.Blade then
 	SK.Blade = { "Throw", 1, 0.5 }
 end
@@ -529,6 +532,8 @@ local function special(kind, tab)
 	local hooks = h == "Blade" and kind == "skill" and D.NewKit.Blade
 	if h == "Blade" and not hooks then
 		dir, t = meleeDir(26)
+	elseif h == "Ranger" and kind == "skill" and D.NewKit.Ranger then
+		dir = meleeDir(24) -- at whoever is near, and out the other side
 	elseif h == "Bastion" and kind == "ult" then
 		local _, near = meleeDir(40)
 		a = if near then near.Position else a
@@ -1794,6 +1799,40 @@ function Fx.hit(m, amt, kind, plr, color)
 			Hud.bossHit(amt)
 		end
 	end
+end
+local spots = setmetatable({}, { __mode = "k" })
+function Fx.unmarked(m, broke)
+	if m and spots[m] then
+		local p = spots[m].Position
+		spots[m]:Destroy()
+		spots[m] = nil
+		if broke then
+			Vfx.emit("contact", p, 1, D.Colors.thorn, 1.4)
+			Vfx.emit("spark", p, 18, D.Colors.thorn, 1.2)
+			Audio.play("parry", p, 0.8, 1)
+		end
+	end
+end
+function Fx.marked(m, last) -- one thorn of light in the chest
+	local body = m and (m:FindFirstChild("UpperTorso") or m:FindFirstChild("HumanoidRootPart"))
+	if not body then
+		return
+	end
+	Fx.unmarked(m)
+	local k = m:GetScale()
+	local b = Instance.new("Part")
+	b.Name, b.Size, b.Material, b.Color = "Thornmark", Vector3.new(0.4, 0.75, 0.4) * k, Enum.Material.Neon, D.Colors.thorn
+	b.CanCollide, b.CanQuery, b.CanTouch, b.CastShadow, b.Massless = false, false, false, false, true
+	b.CFrame = body.CFrame * CFrame.new(0, 0.1 * k, -body.Size.Z / 2 - 0.15 * k) * CFrame.Angles(0, math.rad(45), 0)
+	local w = Instance.new("WeldConstraint")
+	w.Part0, w.Part1, w.Parent = body, b, b
+	b.Parent = m
+	spots[m] = b
+	task.delay(last, function()
+		if spots[m] == b then
+			Fx.unmarked(m)
+		end
+	end)
 end
 function Fx.broken(m)
 	local p = posOf(m)

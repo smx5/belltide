@@ -402,6 +402,20 @@ function Foes.hurt(e, amt, poise, p, o)
 			return
 		end
 	end
+	if e.spot and not e.hush and not e.shifting then -- the Ranger's mark: enough harm while it lasts, from anybody, and it gives
+		if t >= e.markUntil then
+			e.spot = nil
+		else
+			e.spot -= amt
+			if e.spot <= 0 then
+				e.spot, e.markUntil = nil, 0
+				Ctx.fx("unmarked", e.model, true)
+				local poise = e.poise
+				Foes.unfoot(e, if e.big then 2 else 1.3)
+				e.poise = poise -- what was chipped off its stance stays off
+			end
+		end
+	end
 	if e.hold and e.hold.who ~= p then
 		e.hold.n += (poise or 0) * (if o.heavy then 1.5 else 1)
 	end
