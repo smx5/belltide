@@ -80,10 +80,12 @@ K = [(0, 3.96, 1.02, 1.0, .9), (.12, 4.2, 1.14, 1.1, .96), (.24, 4.34, 1.02, .95
 T = [0, .08, .15, .21, .28, .45, .62, .76, .85, .94, 1]
 open_ = [0, 0, 0, .3, .55, .56, .44, .2, 0, 0, 0]
 hood = cloth("Hood", [ease(K, t) for t in T], 14, TEAL, .14, .85, gap=lambda i: open_[i], wob=.05, lining=SHADE)
-# cape: a thick fold round the neck, then over the shoulders to the edge of the arms, torn unevenly
+# cape: one fall from the neck over sloping shoulders to the edge of the arms, sagging to a V in front, torn unevenly
 tear = [-.02, -.3, .06, -.16, .12, -.42, -.05, -.2, .1, -.34, .02, -.5, -.1, -.24, .08, -.18, -.02, -.45, .1, -.28, .04, -.15, .12, -.38, -.06, -.5, .05, -.22]
 def torn(a, j): return tear[j % 28] - (.28 if abs(math.sin(a)) < .3 else 0)
-cape = cloth("Cape", [(4.46, .8, .84, .78), (4.5, 1.0, 1.0, .92), (4.36, 1.12, 1.1, 1.0), (4.22, 1.16, 1.06, .98), (4.14, 1.34, .98, .94), (4.13, 1.78, .9, .9), (4.03, 2.17, .9, .9), (3.42, 2.2, .94, .94)], 28, TEAL, .06, .42, hem=torn, wob=.022)
+cape = cloth("Cape", [(4.42, .86, .88, .8), (4.47, .98, .98, .88), (4.37, 1.16, 1.02, .93), (4.25, 1.42, .99, .94), (4.13, 1.76, .96, .94), (4.01, 2.08, .95, .94), (3.8, 2.22, .95, .95), (3.42, 2.24, .97, .97)], 28, TEAL, .06, .42, hem=torn, wob=.022)
+for v in cape.data.vertices:
+    if v.co.y < -.3 and v.co.z > 3.7: v.co.z -= .42 * max(0, 1 - abs(v.co.x) / .85) * min(1, (v.co.z - 3.7) / .4)
 # tunic below the belt, torn hem, slit in the middle
 tunic = cloth("Tunic", [(2.3, 1.06, .56, .56), (1.9, 1.12, .64, .62), (1.45, 1.2, .72, .7), (1.05, 1.28, .78, .76)], 20, TUNIC, .07, .5, hem=lambda a, j: (-.16 if j % 2 else .1) + (.3 if j in (0, 20) else 0), wob=.02)
 # belt with its knot and two ends

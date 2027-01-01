@@ -39,7 +39,7 @@ function Grit.throw(kind, pos, dir, n, speed, wide, floor, color, big)
 		if stone then
 			p.Size = V3(0.6 + math.random() * 0.5, 0.4 + math.random() * 0.4, 0.7 + math.random() * 0.6) * big * (0.4 + math.random() * 0.6)
 		end
-		table.insert(live, { turn = if stone then CFrame.Angles(math.random() * 6, math.random() * 6, 0) else nil, spin = 4 + math.random() * 9, p = p, at = pos, v = v, t = 0, life = if spark then 0.42 + math.random() * 0.3 else 0.9, spark = spark, floor = floor, fat = if spark then 0.12 + math.random() * 0.05 else 0.05 + math.random() * 0.07 })
+		table.insert(live, { turn = if stone then CFrame.Angles(math.random() * 6, math.random() * 6, 0) else nil, spin = 4 + math.random() * 9, p = p, at = pos, v = v, t = 0, life = if spark then 0.42 + math.random() * 0.3 else 0.9, spark = spark, floor = floor, fat = if spark then 0.12 + math.random() * 0.05 else (0.05 + math.random() * 0.07) * (if kind == "water" then 1.5 else 1) })
 	end
 end
 RunService.PostSimulation:Connect(function(dt)

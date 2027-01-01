@@ -82,3 +82,5 @@
 - Repeating a failing animation or effect wastes usage; after about two tries, change approach or propose an asset pack for the owner to decide on.
 - Running every test suite after each small change wasted time; run what covers the change, all of it at the end.
 - Long polish loops on decoration delayed the game; mechanics, combat and feel come first.
+
+- **Water, mist and other ragged walls: draw one picture and put it on a ring of curved Beams.** A ring of parts read first as castle battlements and then as a bathtub. The picture gives uneven crests, and 12 ribbons cost less than 80 moving parts. Load the picture ahead, or the first cast is a white wall.

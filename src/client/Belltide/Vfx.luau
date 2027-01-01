@@ -714,10 +714,8 @@ function V.comet(at, r, color, dur)
 end
 function V.geyser(at, r, color)
 	local pale = color:Lerp(Color3.fromRGB(150, 160, 166), 0.55)
-	for i = 0, 2 do -- a column of spray: thrown up three times, each thinner than the last
-		task.delay(i * 0.05, V.emit, "drop", at + Vector3.new(0, i * 1.5, 0), 20 - i * 5, pale, r / 5 * (1 - i * 0.2))
-	end
-	V.emit("smoke", at + Vector3.new(0, 1, 0), 6, pale, r / 11)
+	Grit.throw("water", at, Vector3.yAxis, 16, 30 + r * 2, 0.3, at.Y, pale, 1)
+	V.emit("drop", at, 7, pale, r / 8)
 	V.debris(at, r * 0.7, 4)
 	V.ring(at, 1, r, 0.4, color, 14)
 	V.shake(0.2 * math.clamp(1 - (workspace.CurrentCamera.CFrame.Position - at).Magnitude / 80, 0, 1), 0.2)
@@ -840,43 +838,62 @@ function V.take(from, root, color) -- a trace drawn off a foe into the hand
 		m.Position = from:Lerp(root.Position, k * k) + Vector3.new(0, math.sin(k * 3.14) * 3, 0)
 	end)
 end
+local WAVE = "rbxassetid://94236844094879" -- drawn by tools/fx_wave.js
+task.spawn(function() -- not loaded yet, it would show as a white wall
+	game:GetService("ContentProvider"):PreloadAsync({ WAVE })
+end)
 -- a closed wall of water: stands up at r0, waits, then runs out to r1 and sinks. high in studs, the times in seconds
 function V.swell(at, r0, r1, high, rise, hold, run)
-	at = floor(at)
-	local n, list, t0, c = 40, {}, os.clock(), nil
-	for i = 1, n do
-		list[i] = { part(Vector3.one, CFrame.new(at), Color3.fromRGB(16, 70, 84), Enum.Material.SmoothPlastic), part(Vector3.one, CFrame.new(at), Color3.fromRGB(190, 220, 216), Enum.Material.SmoothPlastic) }
+	if (workspace.CurrentCamera.CFrame.Position - at).Magnitude > r1 + 150 then
+		return
 	end
-	local wide = 2 * math.tan(math.pi / n)
+	at = floor(at)
+	local n, posts, sheets, t0, c = 12, {}, {}, os.clock(), nil
+	for i = 1, n do
+		local a = i / n * 6.2832
+		local out = Vector3.new(math.cos(a), 0, math.sin(a))
+		local p = Instance.new("Attachment")
+		p.Parent = workspace.Terrain
+		posts[i] = { p, out, Vector3.new(-out.Z, 0, out.X), floor(at + out * r0).Y, floor(at + out * r1).Y }
+	end
+	for i = 1, n do
+		local m = Instance.new("Beam")
+		m.Attachment0, m.Attachment1, m.Segments = posts[i][1], posts[i % n + 1][1], 8
+		m.Texture, m.TextureMode, m.TextureLength, m.TextureSpeed = WAVE, Enum.TextureMode.Stretch, 0.25, 0
+		m.LightInfluence, m.Brightness = 1, 0.7
+		m.Parent = workspace.Terrain
+		sheets[i] = m
+	end
 	c = RunService.PreRender:Connect(function()
 		local t = os.clock() - t0
-		local out_ = math.clamp((t - rise - hold) / run, 0, 1)
-		if out_ >= 1 then
+		local away = math.clamp((t - rise - hold) / run, 0, 1)
+		if away >= 1 then
 			c:Disconnect()
-			for _, q in list do
-				q[1]:Destroy()
-				q[2]:Destroy()
+			for i = 1, n do
+				posts[i][1]:Destroy()
+				sheets[i]:Destroy()
 			end
 			return
 		end
 		local up = math.sin(math.clamp(t / math.max(rise, 0.01), 0, 1) * math.pi / 2)
-		local r = r0 + (r1 - r0) * (1 - (1 - out_) ^ 2)
-		local h = high * up * (1 - out_ ^ 2 * 0.85)
-		local tilt = CFrame.Angles(-0.2 - 0.6 * out_, 0, 0)
-		for i, q in list do
-			local a = i / n * 6.2832
-			local crest = a * 3 + t * 5 -- three swells run round the ring
-			local tall, slope = math.max(0.1, h * (0.88 + 0.12 * math.sin(crest))), h * 0.36 * math.cos(crest) / r
-			local cf = CFrame.new(at) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -r) * tilt
-			q[1].Size, q[1].CFrame = Vector3.new(r * wide + 0.08, tall, 0.7 + h * 0.12), cf * CFrame.new(0, tall / 2, 0)
-			q[2].Size, q[2].CFrame = Vector3.new(r * wide + 0.2, 0.2 + h * 0.07, 1 + h * 0.16), cf * CFrame.new(0, tall, -0.15) * CFrame.Angles(0, 0, -math.atan(slope))
-			q[1].Transparency, q[2].Transparency = out_ ^ 3, out_ ^ 3
+		local k = 1 - (1 - away) ^ 2
+		local r = r0 + (r1 - r0) * k
+		local h = high * 1.4 * up * (1 - away ^ 2 * 0.7)
+		local lean = 0.25 + 0.6 * away -- radians outwards
+		for _, q in posts do
+			local stand = q[2] * math.sin(lean) + Vector3.yAxis * math.cos(lean)
+			local foot = Vector3.new(at.X + q[2].X * r, q[4] + (q[5] - q[4]) * k - 0.2, at.Z + q[2].Z * r)
+			q[1].CFrame = CFrame.fromMatrix(foot + stand * h / 2, q[3], -stand) -- a Beam draws the right edge of its picture at the bottom
+		end
+		for i, m in sheets do
+			m.Width0, m.Width1, m.CurveSize0, m.CurveSize1 = h, h, r * 0.1755, r * 0.1755 -- a true circle
+			m.Transparency = NumberSequence.new(away ^ 3)
+			m:SetTextureOffset((i * 0.25 + t * 0.12) % 1)
 		end
 	end)
 	task.delay(rise + hold, function()
-		for i = 1, 8 do
-			local a = i * 0.785
-			V.emit("drop", at + Vector3.new(math.cos(a) * r0, high * 0.7, math.sin(a) * r0), 8, D.Colors.sea, 1.3)
+		for _, q in posts do
+			Grit.throw("water", at + q[2] * r0 + Vector3.new(0, high, 0), q[2] + Vector3.yAxis * 0.7, 5, 34, 0.35, at.Y, Color3.fromRGB(150, 206, 204), 1)
 		end
 		Audio.play("splash", at, 0.8)
 	end)
@@ -886,23 +903,21 @@ function V.strike(at, high)
 	at = floor(at)
 	local pale = Color3.fromRGB(206, 226, 255)
 	local function bolt(a, b, n, w, far)
-		local prev, mid = a, nil
+		local prev, joints = a, {}
 		for i = 1, n do
 			local p = a:Lerp(b, i / n) + (if i < n then Vector3.new(math.random() - 0.5, 0, math.random() - 0.5) * far else Vector3.zero)
 			local s = part(Vector3.new(w, w, (p - prev).Magnitude + w), CFrame.lookAt(prev:Lerp(p, 0.5), p), pale, Enum.Material.Neon, 0)
 			task.delay(0.1, tween, s, 0.08, { Transparency = 1 })
 			Debris:AddItem(s, 0.2)
-			if i == n // 2 then
-				mid = p
-			end
-			prev = p
+			joints[i], prev = p, p
 		end
-		return mid
+		return joints
 	end
-	local mid = bolt(at + Vector3.new(5, high, 3), at, 8, 0.5, 8)
+	local main = bolt(at + Vector3.new(5, high, 3), at, 8, 0.5, 8)
 	for i = 1, 3 do
 		local a = i * 2.1 + math.random()
-		bolt(mid, mid + Vector3.new(math.cos(a) * 11, -8 - i * 3, math.sin(a) * 11), 4, 0.25, 4)
+		local from = main[3 + i]
+		bolt(from, from + Vector3.new(math.cos(a) * 9, -7, math.sin(a) * 9), 4, 0.22, 3)
 	end
 	V.emit("flash", at + Vector3.new(0, 1, 0), 2, pale, 1.6)
 	V.skirt(at, 9, Color3.fromRGB(120, 116, 112))
