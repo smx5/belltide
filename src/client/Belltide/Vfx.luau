@@ -277,7 +277,7 @@ function V.boom(pos, r, color, style)
 	local k = math.clamp(1 - dist / 150, 0, 1)
 	if style == "dust" then
 		V.emit("smoke", pos + Vector3.new(0, 0.8, 0), 8, Color3.fromRGB(150, 140, 132), r / 9)
-		V.ring(pos, 1, r, 0.35, color, 8)
+		-- no ring here: this is the dust of a swing, and a ring would read as an area blast
 		V.shake(0.25 * k, 0.2)
 		Audio.play("rock", pos, 1, 0.6)
 		return

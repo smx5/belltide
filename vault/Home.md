@@ -11,7 +11,7 @@ Start here. Three pages rule everything else: [[Project Vision]], [[Claude Rules
 | What happens next | [[Roadmap]] |
 | What was decided, and when | [[Decision Log]] |
 | What state the game is in | [[Current State]] |
-| What is broken | [[Known Issues]] |
+| What is broken | [[Known Issues]], [[Audit v7]] |
 | Where code lives | [[System Inventory]] |
 | How it should look | [[Art Direction]], [[Hub Design]] |
 | How it should play | [[Movement Design]], [[Combat and Boss Design]], [[Expedition and Progression]] |

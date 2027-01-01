@@ -216,6 +216,7 @@ local function swingFx(m, clip, rate, delay_)
 end
 
 local WHITE = Color3.new(1, 1, 1)
+-- only for weapon arts and skills. Ordinary swings are drawn by the weapon's own trail (Rigs), which follows the blade
 local function crescent(clip, h, reach, color)
 	local t0 = act.t0
 	task.delay(math.max(0, h - 0.02), function()
@@ -336,9 +337,6 @@ function Do.light()
 		start(clip, w.rate, busy, dir, t, w.range)
 		faceNow(dir)
 		predict(clip, w, w.range, how == "run")
-		for _, h in Rig.hitTimes(clip, w.rate, 0) do
-			crescent(clip, h, w.range, trailColor())
-		end
 	else
 		local a = aim()
 		local dir = unit(flat(a - root.Position))
@@ -370,11 +368,6 @@ function Do.heavy()
 	act.can = not air and clock() > (A.counterT or 0) -- this one can be held back and grown
 	A.counterT = 0
 	faceNow(dir)
-	if w.kind == "melee" then
-		for _, h in Rig.hitTimes(clip, w.rate, 0) do
-			crescent(clip, h, w.range + 1.5, trailColor())
-		end
-	end
 	if air then
 		local mine = root
 		local v = mine.AssemblyLinearVelocity
@@ -434,9 +427,6 @@ function A.release()
 		act.dir, act.target = dir, tg
 		faceNow(dir)
 		predict(clip, w, w.range + 1.5, true, gone)
-		for _, h in Rig.hitTimes(clip, w.rate, 0) do
-			crescent(clip, h - gone, (w.range + 1.5) * (1 + 0.15 * k), trailColor())
-		end
 	end
 	for _, h in Rig.hitTimes(clip, w.rate, 0) do
 		local mine = act.t0
