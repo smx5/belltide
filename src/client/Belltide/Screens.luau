@@ -832,8 +832,11 @@ return function(H, kit)
 		for _, id in D.Finals do
 			table.insert(order, id)
 		end
-		table.insert(order, "Tocsin")
-		table.insert(order, "Bellhound")
+		for _, id in { "Tocsin", "Bellhound" } do
+			if not D.Off[id] then
+				table.insert(order, id)
+			end
+		end
 		table.insert(order, "Warden")
 		table.insert(order, "Mourner")
 		table.insert(order, "Waystone")

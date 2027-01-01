@@ -446,6 +446,29 @@ D.Packs = {
 	font = { { "Husk", "Husk" }, {}, {} },
 	roam = { { "Waystone" }, { "Mourner" }, { "Mourner", "Mourner" }, { "Warden" }, { "Bellhound", "Bellhound", "Bellhound" }, { "Bellhound", "Bellhound" }, { "Husk", "Husk", "Husk" }, { "Husk", "Harpooner" }, { "Knight", "Husk" }, { "Cantor", "Husk", "Husk" }, { "Knight", "Knight" }, { "Archer", "Archer", "Husk" } },
 }
+-- kept out of the world until they have a body worth showing (owner, 2026-12-31). Empty this table to bring them back
+D.Off = { Bellhound = true, Tocsin = true }
+for kind, packs in D.Packs do
+	local kept = {}
+	for _, set in packs do
+		local good = #set == 0
+		for _, id in set do
+			good = good or not D.Off[id]
+		end
+		if good then
+			for i, id in set do
+				set[i] = if D.Off[id] then "Husk" else id
+			end
+			table.insert(kept, set)
+		end
+	end
+	D.Packs[kind] = kept
+end
+for i = #D.FieldBosses, 1, -1 do
+	if D.Off[D.FieldBosses[i]] then
+		table.remove(D.FieldBosses, i)
+	end
+end
 -- wandering merchants, paid in tolls
 D.Goods = {
 	{ id = "blade", name = "Wrapped Weapon", desc = "One weapon from the better end of the cart", cost = 180 },
@@ -507,6 +530,11 @@ end
 ----------------------------------------------------------------- locations
 local Realm = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Realm"))
 D.Realm, D.POI = Realm, Realm.POI
+for _, poi in D.POI do
+	for i, id in poi.mobs do
+		poi.mobs[i] = if D.Off[id] then "Husk" else id
+	end
+end
 D.NightSites = { "Kingsmead", "GullsRest", "PaleField", "HeronFlats", "EastLea", "WidowsAcre" }
 D.Arena = Vector3.new(0, 6, -5200)
 D.ArenaRadius = 250

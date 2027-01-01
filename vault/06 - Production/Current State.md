@@ -68,18 +68,16 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 - Hits: thin sparks along the cut where a solid stick of light was. The flash on the body is much weaker, so armour stays visible.
 - The glowing floor circle (V.ring, used about 30 times) is now low dust everywhere. Seen so far: sword blows on a Knight only.
 
-**Real models instead of blocks (owner: "he's making models out of blocks ... I don't want this for my game")**
-- Bellhound: first version as a model, **not finished** (see Next step), 42 meshes, no visible blocks (`tools/models/hound.py`). Walks, bites, rends and leaps in Play, two at once at full speed. Seen in one still picture. **Art director has not seen it.** One measurement put a paw 1.06 studs under the floor; cause not checked.
-- Tocsin: should get the same body, larger. Not looked at. Her own scarred version is in the script (`scarred`), not exported.
-- **Still blocks: Unburied Warden, Thorn Mourner, Waystone Walker.**
-- Pieces live in `Assets.Beasts`; `Beast.build` puts them on the joints and turns them by 180 degrees. Old block body: `ServerStorage.BellhoundBlocks`.
+**Models: stopped by the owner**
+- The modelled Bellhound was **rejected** ("it looks like AI slop"). Do not finish it and build nothing from it. It lies in `ServerStorage.Rejected`, its script is `tools/models/hound.py`, both only as an example of what not to do.
+- Bellhound and Tocsin are out of every spawn list (`D.Off` in Data). Husks stand in their places; Tocsin is no longer a field boss. Code and attacks are kept.
+- **No new models** (Warden, Mourner, Walker, dragon) until the main chat sends the new way of working. Warden, Mourner and Walker are still blocks and still in the game.
 
 ## Next step
-1. **Bellhound, second round.** The bar is the first Belltide character picture (`reference-local/blender/renders/dq_q.png`, not in git). Next to it the hound falls short: its planes are rough and random where those are clean and planned; the body is one dark tone where that one has a base, a second tone and light edges; the tufts are loose splinters where that one has few large shapes with a clear outline; collar and bell have no trim or buckle. Read the updated `blender-models` skill and use its helpers, drop the random roughness, add a lighter underside and edges on the tufts, and give the collar straps. Then `belltide-art-director` with both pictures, and check the paws on the floor.
-2. Tocsin: export the scarred version, upload, `Assets.Beasts.Tocsin`, own rig.
-3. Warden: modelled armour, helm, shield and sword over the plain Roblox body. Mourner: a stretched Roblox body with modelled cloak, mask, hair and claws. Walker: a full model. Full modelled bodies are only for beasts, constructs and strange things.
-4. Effects: look at the stronger sparks (changed, not seen yet) and the slam, then the rest in the [[Owner Brief]].
-5. Dragon, strange night boss, character kits.
+1. One Play test that a run starts and no hound appears (only the lists were checked so far).
+2. Effects: look at the stronger sparks (changed, not seen yet) and the slam, reviewer, then the rest in the [[Owner Brief]].
+3. Boss fights: three timed Vesper fights, phase 2, planted weapons seen from the side.
+4. Mechanics: one shared roll, then the character kits, one at a time.
 Push after review.
 
 ## Waiting for the owner

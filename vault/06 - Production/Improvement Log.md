@@ -3,7 +3,7 @@ Newest first. One line for each round of the `improve-loop` skill. Nothing goes 
 
 | Date | Area | Weakest thing | What we tried | Before, after | Kept? |
 |---|---|---|---|---|---|
-| 2026-12-31 | Bellhound body | owner: "he's making models out of blocks". 44 blocks, 0 meshes | modelled in Blender on the same joints | 42 meshes, 0 visible blocks, pictures "four sides" and "in the game" | yes, art director has not seen it |
+| 2026-12-31 | Bellhound body | 44 blocks, 0 meshes | modelled in Blender, 42 meshes | **rejected by the owner**: "it looks like AI slop". Rough random planes, one dark tone, splinters for fur | no, taken out of the game |
 | 2026-12-31 | Sword swing and hit | owner: "the VFX effects are so bad". White sheet, white stick, body whited out | thin steel streak, sparks along the cut, weak flash; floor circle replaced by dust | pictures "heavy blow before (white sheet)" and "after, first try" (taken a moment later in the blow) | yes, sparks too faint, not reviewed |
 | 2026-12-31 | Planted boss weapons | whole weapon under the floor, down to -11 studs | it stops at 42% of its length | deepest planted -5.1 to -6.8 | yes, not seen by eye |
 | 2026-12-31 | Thorn Mourner | blows landed past its claws: rake centre 10.6 studs out, claw 5.3 | longer arms, a flat sweep, rake with a step | rake centre 9.5 (radius 4), claw 7.3 | yes, not reviewed again |

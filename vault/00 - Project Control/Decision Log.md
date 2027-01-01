@@ -3,6 +3,7 @@ Newest first. Only what the owner decided.
 
 | Date | Decision |
 |---|---|
+| 2026-12-31 | The modelled Bellhound is rejected. No new models until there is a new way of working. Bellhound and Tocsin are switched off. (Passed on by the main chat.) |
 | 2026-12-31 | After playing: the effects are bad and come first; the game needs a dragon and bizarre creatures. (Passed on by the main chat.) |
 | 2026-12-31 | Use the mechanics of Nightreign as the default, invent none. Looks, names and world stay ours. Changes come after the owner plays. (Passed on by the main chat.) |
 | 2026-12-31 | Quality before speed, but keep the whole game moving. Aim for the look of polished key art. (Passed on by the main chat.) |
