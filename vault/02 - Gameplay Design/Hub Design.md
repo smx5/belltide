@@ -16,7 +16,7 @@ status: plan, needs the owner's yes
 **Pass:** the Hall test in [[Quality Standard]]; a new player starts a run within 90 seconds without help.
 
 ## Comparison with Nightreign's hub, 2027-01-01
-Asked for by the owner. **Status: proposal, build nothing below before the owner's yes.** Their side comes from a written guide, ours from `HallRound.luau`, `HallGen.luau` and `D.Stations`; nobody walked through either for this.
+Asked for by the owner. **Status: turned down by the owner as too small. [[New Hub]] replaces it.** Their side comes from a written guide, ours from `HallRound.luau`, `HallGen.luau` and `D.Stations`; nobody walked through either for this.
 
 **Theirs:** three things in the middle room (start, relics, character), everything else in side rooms, several of them ruined and empty. The team leaves in one shared moment from a cliff. Rooms and records open as the player wins.
 **Ours:** twelve sides round one table, nearly everything in sight of it, 20 named people, more to do than theirs. Weak: all of it asks for attention at once, twelve beds under the tree although the owner said no rows of beds, no music, the training places lie apart, candles and fireplace do nothing.

@@ -10,8 +10,8 @@ This is the order of work until the game comes out. It replaces the order in [[R
 
 ## Focus now: one good quarter of an hour
 The owner asked on 2027-01-01 what matters most and left the choice to the manager. Until this is done, nothing else from the list is started.
-1. Hall entrance, already begun.
-2. Daylight and ground of the whole island.
+1. The new hub, ordered by the owner on 2027-01-01: [[New Hub]]. First the grey walk-through, then its steps 2 to 7. The new entrance stays and moves into it.
+2. Daylight and ground of the whole island. What is begun gets finished first, and it goes on while the owner looks at the grey hub.
 3. The town, rebuilt to the final quality (the manager's pick).
 4. Near the town: one sealed cell and one raid, the captain who hunts a player.
 5. The Vesper Knight at night, against the boss list in part 4.
