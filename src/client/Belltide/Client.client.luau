@@ -1735,7 +1735,8 @@ function Fx.undertow(r, reach)
 end
 function Fx.ultcast(r, color)
 	if r then
-		Vfx.pillar(r.Position - V3(0, 3, 0), 5, 46, color, 0.7)
+		Vfx.boom(r.Position - V3(0, 2.6, 0), 9, color, "dust")
+		Vfx.emit("glow", r.Position, 26, color, 1.2)
 		Vfx.light(r.Position, color, 46, 0.7)
 		Audio.play("bell2", r, 1.2)
 		if r == root then
@@ -2412,6 +2413,8 @@ do -- the lights round an Oracle and on the foes
 		end
 		m:GetAttributeChangedSignal("Trace"):Connect(show)
 		m:GetAttributeChangedSignal("Song"):Connect(song)
+		show()
+		song()
 	end
 	CS:GetInstanceAddedSignal("Rig"):Connect(foe)
 	for _, m in CS:GetTagged("Rig") do

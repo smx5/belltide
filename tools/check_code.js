@@ -1,9 +1,10 @@
 // Fast checks on src. Run: bun tools/check_code.js   Exit 1 when something must be fixed.
 const fs=require('fs'),path=require('path');const bad=[],note=[],copies={};
 (function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory()){walk(p);continue}if(!p.endsWith('.luau'))continue;
-const src=fs.readFileSync(p,'utf8'),L=src.split('\n'),at=i=>p.replace(/\\/g,'/')+':'+(i+1);let locals=0;
+const src=fs.readFileSync(p,'utf8'),L=src.split('\n'),at=i=>p.replace(/\\/g,'/')+':'+(i+1);let locals=0;const named={};
 if(Buffer.byteLength(src)>195000)bad.push(`${at(0)} script is ${src.length} characters, Roblox stops at 200000`);
 L.forEach((l,i)=>{
+const own=l.match(/^function ([\w]+[.:][\w.:]+)/);if(own){if(named[own[1]])bad.push(`${at(i)} ${own[1]} is already defined in line ${named[own[1]]}, this one replaces it`);named[own[1]]=i+1}
 const loc=l.match(/^local (?:function )?([\w, ]+)/);if(loc)locals+=loc[1].split(',').length;
 if(/--.*\b(hack|hotfix|quick ?fix|workaround|temporary fix|for now|todo|fixme)\b/i.test(l))bad.push(`${at(i)} comment excuses a quick fix`);
 if(/\brequire\(\s*\d{6,}/.test(l)||/\bloadstring\s*\(/.test(l)||/\bgetfenv\s*\(/.test(l))bad.push(`${at(i)} loads or hides outside code`);

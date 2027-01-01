@@ -713,8 +713,12 @@ function V.comet(at, r, color, dur)
 	end)
 end
 function V.geyser(at, r, color)
-	pillar(at, r * 0.8, 26, color, 0.5)
-	V.emit("drop", at, 22, color:Lerp(WHITE, 0.4), r / 7)
+	local pale = color:Lerp(Color3.fromRGB(150, 160, 166), 0.55)
+	for i = 0, 2 do -- a column of spray: thrown up three times, each thinner than the last
+		task.delay(i * 0.05, V.emit, "drop", at + Vector3.new(0, i * 1.5, 0), 20 - i * 5, pale, r / 5 * (1 - i * 0.2))
+	end
+	V.emit("smoke", at + Vector3.new(0, 1, 0), 6, pale, r / 11)
+	V.debris(at, r * 0.7, 4)
 	V.ring(at, 1, r, 0.4, color, 14)
 	V.shake(0.2 * math.clamp(1 - (workspace.CurrentCamera.CFrame.Position - at).Magnitude / 80, 0, 1), 0.2)
 	Audio.play("splash", at)

@@ -281,7 +281,7 @@ function Hero.spawn(p, cf, hall)
 	p.char, p.hum, p.root = m, hum, root
 	p.alive, p.downed, p.hall, p.test = true, false, hall == true, hall == "test"
 	p.falls, p.lastStand = 0, false
-	Hero.hold(p, {})
+	Hero.carry(p, {})
 	if hall then
 		Hero.lose(p)
 	end
@@ -1513,7 +1513,7 @@ function Hero.trace(e, id)
 		end
 	end)
 end
-function Hero.hold(p, list) -- the traces an Oracle carries
+function Hero.carry(p, list) -- the traces an Oracle holds
 	p.mix = list
 	p.plr:SetAttribute("Mix", table.concat(list, ","))
 end
@@ -1585,17 +1585,18 @@ local function take(p, aim)
 	if not best then
 		missed(p, 0.3)
 		Ctx.fxTo(p.plr, "note", "No trace near you. Hit a foe with a spell first", D.Colors.sea)
-		return
+		return false
 	end
 	local list = table.clone(p.mix or {})
 	table.insert(list, best.trace)
 	Ctx.fx("take", best.root.Position, p.root, D.traceColor(best.trace))
 	best.trace = nil
 	best.model:SetAttribute("Trace", nil)
-	Hero.hold(p, list)
+	Hero.carry(p, list)
 	p.mana = math.min(p.maxMana, p.mana + D.Trace.mana)
 	missed(p, 0.35)
 	Hero.push(p)
+	return true
 end
 local function sing(p, aim)
 	local n, el = { Salt = 0, Star = 0 }, nil
@@ -1605,7 +1606,7 @@ local function sing(p, aim)
 			el = id
 		end
 	end
-	Hero.hold(p, {})
+	Hero.carry(p, {})
 	if n.Salt == 3 then
 		mend(p)
 		return
@@ -1626,7 +1627,7 @@ function Skill.Oracle(p, aim)
 	if not D.NewKit.Oracle then
 		mend(p)
 	elseif #(p.mix or {}) < 3 then
-		take(p, aim)
+		return take(p, aim)
 	else
 		sing(p, aim)
 	end
@@ -1947,8 +1948,9 @@ function Act.skill(p, aim)
 	p.skillAt = now() + cd
 	p.plr:SetAttribute("SkillAt", workspace:GetServerTimeNow() + cd)
 	p.plr:SetAttribute("SkillCd", cd)
-	Skill[p.hero](p, aim)
-	Ctx.did(p, "power", "skill")
+	if Skill[p.hero](p, aim) ~= false then
+		Ctx.did(p, "power", "skill")
+	end
 end
 function Act.ult(p, aim)
 	if not can(p) or p.spent or p.ult < 1 then
