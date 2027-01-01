@@ -80,7 +80,7 @@ Each kind gets its own shape seen from far away, its own map sign and one clear 
 - [ ] The dragon as third final. **Owner:** drawing.
 
 ### 5. Foes
-- [ ] The Drowned Husk in its new look. **Owner:** yes or no on the board.
+- The Drowned Husk stays as it is. The owner said no to the new model on 2027-01-01; it is not used.
 - [ ] Mourner, Walker, Warden modelled from drawings, and one new kind. **Owner:** drawings.
 - [ ] Camps get a mix that plays together: one in front, one at range, one that helps the others.
 
@@ -106,7 +106,7 @@ Does not wait for the end. These go first whenever Studio pictures are not possi
 - [ ] **Owner publishes.**
 
 ## When to open it
-The release needs part 1, part 2, three raids, the powers, the first three bosses of part 4, the Husk, part 6 and part 8. What is left comes as updates: players get something new every time.
+The release needs part 1, part 2, three raids, the powers, the first three bosses of part 4, part 6 and part 8. What is left comes as updates: players get something new every time.
 
 ## After the release
 More guardians and finals, a harder form of each final, a fifth and sixth character, two weapons at once, outfits, a second island.
