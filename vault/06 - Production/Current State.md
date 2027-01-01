@@ -71,13 +71,15 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 **Models: stopped by the owner**
 - The modelled Bellhound was **rejected** ("it looks like AI slop"). Do not finish it and build nothing from it. It lies in `ServerStorage.Rejected`, its script is `tools/models/hound.py`, both only as an example of what not to do.
 - Bellhound and Tocsin are out of every spawn list (`D.Off` in Data). Husks stand in their places; Tocsin is no longer a field boss. Code and attacks are kept.
-- **No new models** (Warden, Mourner, Walker, dragon) until the main chat sends the new way of working. Warden, Mourner and Walker are still blocks and still in the game.
+- Warden, Mourner and Walker (block versions) are switched off the same way, also in the book of enemies. Checked in the lists, **not in Play**.
+- **No sheet, no model:** see the `blender-models` skill. New creatures wait for their sheets from the main chat.
 
 ## Next step
-1. Done: a run starts, and Husks stand where the hounds were (Golden Grove, Old March Wall).
+1. Start a run once: does it start, and does the book of enemies open?
 2. Effects: look at the stronger sparks (changed, not seen yet) and the slam, reviewer, then the rest in the [[Owner Brief]].
-3. Boss fights: three timed Vesper fights, phase 2, planted weapons seen from the side.
-4. Mechanics: one shared roll, then the character kits, one at a time.
+3. First model job: put the enemies and bosses now in the game beside `reference-local/sheets/` (regular enemies, night bosses), list where each falls short, fix the worst first. Send the main chat one picture of sheet and model together. It enters the game only after the owner's yes.
+4. Boss fights: three timed Vesper fights, phase 2, planted weapons seen from the side.
+5. Mechanics: one shared roll, then the character kits, one at a time.
 Push after review.
 
 ## Waiting for the owner

@@ -832,14 +832,11 @@ return function(H, kit)
 		for _, id in D.Finals do
 			table.insert(order, id)
 		end
-		for _, id in { "Tocsin", "Bellhound" } do
+		for _, id in { "Tocsin", "Bellhound", "Warden", "Mourner", "Waystone" } do
 			if not D.Off[id] then
 				table.insert(order, id)
 			end
 		end
-		table.insert(order, "Warden")
-		table.insert(order, "Mourner")
-		table.insert(order, "Waystone")
 		for _, id in order do
 			local e = D.Enemies[id]
 			local a, b = e.name:match("^(.-), (.+)$")

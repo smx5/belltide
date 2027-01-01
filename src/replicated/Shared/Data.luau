@@ -447,7 +447,7 @@ D.Packs = {
 	roam = { { "Waystone" }, { "Mourner" }, { "Mourner", "Mourner" }, { "Warden" }, { "Bellhound", "Bellhound", "Bellhound" }, { "Bellhound", "Bellhound" }, { "Husk", "Husk", "Husk" }, { "Husk", "Harpooner" }, { "Knight", "Husk" }, { "Cantor", "Husk", "Husk" }, { "Knight", "Knight" }, { "Archer", "Archer", "Husk" } },
 }
 -- kept out of the world until they have a body worth showing (owner, 2026-12-31). Empty this table to bring them back
-D.Off = { Bellhound = true, Tocsin = true }
+D.Off = { Bellhound = true, Tocsin = true, Warden = true, Mourner = true, Waystone = true }
 for kind, packs in D.Packs do
 	local kept = {}
 	for _, set in packs do
