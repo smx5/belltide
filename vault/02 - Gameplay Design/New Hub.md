@@ -57,3 +57,17 @@ Island about 650 by 770, today about 290 by 390. The rocks that stand in the sea
 5. Lower hall with the memory wall, front yard, tower, shore.
 6. Chapel, crypt, sea cave.
 7. Everything works in the new hub: then it takes the place of the old one. Today's Hall stays in the game until then and is kept afterwards.
+
+## Seen in a video tour of theirs, 2027-01-01
+Fifteen stills are in `reference-local/nightreign/hub-video` (private, never in the repository). What makes the feeling, in our words:
+- **Nature has taken the building.** Grass and moss over stone floors, big roots and whole trees through walls and roofs, fallen stones in the grass. Almost no clean floor.
+- **Dark first.** Most of the picture is near black. Light comes from one opening outside and a few small warm flames. Blue grey haze in the distance of every room.
+- **The way out is the brightest thing.** From the dark throne room, over a worn red carpet, you look up broken steps through a torn-open wall full of leaves into pale daylight. That gap leads to the cliff.
+- **The middle** is a broken grey stone table with old weapons stuck in it, a thin light above, few chairs, a tall pillar with a stone figure, lots of empty dark floor.
+- **Lived-in rooms are the contrast:** heavy torn curtains, a red carpet on dark planks, a big carved fireplace, paintings leaning on the wall, candles on the floor, tipped furniture.
+- **Lower hall** seen from a stone balcony, with a great iron chandelier and bare branches growing in.
+- **Outside:** a huge, sheer, worn wall standing on rock, a bent tree at its foot, a grey pebble shore, flat pale sea, low clouds, one far tower in the water. Nearly no colour.
+- **Height** comes from ceilings that vanish in the dark, and from walls you never see the top of.
+- **Leaving** is a flight over the clouds with the island below.
+
+Take all of this as the measure for ours. The table, the figures, the signs, the paintings and the exact floor plan stay our own.
