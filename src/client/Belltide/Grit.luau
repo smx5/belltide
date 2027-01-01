@@ -1,7 +1,7 @@
 -- Small things with weight: sparks off steel, drops out of a body, chips out of the ground. They fly, fall and meet the floor.
 local RunService = game:GetService("RunService")
 local Grit = {}
-local MAX = 130
+local MAX = 220
 local V3 = Vector3.new
 local pool, free, live = {}, {}, {}
 local bin = Instance.new("Folder")
@@ -22,8 +22,12 @@ local function get()
 	end
 	return p
 end
--- kind: "spark", "drop" or "stone". big: size of the stones, in studs. dir: the way the cut went. wide: how far they fan out. floor: height of the ground there
+-- kind: "spark", "drop", "water" or "stone". big: size of the stones, in studs. dir: the way the cut went. wide: how far they fan out. floor: height of the ground there
 function Grit.throw(kind, pos, dir, n, speed, wide, floor, color, big)
+	local water = kind == "water"
+	if water and (workspace.CurrentCamera.CFrame.Position - pos).Magnitude < 8 then
+		return -- so near, a drop fills the view
+	end
 	for _ = 1, n do
 		local p = get()
 		if not p then
@@ -33,13 +37,21 @@ function Grit.throw(kind, pos, dir, n, speed, wide, floor, color, big)
 		local v = (dir + r).Unit * speed * (0.35 + math.random() * 0.8)
 		local spark, stone = kind == "spark", kind == "stone"
 		p.Shape = if stone then Enum.PartType.CornerWedge else Enum.PartType.Block
+		local round = p:FindFirstChildOfClass("SpecialMesh")
+		if water and not round then -- a Ball cannot be stretched, a sphere mesh can
+			round = Instance.new("SpecialMesh")
+			round.MeshType = Enum.MeshType.Sphere
+			round.Parent = p
+		elseif round and not water then
+			round:Destroy()
+		end
 		p.Material = if spark then Enum.Material.Neon elseif stone then Enum.Material.Slate else Enum.Material.SmoothPlastic
 		p.Color = if spark then Color3.fromRGB(255, 128 - math.random(0, 36), 40) else color
 		p.Transparency = 0
 		if stone then
 			p.Size = V3(0.6 + math.random() * 0.5, 0.4 + math.random() * 0.4, 0.7 + math.random() * 0.6) * big * (0.4 + math.random() * 0.6)
 		end
-		table.insert(live, { turn = if stone then CFrame.Angles(math.random() * 6, math.random() * 6, 0) else nil, spin = 4 + math.random() * 9, p = p, at = pos, v = v, t = 0, life = if spark then 0.42 + math.random() * 0.3 else 0.9, spark = spark, floor = floor, fat = if spark then 0.12 + math.random() * 0.05 else (0.05 + math.random() * 0.07) * (if kind == "water" then 1.5 else 1) })
+		table.insert(live, { turn = if stone then CFrame.Angles(math.random() * 6, math.random() * 6, 0) else nil, spin = 4 + math.random() * 9, p = p, at = pos, v = v, t = 0, life = if spark then 0.42 + math.random() * 0.3 else 0.9, spark = spark, floor = floor, fat = if spark then 0.12 + math.random() * 0.05 else (0.05 + math.random() * 0.07) * (if water then 1.5 else 1) })
 	end
 end
 RunService.PostSimulation:Connect(function(dt)

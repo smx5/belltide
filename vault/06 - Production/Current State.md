@@ -111,7 +111,7 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 - Ranger's miss costs 5 s (measured), Bastion's Millstone: moved 0.0 and pulled the foes (measured).
 - Not seen by anybody yet: the looks of hook, mark and whirl. Nobody has tested with two players.
 
-## Character kits (2027-01-01, saved as version 74, not published)
+## Character kits (2027-01-01, saved as version 77, not published)
 All four heroes have the new kit. Old ones: `D.NewKit` in `Data.luau`. What they do follows [[Nightreign Mechanics - Combat]], every number is our guess.
 - **Blade, Last Toll:** a blast from the open hand, untouchable meanwhile. Same foe: 180 on a tap, 317 held for 1.2 s. In the air he hangs, then is thrown up again (11 studs).
 - **Bastion, Bellfall:** leaps and comes down, raises the fallen near him, 6 s of ground where nothing hurts. Measured: two blows stopped, no wound until after it ended.
@@ -130,16 +130,12 @@ All four heroes have the new kit. Old ones: `D.NewKit` in `Data.luau`. What they
 2. **Hall entrance, properly:** arch, leaves, posts, ground, path. Not one more small swap. The owner: "still looks bad", only the flames changed.
 3. Propose ONE area of the island for the first rework, with pictures. Build nothing before the yes.
 4. Husk: hood leans back and runs into the cape in folds (no tall hat from the side), cape narrower so more of the pale upper arm shows, hood opening larger. Then the art director, then a picture in the game's night light beside a player. Not into the game before the owner's yes.
-5. The open faults before the next push (point 2 below).
 6. Later: weapon that fills the camera in the slam, faults in saving and cheating.
 
 Leave alone: sword swing, hits and the flinch (the owner is happy for now). The mist ring: way better than the glass walls, but no new one until the owner has chosen between ideas. No new abilities for now. The review board is fed from here: before each part read the owner's unanswered reviews once.
 Read first: the top of [[Owner Brief]], and "No sheet, no model" in the `blender-models` skill. No Bellhound, Tocsin, Warden, Mourner or Walker models.
 1. **Drowned Husk:** new model after sheet 06 is ready (`tools/models/husk.py`, picture in `reference-local/compare/husk.jpg`). Waits for the owner's yes. Then: into the game beside the old one, walk, attack, die.
-2. **Before the next push (reviewer: no push yet, commits 4fd3107 and later are local only):**
-   - `V.swell`: `floor` looks only 6 studs up, so on a steep rise the ring sinks. Walk outwards in about four steps, each from the last height found.
-   - `Grit`: one water ring asks for about 200 pieces, the pool holds 130. Fewer water pieces, or a pool of about 300.
-   - Drowned Song (art director NO, one fix away): the droplets are pale rectangles. Teardrops 0.15 x 0.5, teal 60,170,175, none within 6 studs of the camera. Then let the streaks run upwards during the hold.
+2. **Effects.** The wave follows the ground (measured on five hills: typically 0.2 studs off, worst 7 for a moment), droplets are round and teal, reviewed and pushed. The droplets and the wave on a hill were NOT SEEN: the Studio window was minimized.
    Art director YES: storm verse, water ring. Still to judge: held blast, hook, mark, whirl, great arrow.
    **Husk:** art director YES. Picture beside sheet and old model is in the shared notes: waits for the owner's yes.
 3. Smoothness: frame time measured in Studio on this computer, 12 foes more on the test ground: 16.7 ms average, longest 20.4, no frame over 33 ms, also with the song and spells. Not measured: phones, a real run, four players, input delay, blends, feet, camera.

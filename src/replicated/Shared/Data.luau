@@ -4,7 +4,7 @@ local rgb = Color3.fromRGB
 
 D.Colors = {
 	gold = rgb(232, 198, 128), sea = rgb(126, 226, 220), blood = rgb(196, 44, 52), bone = rgb(238, 228, 208),
-	ink = rgb(12, 12, 18), violet = rgb(176, 138, 255), ember = rgb(255, 138, 62), frost = rgb(150, 214, 255), storm = rgb(255, 232, 120), thorn = rgb(222, 58, 92),
+	ink = rgb(12, 12, 18), violet = rgb(176, 138, 255), ember = rgb(255, 138, 62), frost = rgb(150, 214, 255), storm = rgb(255, 232, 120), thorn = rgb(222, 58, 92), water = rgb(60, 170, 175),
 }
 
 D.Run = {

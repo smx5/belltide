@@ -714,7 +714,7 @@ function V.comet(at, r, color, dur)
 end
 function V.geyser(at, r, color)
 	local pale = color:Lerp(Color3.fromRGB(150, 160, 166), 0.55)
-	Grit.throw("water", at, Vector3.yAxis, 16, 30 + r * 2, 0.3, at.Y, pale, 1)
+	Grit.throw("water", at, Vector3.yAxis, 8, 30 + r * 2, 0.3, at.Y, D.Colors.water)
 	V.emit("drop", at, 7, pale, r / 8)
 	V.debris(at, r * 0.7, 4)
 	V.ring(at, 1, r, 0.4, color, 14)
@@ -849,12 +849,19 @@ function V.swell(at, r0, r1, high, rise, hold, run)
 	end
 	at = floor(at)
 	local n, posts, sheets, t0, c = 12, {}, {}, os.clock(), nil
+	local STEPS = 8
 	for i = 1, n do
 		local a = i / n * 6.2832
 		local out = Vector3.new(math.cos(a), 0, math.sin(a))
 		local p = Instance.new("Attachment")
 		p.Parent = workspace.Terrain
-		posts[i] = { p, out, Vector3.new(-out.Z, 0, out.X), floor(at + out * r0).Y, floor(at + out * r1).Y }
+		local steps, y = {}, at.Y
+		for s = 0, STEPS do -- floor only sees 6 studs up, so each step starts from the height of the last
+			local r = r0 + (r1 - r0) * s / STEPS
+			y = floor(Vector3.new(at.X + out.X * r, y, at.Z + out.Z * r)).Y
+			steps[s] = y
+		end
+		posts[i] = { p, out, Vector3.new(-out.Z, 0, out.X), steps }
 	end
 	for i = 1, n do
 		local m = Instance.new("Beam")
@@ -880,9 +887,10 @@ function V.swell(at, r0, r1, high, rise, hold, run)
 		local r = r0 + (r1 - r0) * k
 		local h = high * 1.4 * up * (1 - away ^ 2 * 0.7)
 		local lean = 0.25 + 0.6 * away -- radians outwards
+		local s = math.min(STEPS - 1, math.floor(k * STEPS))
 		for _, q in posts do
 			local stand = q[2] * math.sin(lean) + Vector3.yAxis * math.cos(lean)
-			local foot = Vector3.new(at.X + q[2].X * r, q[4] + (q[5] - q[4]) * k - 0.2, at.Z + q[2].Z * r)
+			local foot = Vector3.new(at.X + q[2].X * r, q[4][s] + (q[4][s + 1] - q[4][s]) * (k * STEPS - s) - 0.2, at.Z + q[2].Z * r)
 			q[1].CFrame = CFrame.fromMatrix(foot + stand * h / 2, q[3], -stand) -- a Beam draws the right edge of its picture at the bottom
 		end
 		for i, m in sheets do
@@ -893,7 +901,7 @@ function V.swell(at, r0, r1, high, rise, hold, run)
 	end)
 	task.delay(rise + hold, function()
 		for _, q in posts do
-			Grit.throw("water", at + q[2] * r0 + Vector3.new(0, high, 0), q[2] + Vector3.yAxis * 0.7, 5, 34, 0.35, at.Y, Color3.fromRGB(150, 206, 204), 1)
+			Grit.throw("water", at + q[2] * r0 + Vector3.new(0, high, 0), q[2] + Vector3.yAxis * 0.7, 5, 34, 0.35, at.Y, D.Colors.water)
 		end
 		Audio.play("splash", at, 0.8)
 	end)
