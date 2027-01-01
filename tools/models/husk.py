@@ -75,15 +75,17 @@ for s in (-1, 1):
 body += [box("Brow", (1.14, .06, .5), (0, -.58, 4.93), SHADE, .02)]
 for s in (-1, 1): body.append(mesh("Eye", [(x * s, -.625, z) for x, z in ((.15, 4.85), (.37, 4.86), (.4, 4.97), (.28, 4.96), (.15, 4.9))], [(0, 1, 2, 3, 4)], EYE))
 
-# hood: one sheet from the folds on the collar up to the crown, open at the face, leaning back
-K = [(0, 3.96, 1.02, 1.0, .9), (.12, 4.2, 1.14, 1.1, .96), (.24, 4.34, 1.02, .95, .9), (.45, 4.72, 1.08, .92, 1.0), (.66, 5.15, .95, .98, 1.16), (.84, 5.52, .66, .96, 1.12), (.94, 5.76, .36, .66, .86), (1, 5.82, .05, .1, .3)]
+# hood: one sheet from the folds on the collar up to the crown, open at the face, sinking backwards to a soft point
+K = [(0, 4.0, 1.12, 1.0, .98), (.12, 4.16, 1.16, 1.08, 1.06), (.24, 4.36, 1.02, .98, .96), (.45, 4.74, 1.04, .94, 1.0), (.66, 5.16, .96, .94, 1.08), (.84, 5.5, .7, .84, 1.06), (.94, 5.7, .4, .5, .8), (1, 5.76, .02, .02, .04)]
 T = [0, .08, .15, .21, .28, .45, .62, .76, .85, .94, 1]
-open_ = [0, 0, 0, .3, .55, .56, .44, .2, 0, 0, 0]
+open_ = [0, 0, 0, .34, .66, .68, .58, .34, 0, 0, 0]
 hood = cloth("Hood", [ease(K, t) for t in T], 14, TEAL, .14, .85, gap=lambda i: open_[i], wob=.05, lining=SHADE)
-# cape: one fall from the neck over sloping shoulders to the edge of the arms, sagging to a V in front, torn unevenly
-tear = [-.02, -.3, .06, -.16, .12, -.42, -.05, -.2, .1, -.34, .02, -.5, -.1, -.24, .08, -.18, -.02, -.45, .1, -.28, .04, -.15, .12, -.38, -.06, -.5, .05, -.22]
-def torn(a, j): return tear[j % 28] - (.28 if abs(math.sin(a)) < .3 else 0)
-cape = cloth("Cape", [(4.42, .86, .88, .8), (4.47, .98, .98, .88), (4.37, 1.16, 1.02, .93), (4.25, 1.42, .99, .94), (4.13, 1.76, .96, .94), (4.01, 2.08, .95, .94), (3.8, 2.22, .95, .95), (3.42, 2.24, .97, .97)], 28, TEAL, .06, .42, hem=torn, wob=.022)
+for v in hood.data.vertices:
+    k = max(0, v.co.z - 4.5); v.co.z -= .3 * k * max(0, v.co.y + .1); v.co.y += .2 * k * k
+# cape: one fall from the neck over sloping shoulders, short over the arms, long on chest and back, sagging to a V in front
+tear = [-.02, -.3, .06, -.16, .12, -.34, -.05, -.2, .1, -.28, .02, -.36, -.1, -.24, .08, -.18, -.02, -.36, .1, -.28, .04, -.15, .12, -.32, -.06, -.36, .05, -.22]
+def torn(a, j): return .8 * tear[j % 28] - .5 * abs(math.cos(a)) ** 1.5
+cape = cloth("Cape", [(4.3, .92, .92, .9), (4.4, 1.0, 1.02, 1.02), (4.34, 1.14, 1.06, 1.06), (4.26, 1.32, 1.02, 1.02), (4.16, 1.58, .96, .97), (4.1, 1.86, .9, .91), (4.03, 2.12, .9, .9), (3.74, 2.16, .92, .92)], 28, TEAL, .06, .46, hem=torn, wob=.03)
 for v in cape.data.vertices:
     if v.co.y < -.3 and v.co.z > 3.7: v.co.z -= .42 * max(0, 1 - abs(v.co.x) / .85) * min(1, (v.co.z - 3.7) / .4)
 # tunic below the belt, torn hem, slit in the middle

@@ -84,3 +84,4 @@
 - Long polish loops on decoration delayed the game; mechanics, combat and feel come first.
 
 - **Water, mist and other ragged walls: draw one picture and put it on a ring of curved Beams.** A ring of parts read first as castle battlements and then as a bathtub. The picture gives uneven crests, and 12 ribbons cost less than 80 moving parts. Load the picture ahead, or the first cast is a white wall.
+- A model from Blender that turns black in Roblox: the file carried vertex colours, and Roblox multiplies them over the texture. Export with `export_vertex_color="NONE"`.

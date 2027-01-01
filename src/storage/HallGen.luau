@@ -40,16 +40,19 @@ local function put(name, cf, parent, scale)
 	return m
 end
 local WARM_ = rgb(255, 196, 142)
-local function cup(parent, cf, w) -- an iron cup with a flame in it. cf: where its foot stands
-	local p = part(parent, V3(0.7, w, w), cf * CF(0, 0.35, 0) * CFrame.Angles(0, 0, math.pi / 2), rgb(44, 42, 50), { name = "Lantern", mat = Enum.Material.Metal, ghost = true })
-	p.Shape = Enum.PartType.Cylinder
+local function flame(p, at, size) -- drawn by the client, see Fire
 	local a = Instance.new("Attachment")
 	a.Name = "Flame"
 	a.Parent = p
-	a.WorldPosition = cf.Position + V3(0, 0.55, 0)
-	a:SetAttribute("Size", w * 1.25)
+	a.WorldPosition = at
+	a:SetAttribute("Size", size)
 	a:SetAttribute("Tint", rgb(255, 168, 84))
-	a:AddTag("Fire") -- drawn by the client, see Fire
+	a:AddTag("Fire")
+end
+local function cup(parent, cf, w) -- an iron cup with a flame in it. cf: where its foot stands
+	local p = part(parent, V3(0.7, w, w), cf * CF(0, 0.35, 0) * CFrame.Angles(0, 0, math.pi / 2), rgb(44, 42, 50), { name = "Lantern", mat = Enum.Material.Metal, ghost = true })
+	p.Shape = Enum.PartType.Cylinder
+	flame(p, cf.Position + V3(0, 0.55, 0), w * 1.25)
 	return p
 end
 local function glow(cf, color, range, bright, shadows)
@@ -260,18 +263,12 @@ function H.dress()
 end
 
 function H.yard()
-	-- flagged path to the arch, sparring ring to the west, graves and gold trees to the east
-	for row = 0, 22 do
-		local z = 55 + row * 4.2
-		local n = rng:NextInteger(2, 3)
-		local x = -5.5
-		for j = 1, n do
-			local w = 11 / n
-			part(shell, V3(w - 0.35, 0.7, 3.8), at(x + w / 2 + (rng:NextNumber() - 0.5) * 0.6, -0.2 - rng:NextNumber() * 0.12, z, (rng:NextNumber() - 0.5) * 5), tone(STONE2, 0.2), { name = "Flag" })
-			x += w
-		end
-	end
-	put("GardenArch", at(0, -0.2, 82))
+	-- ruined gate over the path, sparring ring to the west, graves and gold trees to the east
+	put("HallGate", at(0, -0.2, 82))
+	put("FlagPath", at(0, -0.2, 82))
+	local far = put("FlagPath", at(0, -0.2, 128, 180)).Path
+	far.Size = V3(far.Size.X, far.Size.Y, 40)
+	far.CFrame = at(0, -0.33, 128, 180)
 	for k = -1, 1, 2 do
 		put("Brazier", at(9.4 * k, -0.1, 57.6))
 		glow(at(9.4 * k, 7.4, 57.6), WARM, 26, 2)
@@ -478,14 +475,13 @@ function H.grounds()
 		part(props, V3(0.4, 11, 14), at(-88 + 3.4 * k, 4.2, 104) * CFrame.Angles(0, 0, R(33 * k)), rgb(150, 110, 78), { name = "Tent" })
 	end
 	put("Bench", at(-60, 0, 104, 30))
-	-- low walls and lamps along the road to the ship
+	-- fire baskets along the road to the ship
 	for i = 0, 5 do
 		for k = -1, 1, 2 do
 			local z = 92 + i * 10
 			if i % 2 == 0 then
-				part(props, V3(0.8, 7, 0.8), at(9 * k, 3, z), DARK, { name = "Lamp" })
-				cup(props, at(9 * k, 6.3, z), 1.6)
-				glow(at(9 * k, 7.2, z), WARM, 24, 1.6)
+				flame(put("FireBasket", at(9.6 * k, -0.2, z, z * 3 * k)).Basket, at(9.6 * k, 5.5, z).Position, 2)
+				glow(at(9.6 * k, 7.2, z), WARM, 24, 1.6)
 			end
 		end
 	end
@@ -616,7 +612,7 @@ function H.castle()
 	end
 	local eye = part(shell, V3(0.7, 2.4, 2.4), r * CF(0, 0, 0.6) * CFrame.Angles(0, R(90), 0), GOLD, { name = "Glass", mat = Enum.Material.Neon, ghost = true })
 	eye.Shape = Enum.PartType.Cylinder
-	glow(r * CF(0, 0, 9), COOL, 36, 3.4)
+	glow(r * CF(0, 0, 9), rgb(132, 146, 186), 36, 2)
 	for k = -1, 1, 2 do
 		part(shell, V3(2.8, 15, 13.2), at(6.6 * k, 60.4, 52.6, -90 * k), STONE2, { wedge = true, name = "Gable" })
 		part(shell, V3(1.6, 21, 3.6), at(6.9 * k, 60.9, 53) * CFrame.Angles(0, 0, R(41.3 * k)), STONE, { name = "Coping" })
@@ -948,7 +944,7 @@ function H.rotunda()
 		g.Shape = Enum.PartType.Cylinder
 		part(shell, V3(1, 2.4, 0.5), q * CF(0, 2.7, 0.7), col:Lerp(rgb(255, 255, 255), 0.25), { name = "Glass", mat = Enum.Material.Neon, ghost = true })
 	end
-	glow(r * CF(0, 0, 9), COOL, 36, 3.4)
+	glow(r * CF(0, 0, 9), rgb(132, 146, 186), 36, 2)
 	-- the bell tower, on the seaward corner: the tallest thing on the rock, and the bell in it does not ring
 	local t = at(84, -4, -58)
 	local y, ww = tower(t, 22, 4, 25, nil, { glass = WARMG })
@@ -1030,6 +1026,7 @@ function H.build(what)
 	if what ~= "noland" then
 		H.land()
 	end
+	workspace.Terrain:ReplaceMaterial(Region3.new(H.origin + V3(-8, -8, 56), H.origin + V3(8, 4, 148)), 4, Enum.Material.Grass, Enum.Material.LeafyGrass) -- only Grass grows blades
 	H.beds()
 	return root
 end

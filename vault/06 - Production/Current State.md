@@ -126,10 +126,11 @@ All four heroes have the new kit. Old ones: `D.NewKit` in `Data.luau`. What they
 ## Next step
 
 **Order after the owner's review (passed on by the manager chat, 2027-01-01). This comes before the numbered list below.**
-1. Five wide pictures of the island by day, from the editor, into `reference-local/review/`: from high up, ground level towards the Keep, Harrow, the Chapel, the Quarry. Tell the manager chat. Take them first, they are quick.
-2. **Hall entrance, properly:** arch, leaves, posts, ground, path. Not one more small swap. The owner: "still looks bad", only the flames changed.
-3. Propose ONE area of the island for the first rework, with pictures. Build nothing before the yes.
-4. Husk: hood leans back and runs into the cape in folds (no tall hat from the side), cape narrower so more of the pale upper arm shows, hood opening larger. Then the art director, then a picture in the game's night light beside a player. Not into the game before the owner's yes.
+1. Done: five pictures of the island by day in `reference-local/review/` (`island-1-high` to `island-5-quarry`).
+2. Hall entrance: rebuilt in Blender (`tools/models/gate.py`): broken gate, ivy, fire baskets, path. In the game, walked through once. Waits for the owner's look. The old pieces are in `ServerStorage.HallEntranceOld`.
+3. First area of the island to rework, our proposal: **Harrow** (`island-3-harrow.jpg`). It is small, players land near it and the Keep stands behind it. Weak today: black empty meadow, box houses in a ring, one house without a roof, no street. Build nothing before the yes.
+4. Husk: hood, cape and opening fixed, art director YES. Not into the game before the owner's yes.
+5. The manager chat sends an ordered build list for the release. No new systems before it comes.
 6. Later: weapon that fills the camera in the slam, faults in saving and cheating.
 
 Leave alone: sword swing, hits and the flinch (the owner is happy for now). The mist ring: way better than the glass walls, but no new one until the owner has chosen between ideas. No new abilities for now. The review board is fed from here: before each part read the owner's unanswered reviews once.
@@ -143,6 +144,9 @@ Still open: how long the Vesper Knight really takes (a person has to fight him, 
 
 ## Waiting for the owner
 - Yes or no to the new Drowned Husk (`reference-local/compare/husk.jpg`).
+- Look at the new entrance of the Hall.
+- The display with the two Gale Widows (`Workspace.Showcase`) stands on the path before the gate and blocks the view. May it move to the side?
+- Yes or no to Harrow as the first area to rework.
 - Play the movement, the Vesper Knight and the new enemies (Bellhound, Warden, Mourner, Walker) and say how they feel. Listen to the late ground attacks.
 - Publish the place. Nothing since the start of this job is with the players yet.
 - Keep the Studio window open (not minimized) while the work goes on, or nothing can be looked at.
