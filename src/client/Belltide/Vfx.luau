@@ -1,0 +1,1019 @@
+-- All combat visuals. Everything is client-side, pooled or self-cleaning.
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
+local RS = game:GetService("ReplicatedStorage")
+local Audio = require(script.Parent.Audio)
+local Storm = require(script.Parent:WaitForChild("Storm"))
+local D = require(RS:WaitForChild("Shared"):WaitForChild("Data"))
+
+local V = { shake = function(_, _) end, hide = function(_, _) end }
+local T = "rbxasset://textures/particles/"
+local WHITE = Color3.new(1, 1, 1)
+local bin = Instance.new("Folder")
+bin.Name = "Vfx"
+bin.Parent = workspace
+
+local function NS(...)
+	local k = {}
+	for i, p in { ... } do
+		k[i] = NumberSequenceKeypoint.new(p[1], p[2])
+	end
+	return NumberSequence.new(k)
+end
+local function part(size, cf, color, mat, tr)
+	local p = Instance.new("Part")
+	p.Size, p.CFrame, p.Color, p.Material, p.Transparency = size, cf, color, mat or Enum.Material.Neon, tr or 0
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+	p.TopSurface, p.BottomSurface = 0, 0
+	p.Parent = bin
+	return p
+end
+local function tween(o, t, props, style, dir)
+	local tw = TweenService:Create(o, TweenInfo.new(t, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
+	tw:Play()
+	return tw
+end
+
+local ray = RaycastParams.new()
+ray.FilterType = Enum.RaycastFilterType.Include
+local function floor(pos)
+	local land = { workspace.Terrain }
+	for _, n in { "World", "Spire", "Proving", "Hall", "Dream" } do -- every place that has ground of its own
+		table.insert(land, (workspace:FindFirstChild(n)))
+	end
+	ray.FilterDescendantsInstances = land
+	local h = workspace:Raycast(pos + Vector3.new(0, 6, 0), Vector3.new(0, -30, 0), ray)
+	if h then
+		return h.Position, h.Normal
+	end
+	return pos, Vector3.yAxis
+end
+V.floor = floor
+
+------------------------------------------------------------------- burst emitters
+local EMIT = {
+	spark = { Texture = T .. "fire_sparks_main.dds", LightEmission = 1, Lifetime = NumberRange.new(0.18, 0.45), Speed = NumberRange.new(18, 46), Drag = 5, SpreadAngle = Vector2.new(180, 180), Size = NS({ 0, 0.9 }, { 1, 0 }), Acceleration = Vector3.new(0, -34, 0) },
+	flash = { Texture = T .. "explosion01_core_main.dds", LightEmission = 1, Lifetime = NumberRange.new(0.08, 0.14), Speed = NumberRange.new(0), Rotation = NumberRange.new(0, 360), Size = NS({ 0, 2.6 }, { 1, 5 }), Transparency = NS({ 0, 0 }, { 1, 1 }) },
+	smoke = { Texture = T .. "smoke_main.dds", LightEmission = 0.1, Lifetime = NumberRange.new(0.6, 1.3), Speed = NumberRange.new(5, 17), Drag = 4, SpreadAngle = Vector2.new(180, 40), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40), Size = NS({ 0, 1.6 }, { 1, 6 }), Transparency = NS({ 0, 0.55 }, { 0.4, 0.75 }, { 1, 1 }) },
+	glow = { Texture = T .. "sparkles_main.dds", LightEmission = 1, Lifetime = NumberRange.new(0.5, 1.2), Speed = NumberRange.new(4, 15), Drag = 3, SpreadAngle = Vector2.new(180, 180), Size = NS({ 0, 0.1 }, { 0.2, 0.7 }, { 1, 0 }), Acceleration = Vector3.new(0, 6, 0) },
+	fire = { Texture = T .. "fire_main.dds", LightEmission = 0.9, Lifetime = NumberRange.new(0.3, 0.75), Speed = NumberRange.new(8, 24), Drag = 4, SpreadAngle = Vector2.new(180, 180), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120), Size = NS({ 0, 2 }, { 1, 0.3 }), Transparency = NS({ 0, 0.2 }, { 1, 1 }) },
+	drop = { Texture = T .. "smoke_main.dds", LightEmission = 0.4, Lifetime = NumberRange.new(0.4, 0.9), Speed = NumberRange.new(16, 34), SpreadAngle = Vector2.new(38, 38), EmissionDirection = Enum.NormalId.Top, Size = NS({ 0, 1.1 }, { 1, 0.3 }), Transparency = NS({ 0, 0.2 }, { 1, 1 }), Acceleration = Vector3.new(0, -70, 0) },
+}
+local pool = {}
+for name, props in EMIT do
+	pool[name] = { i = 0 }
+	for i = 1, 14 do
+		local a = Instance.new("Attachment")
+		a.Parent = workspace.Terrain
+		local e = Instance.new("ParticleEmitter")
+		for k, v in props do
+			(e :: any)[k] = v
+		end
+		e.Enabled = false
+		e.Parent = a
+		pool[name][i] = { a = a, e = e }
+	end
+end
+function V.emit(name, pos, n, color, scale)
+	local p = pool[name]
+	p.i = p.i % 14 + 1
+	local s = p[p.i]
+	s.a.WorldPosition = pos
+	s.e.Color = ColorSequence.new(color or WHITE)
+	scale = scale or 1
+	local base = EMIT[name]
+	local k = {}
+	for i, q in base.Size.Keypoints do
+		k[i] = NumberSequenceKeypoint.new(q.Time, math.min(10, q.Value * scale))
+	end
+	s.e.Size = NumberSequence.new(k)
+	s.e.Speed = NumberRange.new(base.Speed.Min * math.sqrt(scale), base.Speed.Max * math.sqrt(scale))
+	s.e:Emit(n)
+end
+
+local function light(pos, color, range, t)
+	local a = Instance.new("Attachment")
+	a.Parent = workspace.Terrain
+	a.WorldPosition = pos
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness = color, math.min(range, 44), 2.6 * Storm.lamp()
+	l.Parent = a
+	tween(l, t, { Brightness = 0 })
+	Debris:AddItem(a, t)
+end
+V.light = light
+
+------------------------------------------------------------------- flat ground decals drawn with UI strokes: crisp at any size
+local function disc(pos, radius, color, fill, stroke)
+	local g, n = floor(pos)
+	local p = part(Vector3.new(radius * 2, 0.05, radius * 2), CFrame.new(g + n * 0.35) * CFrame.fromMatrix(Vector3.zero, n:Cross(Vector3.zAxis).Magnitude > 0.1 and n:Cross(Vector3.zAxis).Unit or Vector3.xAxis, n), color, nil, 1)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face, sg.LightInfluence, sg.Brightness = Enum.NormalId.Top, 0, 2.2
+	sg.CanvasSize = Vector2.new(512, 512)
+	sg.MaxDistance = 400
+	sg.ZOffset = 1
+	sg.Parent = p
+	local f = Instance.new("Frame")
+	f.AnchorPoint, f.Position, f.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.new(1, -24, 1, -24)
+	f.BackgroundColor3, f.BackgroundTransparency = color, 1 - fill
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(1, 0)
+	c.Parent = f
+	local s = Instance.new("UIStroke")
+	s.Color, s.Thickness = color, stroke
+	s.Parent = f
+	f.Parent = sg
+	return p, f, s, sg
+end
+
+local teles = {}
+local function marks() -- the extra help in the settings
+	return (game:GetService("Players").LocalPlayer:GetAttribute("P_oMark") or 0) == 1
+end
+V.marks = marks
+-- something is coming up from below: the ground splits from the middle out, and the light in it grows until it bursts
+local function brew(pos, radius, dur, color, owner)
+	local g = floor(pos)
+	local n = math.clamp(math.floor(radius * 0.8), 7, 14)
+	local mine = {}
+	for i = 1, n do
+		local a = i / n * 6.283 + math.random() * 0.3
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		local len = radius * (0.82 + math.random() * 0.18)
+		local at = floor(g + dir * len * 0.5) + Vector3.new(0, 0.05, 0)
+		local c = part(Vector3.new(0.12, 0.1, 0.2), CFrame.lookAlong(g + Vector3.new(0, 0.05, 0), dir), color:Lerp(Color3.new(), 0.45), Enum.Material.Neon, 0.35)
+		tween(c, dur * 0.72, { Size = Vector3.new(0.22 + radius * 0.014, 0.1, len), CFrame = CFrame.lookAlong(at, dir) }, Enum.EasingStyle.Quad)
+		task.delay(dur * 0.72, function()
+			tween(c, dur * 0.28, { Color = color:Lerp(WHITE, 0.4), Transparency = 0 })
+		end)
+		Debris:AddItem(c, dur + 0.05)
+		table.insert(mine, c)
+	end
+	local lamp = part(Vector3.one * 0.2, CFrame.new(g + Vector3.new(0, 1.5, 0)), color, nil, 1)
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness = color, math.min(60, radius * 1.7), 0
+	l.Parent = lamp
+	tween(l, dur, { Brightness = 3 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	Debris:AddItem(lamp, dur + 0.05)
+	table.insert(mine, lamp)
+	for i = 0, 2 do
+		task.delay(dur * i / 3, V.emit, "glow", g, 4 + i * 4, color, 0.9)
+	end
+	if owner then
+		teles[owner] = teles[owner] or {}
+		for _, p in mine do
+			table.insert(teles[owner], p)
+		end
+	end
+end
+-- something is coming down from above: only its shadow gives it away
+local function shade(pos, radius, dur, owner)
+	local p, f, s = disc(pos, radius * 0.45, Color3.new(), 0.1, 1)
+	s:Destroy()
+	f.BackgroundTransparency = 0.85
+	tween(p, dur, { Size = Vector3.new(radius * 1.7, 0.05, radius * 1.7) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	tween(f, dur, { BackgroundTransparency = 0.35 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	Debris:AddItem(p, dur + 0.05)
+	if owner then
+		teles[owner] = teles[owner] or {}
+		table.insert(teles[owner], p)
+	end
+end
+function V.tele(pos, radius, dur, color, owner, what)
+	if what == "shadow" then
+		shade(pos, radius, dur, owner)
+	elseif what ~= "slam" then
+		brew(pos, radius, dur, color, owner)
+	end
+	if not marks() then
+		return
+	end
+	local p, f, s, sg = disc(pos, radius, color, 0.12, 7)
+	local inner = f:Clone()
+	inner:FindFirstChildWhichIsA("UIStroke"):Destroy()
+	inner.Size = UDim2.fromScale(0, 0)
+	inner.BackgroundTransparency = 0.6
+	inner.Parent = sg
+	tween(inner, dur, { Size = UDim2.new(1, -24, 1, -24) }, Enum.EasingStyle.Linear)
+	s.Transparency = 1
+	tween(s, 0.12, { Transparency = 0 })
+	if owner then
+		teles[owner] = teles[owner] or {}
+		table.insert(teles[owner], p)
+	end
+	task.delay(dur, function()
+		tween(inner, 0.12, { BackgroundTransparency = 1 })
+		tween(f, 0.12, { BackgroundTransparency = 1 })
+		tween(s, 0.12, { Transparency = 1 })
+		Debris:AddItem(p, 0.15)
+	end)
+end
+function V.cancel(owner)
+	for _, p in teles[owner] or {} do
+		p:Destroy()
+	end
+	teles[owner] = nil
+	V.untell(owner)
+end
+
+function V.ring(pos, r0, r1, dur, color, thick)
+	local p, f, s = disc(pos, r0, color, 0, thick or 16)
+	tween(p, dur, { Size = Vector3.new(r1 * 2, 0.05, r1 * 2) }, Enum.EasingStyle.Quart)
+	tween(s, dur, { Transparency = 1, Thickness = 2 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	Debris:AddItem(p, dur)
+end
+
+function V.cracks(pos, radius, color)
+	local g = floor(pos)
+	local n = math.clamp(math.floor(radius * 0.7), 6, 13)
+	for i = 1, n do
+		local a = i / n * 6.283 + math.random() * 0.4
+		local len = radius * (0.4 + math.random() * 0.4)
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		local at = floor(g + dir * len * 0.55)
+		local c = part(Vector3.new(0.3 + radius * 0.012, 0.12, len), CFrame.lookAlong(at + Vector3.new(0, 0.06, 0), dir), color, Enum.Material.Neon, 0.1)
+		tween(c, 1.5, { Transparency = 1, Color = Color3.new(0.05, 0.04, 0.05), Size = Vector3.new(0.1, 0.1, len) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Debris:AddItem(c, 1.5)
+	end
+end
+function V.debris(pos, radius, n)
+	local g = floor(pos)
+	for i = 1, n do
+		local a = math.random() * 6.283
+		local s = 0.5 + math.random() * radius * 0.09
+		local d = Vector3.new(math.cos(a), 0, math.sin(a)) * radius * (0.3 + math.random() * 0.6)
+		local r = part(Vector3.new(s, s * 0.8, s * 1.2), CFrame.new(g + d * 0.4) * CFrame.Angles(math.random() * 6, math.random() * 6, 0), Color3.fromRGB(74, 70, 72), Enum.Material.SmoothPlastic)
+		local up = g + d + Vector3.new(0, 3 + math.random() * radius * 0.4, 0)
+		tween(r, 0.28, { CFrame = CFrame.new(up) * CFrame.Angles(math.random() * 6, math.random() * 6, 3) })
+		task.delay(0.28, function()
+			tween(r, 0.36, { CFrame = CFrame.new(g + d * 1.35 - Vector3.new(0, s, 0)) * CFrame.Angles(4, 2, math.random() * 6) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			Debris:AddItem(r, 0.4)
+		end)
+	end
+end
+
+-- fan of upward spikes / pillar of light
+local function pillar(pos, radius, height, color, dur)
+	local p = part(Vector3.new(height, radius * 0.6, radius * 0.6), CFrame.new(pos + Vector3.new(0, height / 2, 0)) * CFrame.Angles(0, 0, math.pi / 2), color, Enum.Material.Neon, 0.25)
+	p.Shape = Enum.PartType.Cylinder
+	tween(p, dur, { Size = Vector3.new(height, 0.1, 0.1), Transparency = 1 })
+	Debris:AddItem(p, dur)
+	local q = part(Vector3.new(height, radius * 1.4, radius * 1.4), p.CFrame, color, Enum.Material.ForceField, 0.2)
+	q.Shape = Enum.PartType.Cylinder
+	tween(q, dur * 1.2, { Size = Vector3.new(height, radius * 2, radius * 2), Transparency = 1 })
+	Debris:AddItem(q, dur * 1.2)
+end
+V.pillar = pillar
+local function dome(pos, r0, r1, color, dur)
+	local s = part(Vector3.one * r0 * 2, CFrame.new(pos), color, Enum.Material.ForceField, 0)
+	s.Shape = Enum.PartType.Ball
+	tween(s, dur, { Size = Vector3.one * r1 * 2, Transparency = 1 }, Enum.EasingStyle.Quart)
+	Debris:AddItem(s, dur)
+end
+
+function V.boom(pos, r, color, style)
+	local dist = (workspace.CurrentCamera.CFrame.Position - pos).Magnitude
+	local k = math.clamp(1 - dist / 150, 0, 1)
+	if style == "dust" then
+		V.emit("smoke", pos + Vector3.new(0, 0.8, 0), 8, Color3.fromRGB(150, 140, 132), r / 9)
+		V.ring(pos, 1, r, 0.35, color, 8)
+		V.shake(0.25 * k, 0.2)
+		Audio.play("rock", pos, 1, 0.6)
+		return
+	end
+	local big = style == "ult"
+	V.emit("flash", pos + Vector3.new(0, 1.5, 0), 3, color, r / 6)
+	V.emit("spark", pos + Vector3.new(0, 1, 0), if big then 60 else 28, color, r / 11)
+	V.emit("smoke", pos + Vector3.new(0, 0.8, 0), if big then 26 else 14, Color3.fromRGB(128, 122, 124), r / 9)
+	V.ring(pos, 1.5, r * 1.12, if big then 0.7 else 0.45, color, 20)
+	V.ring(pos, 1, r * 0.8, if big then 0.9 else 0.6, WHITE, 8)
+	light(pos + Vector3.new(0, 4, 0), color, r * 3, 0.5)
+	if style ~= "arrive" then
+		V.cracks(pos, r, color)
+		V.debris(pos, r, if big then 16 else 9)
+	end
+	if big or style == "arrive" then
+		pillar(pos, r * 0.5, 90, color, 0.8)
+		dome(pos, 2, r, color, 0.6)
+	end
+	V.shake((if big then 1 else 0.6) * k, if big then 0.6 else 0.35)
+	Audio.play("boom", pos, if big then 0.85 else 1.2, if big then 1.2 else 0.8)
+	if style ~= "arrive" then
+		Audio.play("rock", pos)
+	end
+end
+
+-- what flies out of a body, thrown the way the blow drives. spec: { how many, how wide the fan is, how fast, how big }
+local SHAPE = { -- stretch, how it slows, how it falls
+	needle = { 2.4, 7, -20 }, arc = { 1.2, 4, -60 }, line = { 3, 8, -8 }, ring = { 0, 6, -10 }, cone = { 1.8, 5, -50 }, slab = { 0.9, 4, -80 }, burst = { 0, 5, -95 }, motes = { 0, 6, 9 },
+}
+local shed = { i = 0 }
+function V.spray(pos, dir, spec, color, shape, scale)
+	shed.i = shed.i % 16 + 1
+	local s = shed[shed.i]
+	if not s then
+		local a = Instance.new("Attachment")
+		a.Parent = workspace.Terrain
+		local e = Instance.new("ParticleEmitter")
+		e.Enabled, e.LightInfluence, e.LightEmission = false, 0.2, 0.65
+		e.Texture = T .. "smoke_main.dds"
+		e.EmissionDirection = Enum.NormalId.Front
+		e.Transparency = NS({ 0, 0.05 }, { 0.7, 0.3 }, { 1, 1 })
+		e.Parent = a
+		s = { a = a, e = e }
+		shed[shed.i] = s
+	end
+	local q, e = SHAPE[shape] or SHAPE.arc, s.e
+	s.a.CFrame = CFrame.lookAlong(pos, if math.abs(dir.Y) > 0.98 then dir + Vector3.new(0.03, 0, 0) else dir)
+	e.Color = ColorSequence.new(color)
+	e.SpreadAngle = Vector2.new(spec[2], if shape == "arc" or shape == "slab" then spec[2] * 0.35 else spec[2])
+	e.Speed = NumberRange.new(14 * spec[3], 38 * spec[3])
+	e.Lifetime = if shape == "motes" then NumberRange.new(0.5, 1) else NumberRange.new(0.18, 0.42)
+	e.Orientation = if q[1] > 0 then Enum.ParticleOrientation.VelocityParallel else Enum.ParticleOrientation.FacingCamera
+	e.Squash = NumberSequence.new(q[1])
+	e.Drag, e.Acceleration = q[2], Vector3.new(0, q[3], 0)
+	local w = spec[4] * scale
+	e.Size = NS({ 0, w }, { 0.3, w * 0.8 }, { 1, 0 })
+	e:Emit(math.min(40, math.floor(spec[1] * scale)))
+end
+-- the flash where it meets. fam: a row of Shared.Weight, so a point, an edge and a hammer do not look alike. cut: the way it was going
+function V.hit(pos, dir, color, kind, fam, cut)
+	local heavy = kind ~= "light"
+	local shape, big = if fam then fam.shape else "arc", if fam then fam.spray[4] else 0.8
+	V.emit("flash", pos, 1, color, (if heavy then 1 else 0.6) * (0.6 + 0.5 * big))
+	V.emit("spark", pos, math.floor((if heavy then 16 else 8) * (0.5 + 0.6 * big)), color:Lerp(WHITE, 0.3), if heavy then 1.1 else 0.75)
+	local function streak(axis, len, thick, t)
+		if axis.Magnitude < 0.01 then
+			return
+		end
+		local s = part(Vector3.new(thick, thick, len), CFrame.lookAlong(pos, axis.Unit), WHITE, Enum.Material.Neon, 0)
+		tween(s, t, { Size = Vector3.new(0.02, 0.02, len * 1.6), Transparency = 1 })
+		Debris:AddItem(s, t + 0.01)
+	end
+	local up = Vector3.yAxis
+	local side = Vector3.new(-dir.Z, 0, dir.X)
+	local along = if cut == "down" then up - dir * 0.35 elseif cut == "rise" then up + dir * 0.6 elseif cut == "left" or cut == "right" then dir + up * 0.12 else dir
+	local k = if heavy then 1.5 else 1
+	if shape == "ring" or shape == "motes" then
+		V.ring(pos - Vector3.new(0, 2.4, 0), 0.6, (if shape == "ring" then 5 else 3.4) * k, 0.4, color, 10)
+	elseif shape == "burst" then -- a hammer: everything goes out at once
+		for i = 0, 2 do
+			streak(CFrame.fromAxisAngle(dir, i * 1.05):VectorToWorldSpace(up), 4.4 * k, 0.3, 0.17)
+		end
+		V.ring(pos - Vector3.new(0, 2.6, 0), 1, 6 * k, 0.32, color, 14)
+	elseif shape == "cone" then -- a point: straight in and out at the back
+		streak(dir, 6 * k, 0.16, 0.14)
+	else
+		streak(along, (if shape == "needle" then 3.6 elseif shape == "line" then 9 else 6.4 * big + 1.4) * k, if shape == "slab" then 0.34 elseif shape == "arc" then 0.16 else 0.08, if shape == "line" then 0.24 else 0.15)
+		if shape == "needle" or heavy and shape == "arc" then
+			streak(along + side * 0.7, 3.4 * k, 0.08, 0.13)
+		end
+	end
+	if heavy then
+		light(pos, color, 12 + 6 * big, 0.2)
+	end
+end
+
+function V.flash(model, color, t)
+	local h = Instance.new("Highlight")
+	h.FillColor, h.FillTransparency, h.OutlineTransparency = color or WHITE, 0.25, 1
+	h.DepthMode = Enum.HighlightDepthMode.Occluded
+	h.Adornee = model
+	h.Parent = bin
+	tween(h, t or 0.14, { FillTransparency = 1 })
+	Debris:AddItem(h, (t or 0.14) + 0.02)
+end
+
+function V.glint(model, color, size)
+	local w = model:FindFirstChild("Weapon")
+	local at = w and w:FindFirstChild("Tip")
+	local a = Instance.new("Attachment")
+	if not at then
+		local h = model:FindFirstChild("RightHand")
+		if not h then
+			return
+		end
+		a.Parent = h
+		at = a
+	end
+	local b = Instance.new("BillboardGui")
+	b.Size, b.LightInfluence, b.Brightness, b.AlwaysOnTop = UDim2.fromScale(0, 0), 0, 3, true
+	b.Adornee = at
+	for i = 0, 1 do
+		local f = Instance.new("Frame")
+		f.AnchorPoint, f.Position, f.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(1, 0.045)
+		f.Rotation = 45 + i * 90
+		f.BorderSizePixel, f.BackgroundColor3 = 0, color or Color3.fromRGB(255, 240, 210)
+		f.Parent = b
+	end
+	b.Parent = bin
+	local s = model:GetScale() * (size or 1)
+	tween(b, 0.14, { Size = UDim2.fromScale(5 * s, 5 * s) })
+	task.delay(0.14, function()
+		tween(b, 0.22, { Size = UDim2.fromScale(0, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	end)
+	Debris:AddItem(b, 0.4)
+	Debris:AddItem(a, 0.5)
+end
+
+------------------------------------------------------------------- telling a blow: a ring that closes on the moment it lands, and a flash and a note just before
+local told = {} -- model -> { n, gui }
+local edge = Instance.new("ScreenGui")
+edge.Name, edge.IgnoreGuiInset, edge.ResetOnSpawn, edge.DisplayOrder = "Threat", true, false, 2
+edge.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+local function circle(parent, size, color, th, tr)
+	local f = Instance.new("Frame")
+	f.AnchorPoint, f.Position, f.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(size, size)
+	f.BackgroundTransparency = 1
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(1, 0)
+	c.Parent = f
+	local s = Instance.new("UIStroke")
+	s.Color, s.Thickness, s.Transparency = color, th, tr
+	s.Parent = f
+	f.Parent = parent
+	return f, s
+end
+function V.untell(m)
+	local q = told[m]
+	if q then
+		q.n += 1
+		if q.burn then
+			q.burn:Destroy()
+			q.burn = nil
+		end
+		if q.gui then
+			q.gui:Destroy()
+			q.gui = nil
+		end
+		if not m or not m.Parent then
+			told[m] = nil
+		end
+	end
+end
+-- behind you, or off the screen: a mark on the edge, on the side it comes from
+local function threat(root, dur, color, q, n)
+	local f = Instance.new("Frame")
+	f.AnchorPoint, f.Size, f.Rotation = Vector2.new(0.5, 0.5), UDim2.fromOffset(30, 30), 45
+	f.BackgroundColor3, f.BorderSizePixel, f.Visible = color, 0, false
+	local g = Instance.new("UIStroke")
+	g.Color, g.Thickness, g.Transparency = color, 6, 0.6
+	g.Parent = f
+	f.Parent = edge
+	local t0, c = os.clock(), nil
+	c = RunService.PreRender:Connect(function()
+		local k = (os.clock() - t0) / dur
+		if k >= 1 or q.n ~= n or not root.Parent then
+			c:Disconnect()
+			f:Destroy()
+			return
+		end
+		local cam = workspace.CurrentCamera
+		local view = cam.ViewportSize
+		local p, seen = cam:WorldToViewportPoint(root.Position)
+		f.Visible = not seen
+		if not seen then
+			local l = cam.CFrame:PointToObjectSpace(root.Position)
+			local dir = Vector2.new(l.X, if l.Z > 0 then math.abs(l.Z) + math.max(0, -l.Y) else -l.Y)
+			dir = if dir.Magnitude > 0.01 then dir.Unit else Vector2.yAxis
+			f.Position = UDim2.fromOffset(view.X * (0.5 + 0.42 * dir.X), view.Y * (0.5 + 0.38 * dir.Y))
+			f.BackgroundTransparency = 0.55 - 0.5 * k
+			f.Size = UDim2.fromOffset(22 + 18 * k, 22 + 18 * k)
+		end
+	end)
+end
+function V.tell(m, lead, kind, first, me)
+	local def = D.Tell.kinds[kind] or D.Tell.kinds.swing
+	local root = m:FindFirstChild("HumanoidRootPart")
+	local cam = workspace.CurrentCamera
+	if not root or (root.Position - cam.CFrame.Position).Magnitude > 170 then
+		return
+	end
+	V.untell(m)
+	local q = told[m]
+	if not q then
+		q = { n = 0 }
+		told[m] = q
+		m.Destroying:Once(function()
+			V.untell(m)
+			told[m] = nil
+		end)
+	end
+	local n, s, color = q.n, m:GetScale(), def.color
+	-- is this one meant for you?
+	local mine = false
+	if me then
+		local to = (me.Position - root.Position) * Vector3.new(1, 0, 1)
+		mine = to.Magnitude < 22 + 16 * s and (to.Magnitude < 6 * s or root.CFrame.LookVector:Dot(to.Unit) > 0.25)
+	end
+	if mine and marks() then
+		local b = Instance.new("BillboardGui")
+		local w = 9 * s ^ 0.7
+		b.Size, b.LightInfluence, b.Brightness, b.AlwaysOnTop, b.MaxDistance = UDim2.fromScale(w, w), 0, 2, true, 150
+		b.Adornee = m:FindFirstChild("UpperTorso") or root
+		circle(b, 0.3, color, 2, 0.35)
+		local f, st = circle(b, 1, color, 3, 0.9)
+		b.Parent = bin
+		q.gui = b
+		tween(st, math.min(0.25, lead * 0.4), { Transparency = 0.1 })
+		tween(f, lead, { Size = UDim2.fromScale(0.3, 0.3) }, Enum.EasingStyle.Linear)
+		task.delay(lead, function()
+			if q.n == n and b.Parent then
+				tween(f, 0.12, { Size = UDim2.fromScale(0.5, 0.5) })
+				tween(st, 0.12, { Transparency = 1, Thickness = 8 })
+				Debris:AddItem(b, 0.13)
+			end
+		end)
+		threat(root, lead, color, q, n)
+	end
+	local red = kind == "red" or kind == "grab"
+	if red then -- no guard will help: the weapon itself burns for the whole of the wind-up
+		local w = m:FindFirstChild("Weapon") or m:FindFirstChild("RightHand")
+		if w then
+			local h = Instance.new("Highlight")
+			h.FillColor, h.FillTransparency, h.OutlineColor, h.OutlineTransparency = color, 1, color, 1
+			h.DepthMode = Enum.HighlightDepthMode.Occluded
+			h.Adornee = w
+			h.Parent = bin
+			q.burn = h
+			tween(h, lead * 0.6, { FillTransparency = 0.25, OutlineTransparency = 0.1 })
+			Debris:AddItem(h, lead + 0.15)
+		end
+	end
+	if first and s > 1.5 and (kind == "heavy" or kind == "red" or kind == "grab") then
+		Audio.play("growl", root, 0.95 / math.sqrt(s), 1.2)
+	end
+	task.delay(math.max(0, lead - D.Tell.cue), function()
+		if q.n ~= n or not root.Parent then
+			return
+		end
+		V.glint(m, color, if red then 1.1 else 0.75)
+		Audio.play(if kind == "red" then "tellRed" elseif kind == "grab" then "tellGrab" elseif kind == "heavy" then "tellHeavy" elseif kind == "area" then "tellArea" else "tellSwing", root, 1, if mine then 1.5 else 0.6)
+		V.emit("smoke", root.Position - Vector3.new(0, 2.7 * s, 0), math.floor(2 + 2 * s), Color3.fromRGB(176, 168, 156), 0.35 * s) -- the feet dig in
+		if red then
+			V.light(root.Position, color, 14 * s, D.Tell.cue)
+		end
+	end)
+end
+-- a great one has overreached: a pale outline for as long as it stands open
+function V.spent(m, dur)
+	local h = Instance.new("Highlight")
+	h.FillColor, h.FillTransparency, h.OutlineColor, h.OutlineTransparency = D.Colors.sea, 0.8, D.Colors.sea, 0
+	h.DepthMode = Enum.HighlightDepthMode.Occluded
+	h.Adornee = m
+	h.Parent = bin
+	tween(h, dur, { FillTransparency = 1, OutlineTransparency = 0.7 }, Enum.EasingStyle.Linear)
+	Debris:AddItem(h, dur)
+end
+
+function V.charge(model, dur, color)
+	local w = model:FindFirstChild("Weapon")
+	local at = (w and w:FindFirstChild("Tip")) or model:FindFirstChild("Head")
+	if not at then
+		return
+	end
+	local s = model:GetScale()
+	if model:GetAttribute("Aura") == "Gale" then
+		Storm.gather(at, s, dur, color)
+		return
+	end
+	local p = part(Vector3.one * 0.2, CFrame.new(at:IsA("Attachment") and at.WorldPosition or at.Position), color, Enum.Material.Neon, 0.1)
+	p.Shape = Enum.PartType.Ball
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness = color, 22, 4 * Storm.lamp()
+	l.Parent = p
+	local t0 = os.clock()
+	local c
+	c = RunService.PreRender:Connect(function()
+		local k = (os.clock() - t0) / dur
+		if k >= 1 or not at.Parent then
+			c:Disconnect()
+			p:Destroy()
+			return
+		end
+		p.Size = Vector3.one * (0.3 + 1.5 * k * s * (1 + 0.15 * math.sin(k * 60)))
+		p.Position = if at:IsA("Attachment") then at.WorldPosition else at.Position + Vector3.new(0, 2 * s, 0)
+		if math.random() < 0.3 then
+			V.emit("glow", p.Position, 1, color, 0.8)
+		end
+	end)
+end
+
+------------------------------------------------------------------- comets, arrows, bells, geysers
+function V.comet(at, r, color, dur)
+	local from = at + Vector3.new(math.random(-26, 26), 90, math.random(-26, 26))
+	local p = part(Vector3.one * math.clamp(r * 0.3, 1.5, 4.5), CFrame.new(from), color:Lerp(WHITE, 0.4))
+	p.Shape = Enum.PartType.Ball
+	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+	a0.Position, a1.Position = Vector3.new(0, p.Size.X / 2, 0), Vector3.new(0, -p.Size.X / 2, 0)
+	a0.Parent, a1.Parent = p, p
+	local t = Instance.new("Trail")
+	t.Attachment0, t.Attachment1, t.Color, t.LightEmission = a0, a1, ColorSequence.new(color), 1
+	t.Lifetime, t.Transparency, t.WidthScale, t.FaceCamera = 0.35, NumberSequence.new(0.1, 1), NumberSequence.new(1, 0), true
+	t.Parent = p
+	tween(p, dur, { Position = at }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	task.delay(dur, function()
+		p.Transparency = 1
+		Debris:AddItem(p, 0.4)
+		V.emit("flash", at + Vector3.new(0, 1, 0), 2, color, r / 7)
+		V.emit("fire", at + Vector3.new(0, 1, 0), 14, color, r / 8)
+		V.emit("spark", at + Vector3.new(0, 1, 0), 18, color)
+		V.ring(at, 1, r, 0.4, color, 16)
+		V.cracks(at, r * 0.8, color)
+		light(at + Vector3.new(0, 3, 0), color, r * 3, 0.35)
+		local k = math.clamp(1 - (workspace.CurrentCamera.CFrame.Position - at).Magnitude / 110, 0, 1)
+		V.shake(0.35 * k, 0.25)
+		Audio.play("boom", at, 1.6, 0.5)
+		Audio.play("fire", at)
+	end)
+end
+function V.geyser(at, r, color)
+	pillar(at, r * 0.8, 26, color, 0.5)
+	V.emit("drop", at, 22, color:Lerp(WHITE, 0.4), r / 7)
+	V.ring(at, 1, r, 0.4, color, 14)
+	V.shake(0.2 * math.clamp(1 - (workspace.CurrentCamera.CFrame.Position - at).Magnitude / 80, 0, 1), 0.2)
+	Audio.play("splash", at)
+end
+function V.bell(at, dur)
+	local b = RS.Assets.Props.Bell:Clone()
+	b:ScaleTo(0.9)
+	for _, p in b:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+		end
+	end
+	local v = Instance.new("CFrameValue")
+	v.Changed:Connect(function(cf)
+		b:PivotTo(cf)
+	end)
+	v.Value = CFrame.new(at + Vector3.new(0, 110, 0))
+	b.Parent = bin
+	V.tele(at, 24, dur, D.Colors.ember)
+	tween(v, dur, { Value = CFrame.new(at - Vector3.new(0, 1, 0)) }, Enum.EasingStyle.Quart, Enum.EasingDirection.In)
+	task.delay(dur, function()
+		Audio.play("bell", at, 0.8, 1.5)
+		tween(v, 0.9, { Value = v.Value * CFrame.Angles(0.12, 0, 0.08) }, Enum.EasingStyle.Elastic)
+		task.wait(1.1)
+		tween(v, 0.8, { Value = v.Value - Vector3.new(0, 30, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Debris:AddItem(b, 0.8)
+	end)
+end
+function V.arrows(at, r, dur)
+	V.tele(at, r, dur, Color3.fromRGB(150, 212, 132))
+	local t0 = os.clock()
+	task.spawn(function()
+		while os.clock() - t0 < dur do
+			for i = 1, 5 do
+				local a, d = math.random() * 6.283, math.sqrt(math.random()) * r
+				local g = floor(at + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d))
+				local s = part(Vector3.new(0.12, 5, 0.12), CFrame.new(g + Vector3.new(6, 60, 0)) * CFrame.Angles(0, 0, 0.1), Color3.fromRGB(226, 255, 204))
+				tween(s, 0.22, { CFrame = CFrame.new(g + Vector3.new(0, 1.6, 0)) * CFrame.Angles(0, 0, 0.1) }, Enum.EasingStyle.Linear)
+				task.delay(0.22, function()
+					V.emit("spark", g, 3, Color3.fromRGB(190, 240, 160), 0.6)
+					tween(s, 0.8, { Transparency = 1 })
+					Debris:AddItem(s, 0.8)
+				end)
+			end
+			Audio.play("arrow", at)
+			task.wait(0.05)
+		end
+	end)
+end
+function V.ward(root, dur)
+	local s = part(Vector3.one * 2, root.CFrame, D.Colors.ember, Enum.Material.ForceField, -0.4)
+	s.Shape = Enum.PartType.Ball
+	s.Anchored, s.Massless = false, true
+	local w = Instance.new("Weld")
+	w.Part0, w.Part1 = root, s
+	w.Parent = s
+	tween(s, 0.35, { Size = Vector3.one * 10 }, Enum.EasingStyle.Back)
+	task.delay(dur - 0.4, function()
+		tween(s, 0.4, { Transparency = 1 })
+	end)
+	Debris:AddItem(s, dur)
+	Audio.play("bell2", root)
+end
+function V.tide(at, r)
+	for i = 0, 2 do
+		task.delay(i * 0.14, function()
+			V.ring(at, 1, r, 0.9, D.Colors.sea, 14)
+		end)
+	end
+	V.emit("drop", at, 40, D.Colors.sea, 1.6)
+	V.emit("glow", at + Vector3.new(0, 2, 0), 40, D.Colors.sea, 1.8)
+	dome(at, 3, r * 0.6, D.Colors.sea, 0.9)
+	light(at + Vector3.new(0, 4, 0), D.Colors.sea, 50, 0.9)
+	Audio.play("splash", at)
+	Audio.play("shimmer", at)
+end
+function V.zap(a, b)
+	local prev = a
+	for i = 1, 5 do
+		local n = a:Lerp(b, i / 5) + (if i < 5 then Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 4 else Vector3.zero)
+		local s = part(Vector3.new(0.25, 0.25, (n - prev).Magnitude), CFrame.lookAt(prev:Lerp(n, 0.5), n), D.Colors.storm)
+		tween(s, 0.2, { Transparency = 1, Size = Vector3.new(0.02, 0.02, s.Size.Z) })
+		Debris:AddItem(s, 0.2)
+		prev = n
+	end
+	light(b, D.Colors.storm, 20, 0.2)
+	Audio.play("zap", b)
+end
+function V.burst(pos, el, scale)
+	local c = D.Elements[el].color
+	V.emit("flash", pos, 2, c, 1.6 * scale)
+	V.emit("spark", pos, 34, c, 1.4)
+	light(pos, c, 34, 0.4)
+	if el == "Frost" then
+		for i = 1, 9 do
+			local d = CFrame.Angles(math.random() * 6, math.random() * 6, 0)
+			local s = part(Vector3.new(0.6, 0.6, 1), CFrame.new(pos) * d, c, Enum.Material.Glass, 0.2)
+			tween(s, 0.5, { Size = Vector3.new(0.4, 0.4, 5 * scale), CFrame = CFrame.new(pos) * d * CFrame.new(0, 0, -3 * scale), Transparency = 1 }, Enum.EasingStyle.Quart)
+			Debris:AddItem(s, 0.5)
+		end
+		Audio.play("ice", pos)
+	else
+		V.emit("drop", pos, 30, c, 1.2)
+		Audio.play("hitBig", pos)
+	end
+end
+
+function V.slash(cf, size, color) -- crescent afterimage for big cuts
+	for i = -5, 5 do
+		local a = math.rad(i * 13)
+		local s = part(Vector3.new(size * 0.24, 0.12, 0.7 - math.abs(i) * 0.09), cf * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -size), color:Lerp(WHITE, 0.4), Enum.Material.Neon, 0.1)
+		tween(s, 0.28, { Transparency = 1, CFrame = s.CFrame * CFrame.new(0, 0, -2.5) })
+		Debris:AddItem(s, 0.28)
+	end
+end
+
+------------------------------------------------------------------- projectiles
+local shots = {}
+function V.proj(id, kind, pos, vel, life, color, target, homing, hug)
+	local p
+	local s = { pos = pos, vel = vel, t = os.clock(), life = life, target = target, homing = homing, hug = hug, kind = kind, color = color }
+	if kind == "arrow" or kind == "harpoon" then
+		p = part(if kind == "arrow" then Vector3.new(0.16, 0.16, 3.4) else Vector3.new(0.35, 0.35, 7), CFrame.lookAlong(pos, vel), color, if kind == "arrow" then nil else Enum.Material.Metal)
+		Audio.play("arrow", pos, if kind == "arrow" then 1 else 0.6)
+	elseif kind == "wave" then
+		p = part(Vector3.one, CFrame.lookAlong(pos, vel), color, nil, 1)
+		s.fx = Storm.blade(pos, vel, color)
+		Audio.play("swingBig", pos)
+	elseif kind == "cyclone" then
+		p = part(Vector3.one, CFrame.new(pos), color, nil, 1)
+		s.fx = Storm.funnel(pos, color)
+		Audio.play("swingBig", pos, 0.55)
+	else
+		p = part(Vector3.one * (if kind == "orb" then (if vel.Magnitude < 25 then 5.5 else 2.4) elseif kind == "jar" then 1.1 else 1.3), CFrame.new(pos), color:Lerp(WHITE, 0.45))
+		p.Shape = Enum.PartType.Ball
+		local l = Instance.new("PointLight")
+		l.Color, l.Range, l.Brightness = color, 16, 3 * Storm.lamp()
+		l.Parent = p
+		Audio.play("cast", pos)
+	end
+	if kind ~= "wave" and kind ~= "cyclone" then
+		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+		local w = if kind == "arrow" then 0.18 else 0.6
+		a0.Position, a1.Position = Vector3.new(0, w, 0), Vector3.new(0, -w, 0)
+		a0.Parent, a1.Parent = p, p
+		local t = Instance.new("Trail")
+		t.Attachment0, t.Attachment1, t.Color, t.LightEmission, t.FaceCamera = a0, a1, ColorSequence.new(color), 1, true
+		t.Lifetime, t.Transparency, t.WidthScale = if kind == "arrow" then 0.14 else 0.32, NumberSequence.new(0.15, 1), NumberSequence.new(1, 0)
+		t.Parent = p
+	end
+	s.part = p
+	shots[id] = s
+end
+-- a chain flung out and hauled back
+function V.chain(from, to)
+	local n = 16
+	local links = {}
+	for i = 1, n do
+		links[i] = part(Vector3.new(if i % 2 == 0 then 1 else 0.35, 0.4, 1.9), CFrame.new(to), Color3.fromRGB(150, 128, 92), Enum.Material.SmoothPlastic)
+	end
+	Audio.play("metal", to, 0.7)
+	V.emit("spark", to, 14, Color3.fromRGB(255, 190, 110), 1)
+	local t0, c = os.clock(), nil
+	c = RunService.PreRender:Connect(function()
+		local t = os.clock() - t0
+		if t > 0.7 or not from.Parent then
+			c:Disconnect()
+			for _, l in links do
+				l:Destroy()
+			end
+			return
+		end
+		local a = from.Position + Vector3.new(0, 1.5, 0)
+		local reach = if t < 0.12 then t / 0.12 else 1 - math.max(0, t - 0.2) / 0.5
+		local tip = a:Lerp(to + Vector3.new(0, 1.5, 0), reach)
+		for i, l in links do
+			local k = (i - 0.5) / n
+			l.CFrame = CFrame.lookAt(a:Lerp(tip, k) + Vector3.new(0, math.sin(k * math.pi) * -1.2, 0), tip + Vector3.new(0, 0.01, 0.01))
+		end
+	end)
+end
+function V.vanish(m, dur, color)
+	local r = m:FindFirstChild("HumanoidRootPart")
+	if not r then
+		return
+	end
+	local gale = m:GetAttribute("Aura") == "Gale"
+	local size, hum = m:GetScale(), m:FindFirstChildOfClass("Humanoid")
+	local foot = r.Size.Y / 2 + (if hum then hum.HipHeight else 2)
+	if gale then
+		Storm.gust(r.Position, foot, size, color, 0.6)
+		V.hide(m, true)
+	else
+		V.emit("smoke", r.Position, 16, Color3.fromRGB(70, 72, 90), 2)
+		V.emit("glow", r.Position, 14, color, 1.4)
+	end
+	Audio.play("swingBig", r, 0.7)
+	local hid = {}
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") or p:IsA("Decal") then
+			hid[p] = p.LocalTransparencyModifier
+			p.LocalTransparencyModifier = 1
+		end
+	end
+	task.delay(dur, function()
+		for p, was in hid do
+			p.LocalTransparencyModifier = was
+		end
+		if r.Parent then
+			if gale then
+				V.hide(m, false)
+				Storm.gust(r.Position, foot, size, color, 0.4)
+				return
+			end
+			V.emit("smoke", r.Position, 14, Color3.fromRGB(70, 72, 90), 2)
+			V.ring(r.Position - Vector3.new(0, 4, 0), 2, 14, 0.35, color, 8)
+		end
+	end)
+end
+
+function V.projEnd(id, at, blast)
+	local s = shots[id]
+	if not s then
+		return
+	end
+	shots[id] = nil
+	s.part.Transparency = 1
+	Debris:AddItem(s.part, 0.35)
+	if s.fx then
+		s.fx:stop()
+	end
+	if s.kind ~= "wave" then
+		V.emit("spark", at, 10, s.color, 0.8)
+	end
+	if blast > 0 then
+		V.emit("flash", at, 1, s.color, 1.2)
+		V.emit("glow", at, 12, s.color)
+		light(at, s.color, 18, 0.25)
+		Audio.play("fire", at, 1.5, 0.5)
+	end
+end
+RunService.PreRender:Connect(function(dt)
+	for id, s in shots do
+		if os.clock() - s.t > s.life + 0.4 then
+			V.projEnd(id, s.pos, 0)
+			continue
+		end
+		local tr = s.homing > 0 and s.target and s.target:FindFirstChild("HumanoidRootPart")
+		if tr then
+			local w = tr.Position - s.pos
+			if w.Magnitude > 4 then
+				s.vel = s.vel:Lerp(w.Unit * s.vel.Magnitude, math.min(1, s.homing * dt)).Unit * s.vel.Magnitude
+			end
+		end
+		s.pos += s.vel * dt
+		if s.hug then
+			s.pos = Vector3.new(s.pos.X, floor(s.pos + Vector3.new(0, 4, 0)).Y + 2.4, s.pos.Z)
+		end
+		s.part.CFrame = CFrame.lookAlong(s.pos, s.vel)
+		if s.fx then
+			s.fx:step(dt, s.part.CFrame)
+		end
+	end
+end)
+
+-- expanding ground wave the player must clear
+function V.wave(at, maxR, dur, color)
+	local p, f, s = disc(at, 1, color, 0, 20)
+	tween(p, dur, { Size = Vector3.new(maxR * 2, 0.05, maxR * 2) }, Enum.EasingStyle.Linear)
+	tween(s, dur, { Thickness = 5 }, Enum.EasingStyle.Linear)
+	Debris:AddItem(p, dur)
+	local segs, t0 = {}, os.clock()
+	for i = 1, 36 do
+		segs[i] = part(Vector3.new(1, 2.6, 0.5), CFrame.new(at), color:Lerp(WHITE, 0.25), Enum.Material.Neon, 0.25)
+	end
+	local c
+	c = RunService.PreRender:Connect(function()
+		local k = (os.clock() - t0) / dur
+		if k >= 1 then
+			c:Disconnect()
+			for _, q in segs do
+				q:Destroy()
+			end
+			return
+		end
+		local r = k * maxR
+		for i, q in segs do
+			local a = i / 36 * 6.2832
+			q.Size = Vector3.new(r * 0.176, 2.6, 0.5)
+			q.CFrame = CFrame.new(at + Vector3.new(math.cos(a) * r, 1, math.sin(a) * r)) * CFrame.Angles(0, -a + math.pi / 2, 0) * CFrame.Angles(0.35, 0, 0)
+		end
+	end)
+	Audio.play("boom", at, 1.3, 0.6)
+end
+
+-- a bed of thorns that lingers
+function V.briar(at, r, dur, color)
+	V.emit("smoke", at, 10, Color3.fromRGB(90, 60, 70), r / 8)
+	Audio.play("rock", at, 1.3)
+	local p, f, s = disc(at, r, color, 0.2, 6)
+	local list = {}
+	for i = 1, 16 do
+		local a, d = i * 2.4, r * 0.92 * math.sqrt(i / 16)
+		local g = floor(at + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d))
+		local h = 2.6 + (i % 4) * 0.9
+		local cf = CFrame.new(g) * CFrame.Angles(math.sin(a) * 0.4, a, math.cos(a) * 0.4)
+		local t = part(Vector3.new(0.7, h, 0.7), cf * CFrame.new(0, -h, 0), if i % 4 == 0 then color else Color3.fromRGB(74, 40, 58), Enum.Material.SmoothPlastic)
+		tween(t, 0.22, { CFrame = cf * CFrame.new(0, h * 0.42, 0) }, Enum.EasingStyle.Back)
+		list[i] = t
+	end
+	task.delay(dur - 0.4, function()
+		for _, t in list do
+			tween(t, 0.4, { CFrame = t.CFrame - Vector3.new(0, 6, 0) })
+			Debris:AddItem(t, 0.45)
+		end
+		tween(f, 0.4, { BackgroundTransparency = 1 })
+		tween(s, 0.4, { Transparency = 1 })
+		Debris:AddItem(p, 0.45)
+	end)
+end
+-- the arena drowns; only the lit circles are dry
+function V.flood(c, radius, spots, r, dur, color)
+	V.tele(c, radius, dur, color)
+	Audio.play("bell", nil, 0.6, 1.4)
+	for _, at in spots do
+		local p, f, s = disc(at, r, D.Colors.gold, 0.45, 12)
+		local beam = part(Vector3.new(60, r * 2, r * 2), CFrame.new(at + Vector3.new(0, 30, 0)) * CFrame.Angles(0, 0, math.pi / 2), D.Colors.gold, Enum.Material.Neon, 0.82)
+		beam.Shape = Enum.PartType.Cylinder
+		local mark = part(Vector3.new(70, 1.4, 1.4), beam.CFrame, D.Colors.gold, Enum.Material.Neon, 0.2)
+		mark.Shape = Enum.PartType.Cylinder
+		task.delay(dur + 0.5, function()
+			for _, q in { beam, mark } do
+				tween(q, 0.4, { Transparency = 1 })
+				Debris:AddItem(q, 0.4)
+			end
+			p:Destroy()
+		end)
+	end
+	task.delay(dur, function()
+		V.shake(1, 0.9)
+		Audio.play("splash", nil, 0.7, 1.5)
+		Audio.play("boom", c, 0.8, 1.2)
+		local water = part(Vector3.new(3, radius * 2, radius * 2), CFrame.new(c - Vector3.new(0, 2, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(70, 160, 190), Enum.Material.SmoothPlastic, 0.35)
+		water.Shape = Enum.PartType.Cylinder
+		tween(water, 0.35, { Position = c + Vector3.new(0, 2.2, 0) }, Enum.EasingStyle.Back)
+		task.delay(0.8, function()
+			tween(water, 0.9, { Position = c - Vector3.new(0, 4, 0), Transparency = 1 })
+			Debris:AddItem(water, 0.95)
+		end)
+		for i = 1, 14 do
+			local a, d = i * 2.4, radius * math.sqrt(i / 15)
+			local at = c + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d)
+			local dry = false
+			for _, q in spots do
+				dry = dry or (q - at).Magnitude < r + 6
+			end
+			if not dry then
+				pillar(at, 9, 34, color, 0.7)
+				V.emit("drop", at, 16, color:Lerp(WHITE, 0.4), 1.6)
+			end
+		end
+	end)
+end
+
+function V.dissolve(model, boss, color)
+	task.delay(if boss then 2 else 0.75, function()
+		local parts = {}
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") and d.Transparency < 1 then
+				table.insert(parts, d)
+			end
+		end
+		for _, d in parts do
+			tween(d, if boss then 2.6 else 1.2, { Transparency = 1 })
+		end
+		for i = 1, if boss then 26 else 7 do
+			local d = parts[math.random(#parts)]
+			if d and d.Parent then
+				V.emit("glow", d.Position, if boss then 14 else 5, color, if boss then 1.8 else 1)
+			end
+			task.wait(0.1)
+		end
+	end)
+end
+
+return V

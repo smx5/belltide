@@ -1,0 +1,13 @@
+# Decision Log
+Newest first. Only what the owner decided.
+
+| Date | Decision |
+|---|---|
+| 2026-12-31 | Reading goes to Sonnet 5.6, demanding work to Opus 5.6. Keep usage low. |
+| 2026-12-31 | New start in a normal chat, with a vault, agents and GitHub. |
+| 2026-12-31 | Too many sea creatures; ground timer circles are wrong; story is weak; hub, movement and VFX are not good enough. |
+| 2026-12-31 | Approved "Ink and moonlight" as the fight-screen look. |
+| 2026-12-30 | Each character gets a personal story with a reward. The bell is the main idea but is not forced on every character. No rows of beds. |
+| 2026-12-30 | Boss attacks must be readable by body and sound. Bosses must not die in a few hits. The goal and healing must be clear to a new player. |
+| 2026-12-29 | Blocky Roblox bodies with drawn clothes for everything humanoid. |
+| 2026-12-27 | No swimming. Dark, moody target: chunky blue-grey cliffs, olive grass, warm fires, violet sky. |

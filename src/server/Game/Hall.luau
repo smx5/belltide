@@ -1,0 +1,125 @@
+-- The Hall of Oaths: people to talk to, straw to hit, and where everyone waits between runs.
+local RS = game:GetService("ReplicatedStorage")
+local Ctx = require(script.Parent.Ctx)
+local D = Ctx.D
+local O = D.Hall.origin
+local Hall = {}
+Ctx.Hall = Hall
+
+local function station(id, pos, label, info)
+	local p = Instance.new("Part")
+	p.Name = id
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency = true, false, false, false, 1
+	p.Size, p.Position = Vector3.new(1, 1, 1), (if D.Stations[id] and D.Stations[id].test then D.Test else O) + pos
+	p:SetAttribute("Kind", "hall")
+	p:SetAttribute("Label", label)
+	p:SetAttribute("Info", info)
+	p:SetAttribute("Talk", id)
+	p.Parent = Hall.folder
+	p:AddTag("Interact")
+	return p
+end
+
+function Hall.start()
+	require(game:GetService("ServerStorage").HallGen).renew(workspace:WaitForChild("Hall"))
+	local f = Instance.new("Folder")
+	f.Name = "Folk"
+	f.Parent = workspace:WaitForChild("Hall")
+	Hall.folder = f
+	for id, d in D.Folk do
+		local src = if d.hero then RS.Assets.Heroes[d.hero] else RS.Assets.Folk[d.look]
+		local m = src:Clone()
+		m.Name = id
+		local held = m:FindFirstChild("MenuWeapon")
+		if held then
+			held:Destroy()
+		end
+		if d.tint then -- the same few outfits, dyed
+			Ctx.dye(m, d.tint, 0.5)
+		end
+		local hum, root = m.Humanoid, m.HumanoidRootPart
+		hum.DisplayDistanceType, hum.HealthDisplayType = Enum.HumanoidDisplayDistanceType.None, Enum.HumanoidHealthDisplayType.AlwaysOff
+		hum.EvaluateStateMachine = false
+		root.Anchored = true
+		m:PivotTo(CFrame.new(O + d.pos + Vector3.new(0, hum.HipHeight + root.Size.Y / 2, 0)) * CFrame.Angles(0, math.rad(d.yaw), 0))
+		local w = if d.hero then D.Heroes[d.hero].weapon else d.weapon
+		if w then
+			Ctx.equip(m, w, 1)
+		end
+		m:SetAttribute("Rigged", true)
+		m:SetAttribute("Folk", id)
+		m.Parent = f
+		m:AddTag("Rig")
+		station(id, d.pos + root.CFrame.LookVector * 1.5 + Vector3.new(0, 3, 0), "Speak with " .. d.name, d.title)
+	end
+	for id, s in D.Stations do
+		station(id, s.pos, s.label, s.info)
+	end
+	-- the garden: old beds become stone benches with their lanterns, all but one
+	local beds = workspace.Hall.Beds
+	local keep = beds[tostring(D.Sleepers[1].bed)].Position
+	for _, b in beds:GetChildren() do
+		if (b.Position - keep).Magnitude < 9 or b.Name == "Lamp" or b.Name == "Lantern" then
+			continue
+		elseif b.Name == "Step" then
+			b.Size = Vector3.new(7, 2.6, 2.6)
+			b.CFrame *= CFrame.new(0, 0.5, 1)
+		else
+			b:Destroy()
+		end
+	end
+	-- the bell-ringer. Each player sees their own: asleep until that player has rung the Great Bell often enough
+	for i, q in D.Sleepers do
+		local bed = beds[tostring(q.bed)]
+		local m = RS.Assets.Folk[q.look]:Clone()
+		m.Name = q.id
+		Ctx.dye(m, q.tint, 0.55)
+		local hum, root = m.Humanoid, m.HumanoidRootPart
+		hum.DisplayDistanceType, hum.HealthDisplayType = Enum.HumanoidDisplayDistanceType.None, Enum.HumanoidHealthDisplayType.AlwaysOff
+		hum.EvaluateStateMachine = false
+		root.Anchored = true
+		m:SetAttribute("High", hum.HipHeight + root.Size.Y / 2)
+		m:PivotTo(bed.CFrame * CFrame.new(0, 1.9 + m:GetAttribute("High"), 0))
+		m:SetAttribute("Rigged", true)
+		m:SetAttribute("Folk", q.id)
+		m:SetAttribute("Sleeper", i)
+		m.Parent = f
+		m:AddTag("Rig")
+		station(q.id, bed.Position + bed.CFrame.LookVector * 6 + Vector3.new(0, 3, 0) - O, "Look at the sleeper", "")
+	end
+	for _, q in D.Hall.dummies do
+		local e = Ctx.Foes_.spawn("Dummy", O + Vector3.new(q[1], 0, q[2]), { yaw = math.rad(q[3]) })
+		e.root.Anchored = true
+	end
+end
+
+function Hall.inYard(p)
+	return p.root ~= nil and p.root.Position.Z > O.Z + D.Hall.yardZ
+end
+
+function Hall.arrive(p)
+	if not p.plr.Parent then
+		return
+	end
+	local cf = CFrame.new(O + D.Hall.spawn + Vector3.new(math.random(-7, 7), 0, math.random(-3, 3)))
+	if not p.seenGate then -- the first time, you come in through the gate and see all of it
+		p.seenGate = true
+		cf = CFrame.new(O + Vector3.new(math.random(-20, 20) / 10, 0.4, 91 + math.random(-2, 2)))
+	end
+	local woke = p.woke
+	p.woke = nil
+	if woke then -- beside the tree, looking at whoever has just opened their eyes
+		local at = O + Vector3.new(0, 0.6, -74)
+		local bed = workspace.Hall.Beds[tostring(D.Sleepers[woke].bed)].Position
+		cf = CFrame.lookAt(at, Vector3.new(bed.X, at.Y, bed.Z))
+	end
+	Ctx.Hero.spawn(p, cf, true)
+	if p.hall then
+		Ctx.fxTo(p.plr, "arrive", cf)
+		if woke then
+			Ctx.fxTo(p.plr, "woken", woke)
+		end
+	end
+end
+
+return Hall
