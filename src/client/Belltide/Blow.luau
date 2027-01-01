@@ -80,7 +80,8 @@ function Blow.land(m, r, kind, by, weapon, at, mine, color, again)
 		Vfx.hit(at, drive, color or WHITE, kind, fam, cut)
 		Vfx.spray(at, fly, fam.spray, stuff.bright, fam.shape, (if i > 1 then 1.35 else 1) * s ^ 0.4)
 	else
-		Vfx.contact(at, fly, i, fam.bend * s ^ 0.3, D.Plate[foe or ""] or stuff.kind == "chip" and W.of[foe or ""] == "stone", stuff)
+		local side = drive - look * drive:Dot(look)
+		Vfx.contact(at - side * 1.3 * s ^ 0.5 + V3(0, 0.4, 0), fly, i, fam.bend * s ^ 0.3, D.Plate[foe or ""] or stuff.kind == "chip" and W.of[foe or ""] == "stone", stuff)
 		if i > 1 then -- a heavy one is carried by the ground: dust under the front foot, and under whoever took it
 			local a, b = by and by:FindFirstChild("LeftFoot"), by and by:FindFirstChild("RightFoot")
 			if a and b and root then

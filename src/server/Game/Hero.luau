@@ -1344,8 +1344,8 @@ end
 local Skill, Ult = {}, {}
 
 local HOOK = 62 -- studs the chain reaches
-local function missed(p) -- caught nothing: soon ready again
-	p.skillAt = math.min(p.skillAt, now() + 2)
+local function missed(p, wait_) -- caught nothing: soon ready again
+	p.skillAt = math.min(p.skillAt, now() + wait_)
 	local left = math.max(0, p.skillAt - now())
 	p.plr:SetAttribute("SkillAt", workspace:GetServerTimeNow() + left)
 	p.plr:SetAttribute("SkillCd", math.max(left, 0.1))
@@ -1384,8 +1384,7 @@ local function hook(p, aim)
 				local back = flat(e.root.Position - o)
 				if back.Magnitude > 7 then
 					Ctx.Foes_.unfoot(e, 1.05)
-					local brink = o.Y - Ctx.floor(o + back.Unit * (4 + e.rad)).Y > 11 -- no ground out there: right up to him instead
-					Hero.drag(e, o, 0.28, if brink then 0 else 4)
+					Hero.drag(e, o, 0.28)
 				end
 				return
 			end
@@ -1402,7 +1401,7 @@ local function hook(p, aim)
 		end
 		Ctx.fx("chain", p.root, if wall then wall.Position else o + way * HOOK * 0.6)
 		if Hero.relic(p, "h_wake") <= 0 then -- with that relic the wave has gone out all the same
-			missed(p)
+			missed(p, 2)
 		end
 	end)
 end
@@ -1432,12 +1431,14 @@ local function undertow(p)
 	Hero.anim(p, "Whirl", rate, 0)
 	p.armorUntil = now() + 1.1
 	later(p, tok, 0.34, function()
-		local reach = if Hero.relic(p, "h_long") > 0 then 36 else 24
+		local long = Hero.relic(p, "h_long") > 0
+		local reach = if long then 36 else 24
 		Ctx.fx("undertow", p.root, reach)
 		eachFoe(p.root.Position, reach, function(e)
-			if not e.big and not e.def.boss and not e.def.dummy then
+			local o = p.root.Position
+			if not e.big and not e.def.boss and not e.def.dummy and not workspace:Raycast(o, e.root.Position - o, Ctx.solid) then
 				Ctx.Foes_.unfoot(e, 1.2)
-				Hero.drag(e, p.root.Position, 0.3)
+				Hero.drag(e, o, if long then 0.2 else 0.3)
 			end
 		end)
 		if Hero.relic(p, "h_warm") > 0 then
@@ -1551,7 +1552,7 @@ local function thornmark(p, aim)
 	if Hero.relic(p, "h_more") <= 0 then -- with that relic the arrows have flown all the same
 		task.delay(0.7, function()
 			if not next(seen) and p.plr.Parent then
-				missed(p)
+				missed(p, 5) -- longer than the hook: this one cannot be hurt on the way
 			end
 		end)
 	else

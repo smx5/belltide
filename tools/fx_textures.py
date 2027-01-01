@@ -1,5 +1,5 @@
 # Our own effect pictures. Run with Blender's python: python tools/fx_textures.py <out folder>
-# streak: a soft line for sword ribbons. contact: the hard flash where steel meets. dust: 4x4 frames of a puff that thins out.
+# streak: a soft line for sword ribbons. contact: the hard flash where steel meets. dust: 4x4 frames of a puff that thins out. crack: the ground split by a weight.
 import numpy as np, zlib, struct, sys, os
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 def png(name, a):
@@ -29,6 +29,21 @@ for k in range(16):
     edge = np.clip((.98 - np.maximum(abs(x), abs(y))) * 12, 0, 1); i, j = divmod(k, 4); sheet[i * c:i * c + c, j * c:j * c + c] = rgba(l, d * edge * (1 - .35 * t))
 png("dust", sheet)
 # what it looks like on a dark ground, to judge it by eye
+# crack: ground broken into plates, small in the middle, each tipped its own way, gone toward the edge
+def crack(n=512, seed=11):
+    r = np.random.default_rng(seed); Y, X = np.mgrid[-1:1:n * 1j, -1:1:n * 1j]; wob = fbm(n, 6, 3) - .5; wob2 = fbm(n, 6, 3) - .5
+    px, py = X + wob * .12, Y + wob2 * .12; pts = [(0, 0)]
+    for ring, (rad, m) in enumerate(((.13, 5), (.3, 8), (.52, 11), (.78, 14), (1.1, 18))):
+        for i in range(m): q = (i + r.uniform(-.3, .3) + ring * .5) / m * 6.283; s = rad * r.uniform(.85, 1.15); pts.append((s * np.cos(q), s * np.sin(q)))
+    d = np.stack([np.hypot(px - x, py - y) for x, y in pts]); o = np.sort(d, 0); cell = d.argmin(0); gap = o[1] - o[0]
+    R = np.hypot(X, Y); reach = np.array([r.uniform(.45, .95) for _ in pts])[cell]; near = np.clip((reach - R) / .22, 0, 1)
+    line = np.clip((.05 * np.clip(1.05 - R, 0, 1) * (.6 + wob * 1.6 + .4) - gap) / .012 + 1, 0, 1) * near
+    tip = np.array([r.uniform(0, 6.283) for _ in pts])[cell]; cx = np.array(pts)[cell]; slope = ((X - cx[..., 0]) * np.cos(tip) + (Y - cx[..., 1]) * np.sin(tip)) * 3
+    lit = np.clip(.3 + slope * .5, .08, .62); plate = near * np.clip(1 - R / .7, 0, 1) * .5
+    a = np.maximum(line * .96, plate); g = lit * (1 - line) + .05 * line
+    return np.dstack([g, g * .96, g * .92, a])
+png("crack", crack())
+
 def over(a): return a[..., :3] * a[..., 3:] + .13 * (1 - a[..., 3:])
 def load(f): return f
 m = over(sheet[::2, ::2]); k = np.full((512, 1024, 3), .13); k[:, :512] = m; k[40:296, 640:896] = over(rgba(np.ones((n, n)), a)); s = np.repeat((np.clip(1 - np.abs(v), 0, 1) ** 1.6 * (.55 + .45 * line))[:, None], 256, 1); k[360:424, 640:896] = over(rgba(np.ones((64, 256)), s))

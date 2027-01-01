@@ -231,62 +231,20 @@ function V.ring(pos, r0, r1, dur, color, thick)
 	end
 end
 
-function V.cracks(pos, radius, color)
-	local g = floor(pos)
-	local n = math.clamp(math.floor(radius * 0.7), 6, 13)
-	for i = 1, n do
-		local a = i / n * 6.283 + math.random() * 0.4
-		local len = radius * (0.4 + math.random() * 0.4)
-		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
-		local at = floor(g + dir * len * 0.55)
-		local c = part(Vector3.new(0.3 + radius * 0.012, 0.12, len), CFrame.lookAlong(at + Vector3.new(0, 0.06, 0), dir), color, Enum.Material.Neon, 0.1)
-		tween(c, 1.5, { Transparency = 1, Color = Color3.new(0.05, 0.04, 0.05), Size = Vector3.new(0.1, 0.1, len) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		Debris:AddItem(c, 1.5)
-	end
-end
--- the ground split by a weight: dark jagged clefts that stay a while and close
+-- the ground broken by a weight: one picture, laid flat on the slope there
 function V.scar(pos, radius)
-	local g = floor(pos)
-	local n = math.clamp(math.floor(radius * 0.6), 5, 9)
-	for i = 1, n do
-		local a = i / n * 6.283 + (math.random() - 0.5) * 0.7
-		local at, left = g, radius * (0.55 + math.random() * 0.45)
-		local wide = 0.5 + radius * 0.045
-		for _ = 1, 3 do
-			local len = left * (0.3 + math.random() * 0.15)
-			local dir = Vector3.new(math.cos(a), 0, math.sin(a))
-			local mid = floor(at + dir * len * 0.5)
-			local dip = floor(at + dir * len).Y - at.Y -- it follows the ground down a slope; a real edge ends it
-			if math.abs(dip) > len * 0.9 then
-				break
-			end
-			local c = part(Vector3.new(wide, 0.1, len * 1.08), CFrame.lookAlong(mid + Vector3.new(0, 0.05, 0), dir + Vector3.new(0, dip / len, 0)), Color3.fromRGB(26, 22, 24), Enum.Material.Slate, 0)
-			c.CastShadow = false
-			local lip = part(Vector3.new(wide * 1.7 + 0.16, 0.06, len * 1.1), c.CFrame * CFrame.new(0, -0.03, 0), Color3.fromRGB(138, 128, 118), Enum.Material.Slate, 0.15) -- broken edge, pale on dark ground
-			task.delay(1.5, tween, lip, 0.9, { Transparency = 1 })
-			Debris:AddItem(lip, 2.5)
-			task.delay(1.6 + math.random() * 0.4, tween, c, 1.1, { Transparency = 1, Size = Vector3.new(0.05, 0.1, len) })
-			Debris:AddItem(c, 3.2)
-			at += dir * len
-			a += (math.random() - 0.5) * 0.9
-			wide *= 0.62
-		end
-	end
+	local g, up = floor(pos)
+	local turn = math.random() * 6.283
+	local p = part(Vector3.new(radius * 1.7, 0.05, radius * 1.7), CFrame.lookAlong(g + up * 0.06, up:Cross(Vector3.new(math.cos(turn), 0, math.sin(turn))), up), WHITE, Enum.Material.SmoothPlastic, 1)
+	local d = Instance.new("Decal")
+	d.Face, d.Texture = Enum.NormalId.Top, "rbxassetid://108231057709647"
+	d.Parent = p
+	task.delay(1.8, tween, d, 1.4, { Transparency = 1 })
+	Debris:AddItem(p, 3.3)
 end
 function V.debris(pos, radius, n)
 	local g = floor(pos)
-	for i = 1, n do
-		local a = math.random() * 6.283
-		local s = 0.5 + math.random() * radius * 0.09
-		local d = Vector3.new(math.cos(a), 0, math.sin(a)) * radius * (0.3 + math.random() * 0.6)
-		local r = part(Vector3.new(s, s * 0.8, s * 1.2), CFrame.new(g + d * 0.4) * CFrame.Angles(math.random() * 6, math.random() * 6, 0), Color3.fromRGB(74, 70, 72), Enum.Material.SmoothPlastic)
-		local up = g + d + Vector3.new(0, 3 + math.random() * radius * 0.4, 0)
-		tween(r, 0.28, { CFrame = CFrame.new(up) * CFrame.Angles(math.random() * 6, math.random() * 6, 3) })
-		task.delay(0.28, function()
-			tween(r, 0.36, { CFrame = CFrame.new(g + d * 1.35 - Vector3.new(0, s, 0)) * CFrame.Angles(4, 2, math.random() * 6) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-			Debris:AddItem(r, 0.4)
-		end)
-	end
+	Grit.throw("stone", g + Vector3.new(0, 0.3, 0), Vector3.yAxis, n, 22 + radius, 0.75, g.Y, Color3.fromRGB(74, 70, 72), math.clamp(radius * 0.045, 0.3, 0.9))
 end
 
 -- fan of upward spikes / pillar of light
@@ -315,7 +273,7 @@ function V.skirt(pos, r, color)
 	for i = 1, n do
 		local a = i / n * 6.283 + math.random() * 0.3
 		local d = Vector3.new(math.cos(a), 0, math.sin(a))
-		V.emit("dust", floor(g + d * r * (if i % 3 == 0 then 0.5 else 0.95)) + Vector3.new(0, 0.4, 0), 5, color, math.clamp(r / 8, 0.7, 1.5))
+		V.emit("dust", floor(g + d * r * (if i % 3 == 0 then 0.5 else 0.95)) + Vector3.new(0, 0.4, 0), 2, color, math.clamp(r / 15, 0.45, 1.1))
 	end
 end
 function V.boom(pos, r, color, style)
@@ -354,20 +312,20 @@ function V.boom(pos, r, color, style)
 		Audio.play("rock", pos, 1.35, 0.45)
 		return
 	end
-	if style == "slam" then -- a body, a fist or a blade comes down with its whole weight
-		V.emit("smoke", pos + Vector3.new(0, 0.8, 0), 12, Color3.fromRGB(138, 128, 120), r / 8)
-		V.skirt(pos, r, Color3.fromRGB(176, 166, 154))
+	if style == "slam" or style == "ground" then -- a body, a fist or a blade comes down with its whole weight
+		V.emit("smoke", pos + Vector3.new(0, 0.5, 0), 5, Color3.fromRGB(104, 97, 92), r / 14)
+		V.skirt(pos, r, Color3.fromRGB(122, 114, 106))
 		V.scar(pos, r)
 		V.debris(pos, r, math.clamp(math.floor(r * 1.4), 6, 14))
-		V.emit("spark", pos + Vector3.new(0, 0.6, 0), 10, color:Lerp(WHITE, 0.3), r / 12)
+		Grit.throw("spark", floor(pos) + Vector3.new(0, 0.3, 0), Vector3.yAxis, 8, 30, 0.9, floor(pos).Y)
 		V.shake(math.clamp(0.35 + r * 0.03, 0.4, 0.85) * k, 0.36)
 		Audio.play("boom", pos, math.clamp(1.35 - r * 0.035, 0.8, 1.2), 0.9)
 		Audio.play("rock", pos, 0.8, 0.9)
 		return
 	end
 	if style == "cleave" then -- a great weapon meets the ground: stone and dust and weight, nothing that glows
-		V.emit("smoke", pos + Vector3.new(0, 0.8, 0), 20, Color3.fromRGB(138, 128, 120), r / 7)
-		V.emit("smoke", pos + Vector3.new(0, 0.4, 0), 10, Color3.fromRGB(92, 84, 80), r / 5)
+		V.emit("smoke", pos + Vector3.new(0, 0.5, 0), 8, Color3.fromRGB(104, 97, 92), r / 13)
+		V.skirt(pos, r, Color3.fromRGB(122, 114, 106))
 		V.scar(pos, r)
 		V.debris(pos, r, 12)
 		V.shake(0.75 * k, 0.4)
@@ -386,7 +344,7 @@ function V.boom(pos, r, color, style)
 	end
 	light(pos + Vector3.new(0, 4, 0), color, r * 3, 0.5)
 	if style ~= "arrive" then
-		V.cracks(pos, r, color)
+		V.scar(pos, r)
 		V.debris(pos, r, if big then 16 else 9)
 	end
 	if big or style == "arrive" then
@@ -476,7 +434,7 @@ end
 -- steel arrives. i: 1 light, 2 heavy, 3 critical. plate: it rings and throws sparks; anything softer bleeds what it is made of
 function V.contact(pos, dir, i, k, plate, stuff)
 	local ground = floor(pos).Y
-	V.emit("contact", pos, 1, Color3.fromRGB(255, 232, 196), (if i > 1 then 1.5 else 0.8) * k * (if plate then 1 else 0.75))
+	V.emit("contact", pos, 1, Color3.fromRGB(255, 232, 196), (if i > 1 then 1.3 else 1) * k * (if plate then 1 else 0.75))
 	if plate then
 		Grit.throw("spark", pos, dir, if i > 1 then 20 else 10, if i > 1 then 46 else 34, 0.34, ground)
 		light(pos, Color3.fromRGB(255, 170, 90), if i > 1 then 16 else 10, 0.09)
@@ -739,7 +697,7 @@ function V.comet(at, r, color, dur)
 		V.emit("fire", at + Vector3.new(0, 1, 0), 14, color, r / 8)
 		V.emit("spark", at + Vector3.new(0, 1, 0), 18, color)
 		V.ring(at, 1, r, 0.4, color, 16)
-		V.cracks(at, r * 0.8, color)
+		V.scar(at, r * 0.8)
 		light(at + Vector3.new(0, 3, 0), color, r * 3, 0.35)
 		local k = math.clamp(1 - (workspace.CurrentCamera.CFrame.Position - at).Magnitude / 110, 0, 1)
 		V.shake(0.35 * k, 0.25)

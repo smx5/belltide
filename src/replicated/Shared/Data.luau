@@ -64,7 +64,7 @@ if D.NewKit.Ranger then
 	D.Heroes.Ranger.skill, D.Heroes.Ranger.skillDesc, D.Heroes.Ranger.skillCd = "Thornmark", "Dash through a foe untouched and mark its weak spot. Everyone hurts it more, and together you can break it", 10
 end
 if D.NewKit.Bastion then
-	D.Heroes.Bastion.skill, D.Heroes.Bastion.skillDesc, D.Heroes.Bastion.skillCd = "Undertow", "Turn with your whole weight: small foes all around are dragged into the blows", 13
+	D.Heroes.Bastion.skill, D.Heroes.Bastion.skillDesc, D.Heroes.Bastion.skillCd = "Millstone", "Turn with your whole weight: small foes all around are dragged into the blows", 13
 end
 if D.NewKit.Blade then
 	D.Heroes.Blade.passive = "Lives through one deadly blow, once between wayside bells. Perfect dodges restore stamina"
