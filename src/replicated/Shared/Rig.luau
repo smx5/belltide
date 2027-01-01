@@ -86,7 +86,7 @@ local STANCE: { [string]: { [string]: Vector3 } } = {
 	twin = { W = S(-5, -4, 0), N = S(3, 4, 0), RS = S(20, -8, 12), RE = S(58, 0, 0), RW = S(-54, 0, 0), LS = S(26, 8, -12), LE = S(62, 0, 0), LW = S(-54, 0, 0) },
 	moon = { W = S(-6, 22, 0), N = S(4, -20, 0), RS = S(18, 26, 6), RE = S(62, 0, 0), RW = S(-88, 0, 0), LS = S(20, 14, -6), LE = S(60, 0, 0) },
 	ward = { W = S(-8, -14, 0), N = S(4, 12, 0), RS = S(14, -14, 20), RE = S(62, 0, 0), RW = S(-40, 0, 0), LS = S(52, 26, 0), LE = S(64, 0, 0) }, -- behind a tall shield
-	mourn = { W = S(-30, 6, 4), N = S(20, -8, 12), RS = S(34, 0, 7), RE = S(14, 0, 0), LS = S(26, 0, -9), LE = S(22, 0, 0) }, -- bowed over, the arms hang to the ground
+	mourn = { W = S(-30, 6, 4), N = S(20, -8, 12), RS = S(0, 0, 13), RE = S(98, 0, 0), LS = S(8, 0, -15), LE = S(86, 0, 0) }, -- bowed over, arms too long to hang: they are folded in front of it
 	stone = { W = S(-12, 0, 0), N = S(8, 0, 0), RS = S(14, 0, 16), RE = S(20, 0, 0), LS = S(10, 0, -16), LE = S(24, 0, 0) },
 	husk = { W = S(-26, 8, 6), N = S(16, -10, -8), RS = S(38, 0, 6), RE = S(24, 0, 0), LS = S(26, 0, -10), LE = S(40, 0, 0) },
 	priest = { W = S(-10, 0, 0), N = S(8, 0, 0), RS = S(40, -10, 10), RE = S(60, 0, 0), RW = S(-8, 0, 0), LS = S(46, 10, -6), LE = S(84, 0, 0) },

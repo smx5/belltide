@@ -45,24 +45,25 @@ for i = 0, 8 do -- the crown grew out of the head
 end
 for s, side in { Left = -1, Right = 1 } do
 	for i = -1, 1 do
-		table.insert(mourn, { s .. "Hand", "WedgePart", V3(0.13, 1.25 - math.abs(i) * 0.15, 0.24), CFrame.new(side * 0.02, -0.62, i * 0.26) * A(math.rad(i * -9), 0, math.rad(180)), nil, BARK })
+		table.insert(mourn, { s .. "Hand", "WedgePart", V3(0.14, 1.7 - math.abs(i) * 0.2, 0.26), CFrame.new(side * 0.02, -0.84, i * 0.26) * A(math.rad(i * -9), 0, math.rad(180)), nil, BARK })
 	end
 	table.insert(mourn, { s .. "LowerArm", "WedgePart", V3(0.1, 0.8, 0.22), CFrame.new(side * 0.34, 0.5, 0.1) * A(0, 0, math.rad(-side * 38)), nil, BARK })
 	table.insert(mourn, { s .. "LowerArm", "WedgePart", V3(0.1, 0.6, 0.2), CFrame.new(side * 0.1, -0.1, 0.34) * A(math.rad(42), 0, 0), nil, BARK })
 	table.insert(mourn, { s .. "UpperArm", "WedgePart", V3(0.1, 0.9, 0.24), CFrame.new(side * 0.3, 0.9, 0.05) * A(0, 0, math.rad(-side * 30)), nil, BARK })
 end
 Dress.Mourner = { body = BARK, head = BONE, mourn, {}, shape = {
-	UpperTorso = V3(0.7, 1.15, 0.72), LowerTorso = V3(0.62, 1, 0.72), Head = V3(0.82, 0.9, 0.82), UpperArm = V3(0.48, 1.7, 0.48), LowerArm = V3(0.44, 1.85, 0.44), Hand = V3(0.6, 1.2, 0.8), UpperLeg = V3(0.52, 1.25, 0.56), LowerLeg = V3(0.46, 1.35, 0.5), Foot = V3(0.7, 1, 1),
+	UpperTorso = V3(0.7, 1.15, 0.72), LowerTorso = V3(0.62, 1, 0.72), Head = V3(0.82, 0.9, 0.82), UpperArm = V3(0.48, 2.4, 0.48), LowerArm = V3(0.44, 2.75, 0.44), Hand = V3(0.6, 1.2, 0.8), UpperLeg = V3(0.52, 1.25, 0.56), LowerLeg = V3(0.46, 1.35, 0.5), Foot = V3(0.7, 1, 1),
 } }
 
 -- a road stone that got up. The light it held shows through the crack in its back
+local DIM = rgb(104, 82, 56) -- cold cracks in front: the light is only behind
 local STONE, DEEP, MOSS, LIT = rgb(112, 110, 108), rgb(78, 78, 82), rgb(74, 88, 56), rgb(255, 190, 92)
 local stone = {
 	{ "UpperTorso", "Part", V3(3, 2.2, 1.7), V3(0, 0.16, 0), V3(0, 0, 2), STONE, "Slate" }, { "UpperTorso", "Part", V3(2.2, 3.5, 0.8), V3(0.1, 1, 0.95), V3(-7, 0, 4), DEEP, "Slate" }, { "UpperTorso", "WedgePart", V3(0.8, 0.7, 2.2), V3(-0.06, 3.06, 0.72), V3(0, 90, 4), DEEP, "Slate" },
 	{ "UpperTorso", "Part", V3(2.2, 0.14, 1), V3(-0.3, 1.3, -0.3), V3(0, 0, 2), MOSS, "Grass" }, { "UpperTorso", "Part", V3(0.9, 0.5, 0.2), V3(0.8, 2.3, 0.5), V3(-7, 0, 4), MOSS, "Grass" },
 	-- the crack
-	{ "UpperTorso", "Part", V3(0.26, 1.2, 0.16), V3(0.28, 1.9, 1.28), V3(-7, 0, 22), LIT, "Neon" }, { "UpperTorso", "Part", V3(0.34, 1.1, 0.16), V3(0.2, 0.98, 1.38), V3(-7, 0, -26), LIT, "Neon" }, { "UpperTorso", "Part", V3(0.24, 1, 0.16), V3(0.24, 0.1, 1.48), V3(-7, 0, 18), LIT, "Neon" }, { "UpperTorso", "Part", V3(0.14, 0.8, 0.16), V3(-0.28, 1.3, 1.34), V3(-7, 0, 62), LIT, "Neon" },
-	{ "UpperTorso", "Part", V3(0.1, 0.9, 0.1), V3(-0.5, 0.3, -0.86), V3(0, 0, -20), LIT, "Neon" }, { "UpperTorso", "Part", V3(0.1, 0.5, 0.1), V3(-0.26, -0.14, -0.86), V3(0, 0, 34), LIT, "Neon" },
+	{ "UpperTorso", "Part", V3(0.42, 1.25, 0.18), V3(0.28, 1.9, 1.28), V3(-7, 0, 22), LIT, "Neon" }, { "UpperTorso", "Part", V3(0.56, 1.15, 0.18), V3(0.2, 0.98, 1.38), V3(-7, 0, -26), LIT, "Neon" }, { "UpperTorso", "Part", V3(0.4, 1.05, 0.18), V3(0.24, 0.1, 1.48), V3(-7, 0, 18), LIT, "Neon" }, { "UpperTorso", "Part", V3(0.14, 0.8, 0.16), V3(-0.28, 1.3, 1.34), V3(-7, 0, 62), LIT, "Neon" },
+	{ "UpperTorso", "Part", V3(0.1, 0.9, 0.1), V3(-0.5, 0.3, -0.86), V3(0, 0, -20), DIM }, { "UpperTorso", "Part", V3(0.1, 0.5, 0.1), V3(-0.26, -0.14, -0.86), V3(0, 0, 34), DIM },
 	{ "LowerTorso", "Part", V3(2.2, 0.9, 1.5), V3(0, 0, 0), V3(), DEEP, "Slate" },
 	{ "Head", "Part", V3(1.1, 0.9, 1.1), V3(0, -0.06, 0), V3(0, 6, -3), STONE, "Slate" }, { "Head", "WedgePart", V3(1.1, 0.4, 1.1), V3(0, 0.56, 0), V3(0, 186, -3), STONE, "Slate" }, { "Head", "Part", V3(0.7, 0.13, 0.1), V3(-0.02, 0, -0.56), V3(0, 6, -3), LIT, "Neon" },
 }
@@ -70,7 +71,7 @@ for s, side in { Left = -1, Right = 1 } do
 	local big = if side == 1 then 1.16 else 0.94 -- no two sides the same
 	for _, t in {
 		{ "UpperArm", "Part", V3(1.7, 1.3, 1.7) * big, V3(side * 0.16, 0.5, 0), V3(0, 12, side * -9), STONE, "Slate" }, { "UpperArm", "Part", V3(1.2, 0.12, 1.2) * big, V3(side * 0.06, 0.5 + 0.7 * big, 0), V3(0, 12, side * -9), MOSS, "Grass" },
-		{ "LowerArm", "Part", V3(1.7, 1.7, 1.7) * big, V3(0, -0.1, 0), V3(0, 8, side * 4), DEEP, "Slate" }, { "LowerArm", "Part", V3(0.1, 1, 0.1), V3(side * 0.3, -0.1, -0.86 * big), V3(0, 8, side * 24), LIT, "Neon" }, { "Hand", "Part", V3(1.9, 0.9, 1.8) * big, V3(0, -0.1, 0), V3(0, -6, 0), STONE, "Slate" },
+		{ "LowerArm", "Part", V3(1.7, 1.7, 1.7) * big, V3(0, -0.1, 0), V3(0, 8, side * 4), DEEP, "Slate" }, { "LowerArm", "Part", V3(0.1, 1, 0.1), V3(side * 0.3, -0.1, -0.86 * big), V3(0, 8, side * 24), DIM }, { "Hand", "Part", V3(1.9, 0.9, 1.8) * big, V3(0, -0.1, 0), V3(0, -6, 0), STONE, "Slate" },
 		{ "UpperLeg", "Part", V3(1.3, 1.2, 1.4), V3(0, 0, 0), V3(0, 5, 0), DEEP, "Slate" }, { "LowerLeg", "Part", V3(1.5, 1.05, 1.6), V3(0, 0, 0), V3(0, -7, 0), STONE, "Slate" }, { "Foot", "Part", V3(1.6, 0.34, 1.8), V3(0, 0, -0.1), V3(0, -7, 0), DEEP, "Slate" },
 	} do
 		t[1] = s .. t[1]

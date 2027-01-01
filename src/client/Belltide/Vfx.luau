@@ -256,6 +256,9 @@ function V.scar(pos, radius)
 			end
 			local c = part(Vector3.new(wide, 0.1, len * 1.08), CFrame.lookAlong(mid + Vector3.new(0, 0.05, 0), dir + Vector3.new(0, dip / len, 0)), Color3.fromRGB(26, 22, 24), Enum.Material.Slate, 0)
 			c.CastShadow = false
+			local lip = part(Vector3.new(wide * 1.7 + 0.16, 0.06, len * 1.1), c.CFrame * CFrame.new(0, -0.03, 0), Color3.fromRGB(138, 128, 118), Enum.Material.Slate, 0.15) -- broken edge, pale on dark ground
+			task.delay(1.5, tween, lip, 0.9, { Transparency = 1 })
+			Debris:AddItem(lip, 2.5)
 			task.delay(1.6 + math.random() * 0.4, tween, c, 1.1, { Transparency = 1, Size = Vector3.new(0.05, 0.1, len) })
 			Debris:AddItem(c, 3.2)
 			at += dir * len
@@ -302,11 +305,11 @@ end
 -- dust driven out low over the ground to the edge of the blow: it shows how far it reached, with nothing drawn on the floor
 function V.skirt(pos, r, color)
 	local g = floor(pos)
-	local n = math.clamp(math.floor(r * 0.9), 6, 10)
+	local n = math.clamp(math.floor(r * 1.2), 8, 13)
 	for i = 1, n do
 		local a = i / n * 6.283 + math.random() * 0.3
 		local d = Vector3.new(math.cos(a), 0, math.sin(a))
-		V.emit("dust", floor(g + d * r * (if i % 2 == 0 then 0.55 else 0.85)) + Vector3.new(0, 0.4, 0), 3, color, math.clamp(r / 8, 0.7, 1.5))
+		V.emit("dust", floor(g + d * r * (if i % 3 == 0 then 0.5 else 0.95)) + Vector3.new(0, 0.4, 0), 5, color, math.clamp(r / 8, 0.7, 1.5))
 	end
 end
 function V.boom(pos, r, color, style)
@@ -319,9 +322,35 @@ function V.boom(pos, r, color, style)
 		Audio.play("rock", pos, 1, 0.6)
 		return
 	end
+	if style == "rake" then -- long claws dragged through the ground toward their owner
+		local g, from, near = floor(pos), nil, 40
+		for _, m in game:GetService("CollectionService"):GetTagged("Rig") do
+			local q = m:GetAttribute("Foe") == "Mourner" and m:FindFirstChild("HumanoidRootPart")
+			if q and (q.Position - pos).Magnitude < near then
+				from, near = q.Position, (q.Position - pos).Magnitude
+			end
+		end
+		local dir = from and (from - pos) * Vector3.new(1, 0, 1) or Vector3.zAxis
+		dir = if dir.Magnitude > 0.1 then dir.Unit else Vector3.zAxis
+		local side = Vector3.new(-dir.Z, 0, dir.X)
+		for i = -1, 1 do
+			local len = r * (1.5 - math.abs(i) * 0.3)
+			local at = floor(g + side * i * r * 0.34) + Vector3.new(0, 0.05, 0)
+			local c = part(Vector3.new(0.5, 0.1, 0.4), CFrame.lookAlong(at - dir * len * 0.5, dir), Color3.fromRGB(34, 27, 24), Enum.Material.Ground, 0)
+			tween(c, 0.13, { Size = Vector3.new(0.42, 0.1, len), CFrame = CFrame.lookAlong(at, dir) })
+			task.delay(1.4, tween, c, 0.9, { Transparency = 1, Size = Vector3.new(0.05, 0.1, len) })
+			Debris:AddItem(c, 2.4)
+			V.emit("dust", at, 3, Color3.fromRGB(104, 88, 74), 0.6)
+		end
+		V.debris(pos, r * 0.7, 5)
+		V.shake(0.28 * k, 0.2)
+		Audio.play("wood", pos, 0.6, 1)
+		Audio.play("rock", pos, 1.35, 0.45)
+		return
+	end
 	if style == "slam" then -- a body, a fist or a blade comes down with its whole weight
 		V.emit("smoke", pos + Vector3.new(0, 0.8, 0), 12, Color3.fromRGB(138, 128, 120), r / 8)
-		V.skirt(pos, r, Color3.fromRGB(120, 112, 106))
+		V.skirt(pos, r, Color3.fromRGB(176, 166, 154))
 		V.scar(pos, r)
 		V.debris(pos, r, math.clamp(math.floor(r * 1.4), 6, 14))
 		V.emit("spark", pos + Vector3.new(0, 0.6, 0), 10, color:Lerp(WHITE, 0.3), r / 12)

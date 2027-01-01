@@ -238,7 +238,8 @@ end
 -- one of a camp has seen you, lifts its weapon and shouts for the rest
 -- the dead at the graves weep and creak, the stones grind. Every attack has its own sound, from the moment it begins
 local VOICE = {
-	Mourner = { Claw1 = { "creak", 1.15 }, Rake = { "creak", 0.75, "weep", 1.25 }, Clasp = { "weep", 0.9, "creak", 0.6 }, Rally = { "weep", 1.05 }, Death = { "weep", 0.72, "wood", 0.7 }, Stagger = { "wood", 0.8 } },
+	Warden = { Bash = { "metal", 0.55, "grind", 1.35 }, Rally = { "metal", 0.45, "grind", 0.9 }, Stagger = { "metal", 0.7, "wood", 0.7 }, Death = { "metal", 0.5, "grind", 0.7 } },
+	Mourner = { Reap = { "creak", 1.15 }, Rake = { "creak", 0.75, "weep", 1.25 }, Clasp = { "weep", 0.9, "creak", 0.6 }, Rally = { "weep", 1.05 }, Death = { "weep", 0.72, "wood", 0.7 }, Stagger = { "wood", 0.8 } },
 	Waystone = { Claw1 = { "grind", 1.2 }, Pound = { "grind", 0.85, "growl", 0.5 }, Stomp = { "grind", 0.65 }, Rally = { "grind", 0.75, "bell2", 0.7 }, Death = { "rock", 0.7, "grind", 0.6 }, Stagger = { "rock", 1.1 } },
 }
 function Blow.voice(m, clip)

@@ -3,6 +3,8 @@ Newest first. One line for each round of the `improve-loop` skill. Nothing goes 
 
 | Date | Area | Weakest thing | What we tried | Before, after | Kept? |
 |---|---|---|---|---|---|
+| 2026-12-31 | Thorn Mourner | blows landed past its claws: rake centre 10.6 studs out, claw 5.3 | longer arms, a flat sweep, rake with a step | rake centre 9.5 (radius 4), claw 7.3 | yes, not reviewed again |
+| 2026-12-31 | Shield knight | a blow on the shield looked like a wound | own "blocked" result, no flash or spray | 6 of 13 blows came back as blocked | yes, not seen in a picture |
 | 2026-12-31 | Enemy slams | two thin white circles around the player | split ground, stone, low dust to the edge of the hit | pictures "enemy slam before" and "after" | yes, owner has not seen it |
 | 2026-12-31 | Loading | one missing piece held the door for up to 60 s | it opens 2 s after the last progress | now 16 to 20 s | yes |
 | 2026-12-31 | Shield knight | the shield blocked 0 blows in a fight, he was always mid-attack | it covers him until his own blow falls | light blows: 5 blocked of 11, 1 break; heavy: 8 of 18, 2 breaks | yes |

@@ -45,7 +45,7 @@ W.cut = {
 	Great1 = "left", Great2 = "right", Great3 = "down", GreatFall = "down", GreatH = "down", RollGreat = "right", RunGreat = "left", LeapSlam = "down",
 	Spear1 = "thrust", Spear2 = "thrust", Spear3 = "left", RollSpear = "thrust", RunSpear = "thrust", Moon3 = "thrust",
 	Twin1 = "left", Twin2 = "right", Twin3 = "down", Twin4 = "left", TwinRoll = "down", Hal1 = "left", Hal2 = "right", Whirl = "left",
-	Moon1 = "rise", Moon2 = "down", MoonH = "right", Bell1 = "left", Bell2 = "right", Peal = "burst", Claw1 = "left", Claw2 = "down", Clasp = "burst", Rake = "down", Stomp = "burst", Pound = "down", Bite = "thrust", Bash = "thrust", Rend = "left", Plant = "burst", Bulwark = "burst",
+	Moon1 = "rise", Moon2 = "down", MoonH = "right", Bell1 = "left", Bell2 = "right", Peal = "burst", Claw1 = "left", Claw2 = "down", Clasp = "burst", Rake = "down", Reap = "left", Stomp = "burst", Pound = "down", Bite = "thrust", Bash = "thrust", Rend = "left", Plant = "burst", Bulwark = "burst",
 }
 -- the way it drives a body, in the world. look: where the one who swings is facing
 local SIDE = { left = { 0.86, -1 }, right = { 0.86, 1 }, down = { 0.12, 0 }, rise = { 0.4, 1 }, thrust = { 0, 0 }, burst = { 0, 0 } }

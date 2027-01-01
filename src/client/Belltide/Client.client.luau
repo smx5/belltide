@@ -272,6 +272,9 @@ local function predict(clip, w, reach, heavy, gone)
 					local to = flat(r.Position - root.Position)
 					local rad = 1.5 * m:GetScale()
 					if clock() - (A.shown[m] or 0) > 0.1 and to.Magnitude < reach + rad - 0.5 and math.abs(r.Position.Y - root.Position.Y) < 16 and (to.Magnitude < rad + 2 or look:Dot(to.Unit) >= cosA) then
+						if m:GetAttribute("Guarding") and flat(r.CFrame.LookVector).Unit:Dot(-unit(to)) > 0.35 then
+							continue -- it will land on the shield
+						end
 						guessed[m] = clock()
 						impact(m, r, if heavy then "heavy" else "light", true)
 					end
@@ -1759,6 +1762,10 @@ function Fx.hit(m, amt, kind, plr, color)
 	Hud.foeBar(m)
 	if kind == "dot" then
 		Hud.number(p + V3(0, 2, 0), tostring(amt), 17, color or D.Colors.ember)
+		return
+	end
+	if kind == "blocked" then -- the shield's own sparks and ring say the rest
+		Hud.number(p + V3(0, 2, 0), tostring(amt), 15, Color3.fromRGB(160, 158, 154))
 		return
 	end
 	local heavy = kind ~= "light"

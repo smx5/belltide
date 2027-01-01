@@ -284,6 +284,8 @@ function Foes.hurt(e, amt, poise, p, o)
 			end
 			e.nextAtk = math.min(e.nextAtk, t + 0.45) -- and he answers it
 			amt, poise = amt * 0.1, 0
+			o = table.clone(o)
+			o.blocked = true
 		end
 	end
 	local lit = false
@@ -324,7 +326,7 @@ function Foes.hurt(e, amt, poise, p, o)
 		end
 	end
 	e.model:SetAttribute("HP", if e.def.dummy then e.max else math.max(0, e.hp))
-	Ctx.fx("hit", e.model, amt, if o.dot then "dot" elseif broken or lit or t < e.openUntil then "crit" elseif o.heavy or o.tip or o.hard then "heavy" else "light", p and p.plr, o.color)
+	Ctx.fx("hit", e.model, amt, if o.dot then "dot" elseif o.blocked then "blocked" elseif broken or lit or t < e.openUntil then "crit" elseif o.heavy or o.tip or o.hard then "heavy" else "light", p and p.plr, o.color)
 	if e.hp <= 0 then
 		die(e, p)
 		return
@@ -1203,6 +1205,13 @@ function Foes.step(dt)
 				e.poise = e.def.poise
 			end
 		elseif e.hp > 0 and not Ctx.frozen then
+			if e.def.guard then -- everybody can see whether the shield is closed, so a blow on it never shows as a wound
+				local up = e.hp > 0 and now() >= e.staggerUntil and (not e.busy or now() < (e.bareAt or 0))
+				if up ~= e.upShown then
+					e.upShown = up
+					e.model:SetAttribute("Guarding", up)
+				end
+			end
 			think(e, Ctx.Hero.living(e.root.Position))
 		end
 	end

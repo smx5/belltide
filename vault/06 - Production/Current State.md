@@ -52,17 +52,23 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 **New enemies (item 4): four families of six have one**
 - **Bellhound** and field boss **Tocsin** (Beast): packs, leap, howl. Paws follow slopes up to 25 degrees. The howl never leaves more than three hounds.
 - **Unburied Warden** (Humanoid): tall shield. Blows from the front land on it until it breaks (heavy ones count double). Open from behind and while his own blow falls.
-- **Thorn Mourner** (Undead): long arms. Dangerous at a distance, safe up close until it opens its arms.
+- **Thorn Mourner** (Undead): very long arms, a flat sweep and a claw rake with its own furrows. Dangerous at a distance, safe up close until it opens its arms.
 - **Waystone Walker** (Construct): slow and heavy. Blows on the lit crack in its back count 1.6 times, on the front 0.75.
 - All of them: seen in the real game, fought and killed or hurt with the sword in the test zone (the Walker was not killed, 24 hits in 20 s), five at once at full speed, no script errors, standing at their places in a real run (Gravewatch, Saltmarsh, Chapel, Old March Wall, Quarry, wanderers).
-- Not done: fought in a run without cheats, two players, balance. Nobody has judged the Warden, Mourner and Walker yet except their builder.
+- Not done: fought in a run without cheats, two players, balance. Reviewed once (2026-12-31): working, not finished. Its four points were then changed: shield blows show as blocked, the Walker glows only at the eyes and back, the Mourner has longer arms, the rake has its own effect. **Not reviewed again.** After the change only these were tried: Warden (6 blocked, 7 full hits), Mourner (all attacks, claws land where the blow hurts), one Walker slam.
 - Bodies are made by `Shared.Dress` (people and stones) and `Shared.Beast` (four legs), stored in `Assets.Rigs`. Build them again there after changing those files.
 
+**All six bosses, one sweep (item 5, only measured)**
+- Every attack of every boss was called once in the test zone and played, no script errors. Warnings are 0.86 to 1.50 s; follow-up blows in a chain 0.46 to 0.79 s.
+- Weapons still go 7 to 11 studs under the floor in the moves that plant or drag them: Regent (briar), Bellringer (chains, ring, line), Vesper (ring, melee, leap), Prior (nearly all), Leviathan (ring, line, melee, leap). Not looked at by eye yet.
+- No boss other than Vesper has been changed on its own. They share the blade, slam and sound changes.
+
 ## Next step
-1. `belltide-reviewer` on the Warden, Mourner, Walker and the slam effect; fix the one weakest thing.
-2. Otherworldly enemy: the night terror (from above). Mythical last.
-3. Three timed Vesper fights, phase 2, then the other five bosses (slams already have the new look).
-4. Hall, then the whole run with no cheats.
+1. Look at the planted weapons (clips Plant, Rift, Sow, Haul): a third of the blade in the ground is enough.
+2. Reviewer again on Warden, Mourner, Walker.
+3. Three timed Vesper fights and phase 2, then the other five bosses one by one (`improve-loop`).
+4. Otherworldly enemy (night terror), Mythical last.
+5. Hall, then the whole run with no cheats, two players, phone size, saving.
 How to see poses without the Studio window: `tools/draw.js`.
 
 ## Waiting for the owner
