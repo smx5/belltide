@@ -1226,8 +1226,7 @@ local function storeRows()
 	local rows = {}
 	for _, it in D.Store do
 		table.insert(rows, { id = it.id, name = it.name, desc = it.desc, grade = 300, kind = "Paid with Robux", pic = it.id, state = function()
-			local soon = it.asset == 0
-			return { label = if soon then "Coming soon" else "View", color = if soon then rgb(176, 168, 152) else C.gold, verb = if soon then "Not on sale yet" else "See the price", can = not soon, why = "Not on sale yet" }
+			return { label = "View", color = C.gold, verb = "See the price", can = true }
 		end, cb = function()
 			if it.kind == "pass" then
 				game:GetService("MarketplaceService"):PromptGamePassPurchase(me, it.asset)
@@ -1244,7 +1243,7 @@ function H.tailor(at)
 		{ "Auras", forSale(D.Auras, "aura", "P_aura", "Aura", "Drifts round you wherever you go.") },
 		{ "Dyes", forSale(D.Dyes, "dye", "P_dye", "Dye", "Colours the cloth of all four oaths.") },
 		{ "Keepsakes", forSale(D.Keeps, "keep", "P_keep", "Keepsake") },
-		{ "Shop", storeRows },
+		if #D.Store > 0 then { "Shop", storeRows } else nil,
 	}, at, function()
 		return (me:GetAttribute("P_marks") or 0) .. " marks"
 	end)

@@ -531,7 +531,7 @@ D.Trails = {
 	{ id = "t_sea", name = "Tide Cut", cost = 90, color = rgb(110, 236, 224) }, { id = "t_blood", name = "Red Cut", cost = 140, color = rgb(255, 60, 74) }, { id = "t_dusk", name = "Dusk Cut", cost = 180, color = rgb(170, 110, 255) },
 	{ id = "t_gild", name = "Gilded Cut", cost = 260, color = rgb(255, 200, 90) }, { id = "t_void", name = "Black Cut", cost = 340, color = rgb(40, 34, 60) },
 }
--- things that would cost Robux. asset = 0 means it has not been created on Roblox yet, so the shop shows it as coming soon
+-- things that would cost Robux. asset = 0 means it has not been created on Roblox yet, so nobody gets to see it
 D.Store = {
 	{ id = "supporter", kind = "pass", asset = 0, name = "Supporter of the Bell", desc = "A gold name in the hall, one exclusive dye and aura, +10% marks" },
 	{ id = "wardrobe", kind = "pass", asset = 0, name = "Second Wardrobe", desc = "Save three looks for each oath" },
@@ -539,6 +539,11 @@ D.Store = {
 	{ id = "marks1000", kind = "product", asset = 0, marks = 1000, name = "Chest of Marks", desc = "1000 marks for looks and keepsakes" },
 	{ id = "skins", kind = "pass", asset = 0, name = "Oath Skins: The Drowned Court", desc = "A full new outfit for each of the four oaths" },
 }
+for i = #D.Store, 1, -1 do
+	if D.Store[i].asset == 0 then
+		table.remove(D.Store, i)
+	end
+end
 D.Testers = {} -- user ids allowed to open the debug menu besides the owner
 D.Test = Vector3.new(5200, 40, 0) -- the proving ground
 
@@ -613,7 +618,7 @@ D.Folk = {
 			{ "What about fallen friends?", "Strike them. I know how it sounds. The bell in your steel wakes them up." } } },
 	Tailor = { name = "Sable", title = "Tailor", look = "Archivist", tint = rgb(120, 52, 92), pos = Vector3.new(73, 0, 11.4), yaw = 66,
 		greet = { "Hold still. No, stiller than that.", "If you must walk into a nightmare, walk in looking wonderful.", "I made the blanket for the one out by the tree. Nobody should sleep cold." },
-		act = { { "Show me the wardrobe", "tailor" }, { "What is on sale?", "shop" } },
+		act = { { "Show me the wardrobe", "tailor" }, if #D.Store > 0 then { "What is on sale?", "shop" } else nil },
 		ask = { { "Will this make me stronger?", "Not one bit. It is cloth and light. If you want to last longer, talk to Tobb." } } },
 	Warden = { name = "Ysolt", title = "Warden of Bounties", look = "Drill", tint = rgb(150, 44, 40), pos = Vector3.new(38.5, 0, 30.3), yaw = 60,
 		greet = { "Three names on the board. There are always three.", "Work first, then marks, then talk.", "Back in one piece. That is worth something." },

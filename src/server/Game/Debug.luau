@@ -760,7 +760,7 @@ function Do.weapon(p, kind, r)
 end
 function Do.spawn(p, kind)
 	local def = D.Enemies[kind]
-	if not def or def.dummy then
+	if not def or def.dummy or not Ctx.mayWake(p, kind) then
 		return
 	end
 	local n = 0
@@ -773,7 +773,7 @@ function Do.spawn(p, kind)
 		return
 	end
 	local at = if here and def.boss then D.Test + Vector3.new(0, 0, -70) else p.root.Position + p.root.CFrame.LookVector * (if def.boss then 34 else 20) + Vector3.new(math.random(-5, 5), 0, math.random(-5, 5))
-	Foes.spawn(kind, Ctx.floor(at), { rise = true })
+	Foes.spawn(kind, Ctx.floor(at), { rise = true, plain = here })
 end
 local function mine(p) -- which foes this player's buttons reach
 	local here = near(p.root.Position)

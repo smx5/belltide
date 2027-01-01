@@ -114,6 +114,7 @@ R.Shifts.Frost.dream = "THE WHITE DREAM"
 R.Shifts.Ember.dream = "THE BURNING DREAM"
 R.Shifts.Rot.dream = "THE RED DREAM"
 R.Shifts.City.dream = "THE DROWNED DREAM"
+R.Calm = { Grass = rgb(136, 140, 92), LeafyGrass = rgb(118, 126, 88), Ground = rgb(158, 138, 108), Mud = rgb(112, 100, 82) } -- the ground when no dream is on it
 R.Shifts.Frost.look = {
 	ground = { Grass = rgb(206, 218, 232), LeafyGrass = rgb(186, 202, 222), Ground = rgb(150, 154, 170), Rock = rgb(108, 118, 142), Slate = rgb(92, 102, 128), Sand = rgb(196, 208, 224), Mud = rgb(122, 130, 148), Cobblestone = rgb(158, 166, 182), Snow = rgb(228, 236, 246), Salt = rgb(214, 224, 238), Limestone = rgb(196, 210, 230) },
 	swap = { { "Grass", "Salt" }, { "LeafyGrass", "Limestone" } }, -- real snow, not white grass
@@ -121,19 +122,19 @@ R.Shifts.Frost.look = {
 	air = rgb(176, 192, 220), decay = rgb(120, 140, 186), cl = rgb(176, 188, 214), tint = rgb(236, 243, 255), sat = -0.16, haze = 2.4, den = 0.38, k = 0.7, weather = "snow",
 }
 R.Shifts.Ember.look = {
-	ground = { Grass = rgb(120, 92, 82), LeafyGrass = rgb(150, 96, 74), Ground = rgb(120, 88, 74), Rock = rgb(92, 78, 80), Slate = rgb(80, 68, 74), Sand = rgb(112, 88, 76), Mud = rgb(58, 46, 44), Cobblestone = rgb(96, 80, 74), Snow = rgb(120, 110, 110), Salt = rgb(118, 102, 98), Limestone = rgb(98, 82, 80) },
+	ground = { Grass = rgb(126, 108, 92), LeafyGrass = rgb(116, 108, 92), Ground = rgb(150, 118, 100), Rock = rgb(92, 78, 80), Slate = rgb(80, 68, 74), Sand = rgb(112, 88, 76), Mud = rgb(84, 68, 62), Cobblestone = rgb(96, 80, 74), Snow = rgb(120, 110, 110), Salt = rgb(132, 114, 108), Limestone = rgb(98, 82, 80) },
 	swap = { { "Grass", "Salt" } },
 	pine = { rgb(40, 34, 36), rgb(52, 42, 42), rgb(122, 44, 28) }, gold = { rgb(222, 88, 34), rgb(244, 128, 48) }, dead = rgb(38, 32, 34), stone = rgb(70, 58, 62), foe = rgb(150, 62, 40),
 	air = rgb(150, 98, 72), decay = rgb(108, 46, 32), cl = rgb(92, 66, 60), tint = rgb(255, 232, 214), sat = 0.02, haze = 2.6, den = 0.38, k = 0.75, weather = "ash",
 }
 R.Shifts.Rot.look = {
 	swap = { { "LeafyGrass", "Salt" } }, -- the leafy ground has violet flecks no colour can hide
-	ground = { Grass = rgb(108, 92, 66), LeafyGrass = rgb(112, 88, 62), Salt = rgb(112, 84, 64), Ground = rgb(98, 80, 66), Rock = rgb(88, 80, 80), Slate = rgb(74, 66, 70), Sand = rgb(164, 138, 116), Mud = rgb(74, 54, 48), Cobblestone = rgb(122, 110, 102), Snow = rgb(196, 182, 178) },
+	ground = { Grass = rgb(142, 120, 86), LeafyGrass = rgb(142, 110, 78), Salt = rgb(142, 106, 80), Ground = rgb(150, 126, 104), Rock = rgb(88, 80, 80), Slate = rgb(74, 66, 70), Sand = rgb(164, 138, 116), Mud = rgb(104, 80, 70), Cobblestone = rgb(122, 110, 102), Snow = rgb(196, 182, 178) },
 	pine = { rgb(126, 56, 42), rgb(92, 48, 42), rgb(64, 54, 50) }, gold = { rgb(196, 104, 78), rgb(168, 72, 62) }, dead = rgb(84, 62, 60), stone = rgb(108, 98, 96), foe = rgb(150, 46, 62),
 	air = rgb(158, 118, 106), decay = rgb(98, 52, 54), cl = rgb(112, 88, 88), tint = rgb(255, 238, 228), sat = -0.04, haze = 2.8, den = 0.4, k = 0.6, weather = "spore",
 }
 R.Shifts.City.look = {
-	ground = { Grass = rgb(80, 114, 102), LeafyGrass = rgb(68, 102, 98), Ground = rgb(92, 108, 108), Rock = rgb(66, 88, 102), Slate = rgb(54, 74, 92), Sand = rgb(160, 188, 178), Mud = rgb(52, 78, 82), Cobblestone = rgb(120, 142, 142), Snow = rgb(186, 220, 222) },
+	ground = { Grass = rgb(122, 146, 130), LeafyGrass = rgb(104, 124, 112), Ground = rgb(142, 152, 144), Rock = rgb(66, 88, 102), Slate = rgb(54, 74, 92), Sand = rgb(160, 188, 178), Mud = rgb(84, 108, 110), Cobblestone = rgb(120, 142, 142), Snow = rgb(186, 220, 222) },
 	pine = { rgb(38, 78, 84), rgb(54, 98, 96), rgb(62, 76, 88) }, gold = { rgb(110, 226, 214), rgb(196, 120, 190) }, dead = rgb(150, 178, 180), stone = rgb(88, 120, 128), foe = rgb(60, 150, 156),
 	air = rgb(116, 144, 144), decay = rgb(46, 70, 88), cl = rgb(84, 106, 112), tint = rgb(236, 250, 248), sat = -0.08, haze = 2.8, den = 0.42, k = 0.72, weather = "mist",
 }

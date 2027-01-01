@@ -54,7 +54,8 @@ We do not chase the count of weapons and bosses for the release. What makes runs
 ## The order
 
 ### 1. First impression
-- [ ] Hall entrance: arch, leaves, posts, ground, path.
+- [x] Hall entrance: arch, leaves, posts, ground, path. Waits for the owner's look.
+- [x] Daylight and ground colours of the whole island.
 - [ ] One area of the island rebuilt to the final quality. **Owner** picks from pictures before the building starts.
 - [ ] The rest of the island to that level, area by area: ground that is never empty, clear paths, something to walk towards from every spot, at least three heights.
 - [ ] Hall music.
@@ -97,11 +98,12 @@ Each kind gets its own shape seen from far away, its own map sign and one clear 
 
 ### 6. Safe to open
 Does not wait for the end. These go first whenever Studio pictures are not possible.
-- [ ] Saves: session lock, save every few minutes, keep the run's rewards if the server closes.
-- [ ] The server checks movement speed and distance.
-- [ ] Test zone closed for normal players. The server refuses to call foes that are switched off.
-- [ ] Store items without a product are hidden instead of "coming soon".
-- [ ] The Blood Pact gives what its text says.
+- [x] Saves: session lock, save every minute.
+- [ ] Keep the run's rewards if the server closes: built, cannot be tried in Studio. Try on a real server.
+- [x] The server checks movement speed, leaps and hovering. Walking through walls is not checked.
+- [x] In the test zone normal players wake ordinary foes only. Bosses and switched-off foes answer testers.
+- [x] Store items without a product are hidden instead of "coming soon".
+- [x] The Blood Pact gives a relic, a weapon and 200 tolls.
 - [ ] Steady frame rate in a crowd, also on a phone.
 
 ### 7. Sound

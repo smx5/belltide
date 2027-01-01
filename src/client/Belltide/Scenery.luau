@@ -29,12 +29,12 @@ local LOOK = {
 	hall = { t = 18.7, b = 1.5, amb = rgb(60, 60, 86), out = rgb(120, 118, 158), e = 0.06, air = rgb(92, 84, 116), decay = rgb(64, 50, 86), den = 0.3, haze = 1.7, tint = rgb(248, 242, 255), sat = -0.1, con = 0.13, cl = rgb(150, 132, 160), cov = 0.62 },
 	lobby = { t = 17.72, b = 2.4, amb = rgb(74, 70, 104), out = rgb(112, 104, 140), e = 0.1, air = rgb(190, 170, 196), decay = rgb(120, 90, 130), den = 0.34, haze = 2.2, tint = rgb(255, 240, 236), sat = 0, con = 0.06, cl = rgb(200, 180, 206), cov = 0.7 },
 	proving = { t = 15.9, b = 2.6, amb = rgb(96, 98, 118), out = rgb(140, 140, 158), e = 0.05, air = rgb(176, 184, 204), decay = rgb(120, 126, 160), den = 0.22, haze = 1.3, tint = rgb(250, 248, 246), sat = -0.04, con = 0.08, cl = rgb(190, 192, 206), cov = 0.7 },
-	day1 = { t = 16.7, b = 2.5, amb = rgb(90, 88, 88), out = rgb(118, 115, 113), e = 0.04, air = rgb(168, 163, 150), decay = rgb(92, 94, 106), den = 0.36, haze = 2.3, tint = rgb(255, 247, 234), sat = -0.12, con = 0.13, cl = rgb(150, 146, 142), cov = 0.84 },
-	day2 = { t = 17.25, b = 2.5, amb = rgb(98, 86, 84), out = rgb(124, 110, 106), e = 0.04, air = rgb(172, 136, 108), decay = rgb(98, 62, 58), den = 0.36, haze = 2.4, tint = rgb(255, 240, 224), sat = -0.1, con = 0.14, cl = rgb(142, 114, 102), cov = 0.84 },
+	day1 = { t = 15.9, b = 2.7, amb = rgb(108, 108, 114), out = rgb(146, 145, 148), e = 0.12, air = rgb(168, 163, 150), decay = rgb(92, 94, 106), den = 0.36, haze = 2.3, tint = rgb(255, 247, 234), sat = -0.12, con = 0.1, cl = rgb(150, 146, 142), cov = 0.84 },
+	day2 = { t = 16.6, b = 2.6, amb = rgb(110, 100, 100), out = rgb(140, 128, 126), e = 0.1, air = rgb(172, 136, 108), decay = rgb(98, 62, 58), den = 0.36, haze = 2.4, tint = rgb(255, 240, 224), sat = -0.1, con = 0.14, cl = rgb(142, 114, 102), cov = 0.84 },
 	dream = { t = 17.35, b = 2.4, amb = rgb(96, 90, 108), out = rgb(124, 114, 130), e = 0.06, air = rgb(178, 152, 144), decay = rgb(108, 82, 110), den = 0.28, haze = 1.8, tint = rgb(255, 244, 232), sat = -0.06, con = 0.11, cl = rgb(158, 134, 134), cov = 0.84 },
 	spire = { t = 12.4, b = 2.3, amb = rgb(176, 176, 186), out = rgb(196, 196, 206), e = 0.12, air = rgb(244, 244, 248), decay = rgb(226, 228, 240), den = 0.46, haze = 7, tint = rgb(255, 254, 250), sat = -0.18, con = 0.06, cl = rgb(255, 255, 255), cov = 0.86 },
 	dawn = { t = 6.6, b = 3, amb = rgb(140, 126, 130), out = rgb(176, 156, 150), e = 0.16, air = rgb(255, 208, 160), decay = rgb(226, 140, 110), den = 0.3, haze = 1.9, tint = rgb(255, 246, 230), sat = 0.1, con = 0.08, cl = rgb(255, 200, 160), cov = 0.5 },
-	dusk = { t = 17.7, b = 2, amb = rgb(82, 76, 96), out = rgb(110, 102, 124), e = 0.06, air = rgb(112, 92, 112), decay = rgb(62, 44, 74), den = 0.36, haze = 2.1, tint = rgb(246, 238, 246), sat = -0.12, con = 0.15, cl = rgb(104, 86, 108), cov = 0.84 },
+	dusk = { t = 17.7, b = 2, amb = rgb(98, 92, 110), out = rgb(130, 122, 140), e = 0.2, air = rgb(112, 92, 112), decay = rgb(62, 44, 74), den = 0.36, haze = 2.1, tint = rgb(246, 238, 246), sat = -0.12, con = 0.15, cl = rgb(104, 86, 108), cov = 0.84 },
 	night = { t = 21, b = 2.6, amb = rgb(104, 108, 132), out = rgb(134, 140, 168), e = 0.12, air = rgb(58, 64, 90), decay = rgb(30, 32, 58), den = 0.36, haze = 2, tint = rgb(236, 240, 252), sat = -0.12, con = 0.16, cl = rgb(84, 90, 122), cov = 0.8 },
 	final = { t = 20.6, b = 2.8, amb = rgb(120, 110, 152), out = rgb(148, 134, 182), e = 0.12, air = rgb(102, 72, 134), decay = rgb(66, 34, 96), den = 0.34, haze = 2.2, tint = rgb(242, 235, 252), sat = -0.02, con = 0.14, cl = rgb(122, 92, 156), cov = 0.72 },
 }
@@ -70,7 +70,8 @@ end
 local terrain, ownGround = workspace.Terrain, {}
 local painted
 local function paintGround()
-	local T = dreamLook()
+	local look = dreamLook()
+	local T = if look then look.ground elseif inHall() or plr:GetAttribute("Test") then ownGround else D.Realm.Calm
 	if T == painted then
 		return
 	end
@@ -78,10 +79,10 @@ local function paintGround()
 	for name in Shifts.Frost.look.ground do
 		local m = Enum.Material[name]
 		ownGround[name] = ownGround[name] or terrain:GetMaterialColor(m)
-		terrain:SetMaterialColor(m, T and T.ground[name] or ownGround[name])
+		terrain:SetMaterialColor(m, T[name] or ownGround[name])
 	end
 end
-local own = setmetatable({}, { __mode = "k" }) -- [part] = its first colour
+local own = {} -- [part] = its first colour
 local paintN = 0
 local function paintWorld()
 	paintN += 1
@@ -89,6 +90,11 @@ local function paintWorld()
 	local s = Shifts[state:GetAttribute("Shift") or ""]
 	local T = s and s.look
 	local clock = os.clock()
+	for p in own do
+		if not p.Parent then
+			own[p] = nil
+		end
+	end
 	local function set(p, col, amount)
 		if col == nil and own[p] == nil then
 			return

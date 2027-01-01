@@ -52,6 +52,14 @@ function Ctx.floor(pos, up)
 	return if hit then hit.Position else Ctx.terrain(pos.X, pos.Z)
 end
 function Ctx.count() end -- bounties listen here
+-- may this player call up that foe outside a run? Great ones and unfinished ones are for testers
+function Ctx.mayWake(p, id)
+	if p.plr:GetAttribute("Dev") or not Ctx.D.Enemies[id].boss and not Ctx.D.Off[id] then
+		return true
+	end
+	Ctx.fxTo(p.plr, "note", if Ctx.D.Off[id] then "This one is not ready yet" else "The great ones only wake here for testers")
+	return false
+end
 
 -- bare terrain height, ignoring roofs and props
 local terr = RaycastParams.new()

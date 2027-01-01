@@ -162,8 +162,34 @@ function Run.saveSoon(p)
 		end
 	end)
 end
+local function newStats()
+	return { kills = 0, dmg = 0, revives = 0, downs = 0 }
+end
+-- every run pays once, won or lost. Returns the marks and the chimes
+local function pay(p, final, pals)
+	if p.paidRun == Run.id then
+		return 0
+	end
+	p.paidRun = Run.id
+	p.profile.runs += 1
+	p.profile.kills += p.stats.kills
+	if p.stats.dmg <= 0 then
+		return 0
+	end
+	local beaten = table.clone(Run.beaten)
+	local m = 10 + math.min(20, p.stats.kills // 4) + 25 * #beaten + (if final then 60 else 0) + math.min(10, p.stats.revives * 2)
+	m = math.floor(m * (1 + 0.25 * (Run.tide - 1)) * (1 + 0.1 * math.min(3, pals))) -- sailing with friends pays a little more
+	p.profile.marks += m
+	if final then
+		table.insert(beaten, final)
+	end
+	return m, Ctx.Chimes.earn(p, beaten, Run.tide)
+end
 game:BindToClose(function()
 	for _, p in Ctx.Players do
+		if Run.active and p.ready then -- the server goes down in the middle of a run
+			pay(p, nil, 0)
+		end
 		p.leaving = true
 		task.spawn(Run.save, p)
 	end
@@ -559,7 +585,7 @@ end
 function fresh(p)
 	p.level, p.tolls, p.relics, p.offers, p.ult, p.skillAt, p.shrine = 1, 0, {}, nil, 0, 0, nil
 	p.rerolls, p.standUsed, p.outside, p.brewUntil, p.pactUntil, p.flow = 1, false, false, 0, 0, 0
-	p.stats = { kills = 0, dmg = 0, revives = 0, downs = 0 }
+	p.stats = newStats()
 	p.fonts, p.bought = {}, {}
 	p.falls = 0
 	Hero.lose(p)
@@ -717,6 +743,7 @@ function Run.expedition()
 	local ready = {}
 	for _, p in Ctx.Players do
 		if p.ready then
+			p.stats = newStats()
 			table.insert(ready, p)
 		end
 	end
@@ -728,7 +755,7 @@ function Run.expedition()
 		Run.tide = math.min(Run.tide, p.tide)
 	end
 	set("TideLevel", Run.tide)
-	Run.nightsWon = 0
+	Run.beaten = {}
 	-- they lie down in the hall, the bell tolls, and they wake above the island
 	local first = false
 	for _, p in ready do
@@ -850,7 +877,7 @@ function Run.expedition()
 		if vanguard(nights[day], center) == "empty" then alive = false break end
 		if not bossFight(nights[day], center) then alive = false break end
 		restore()
-		Run.nightsWon = day
+		table.insert(Run.beaten, nights[day])
 		for _, p in party() do
 			Ctx.count(p, "nights")
 			if not p.fellTonight then
@@ -956,32 +983,12 @@ function Run.expedition()
 	for _, p in Ctx.Players do
 		if p.ready then
 			table.insert(rows, { name = p.plr.DisplayName, hero = p.hero, level = p.level, kills = p.stats.kills, dmg = math.floor(p.stats.dmg), revives = p.stats.revives, downs = p.stats.downs, me = p.plr.UserId })
-			p.profile.runs += 1
-			-- every run pays, won or lost
-			local m = 0
-			if p.stats.dmg > 0 then
-				m = 10 + math.min(20, p.stats.kills // 4) + 25 * Run.nightsWon + (if won then 60 else 0) + math.min(10, p.stats.revives * 2)
-				local pals = Ctx.Market and Ctx.Market.friends(p) or 0 -- sailing with friends pays a little more
-				m = math.floor(m * (1 + 0.25 * (Run.tide - 1)) * (1 + 0.1 * math.min(3, pals)))
-				p.profile.marks += m
-			end
-			rows[#rows].marks = m
 			rows[#rows].bag, rows[#rows].relics = p.plr:GetAttribute("Bag"), p.plr:GetAttribute("Relics") -- the hall takes them off you before the reckoning
-			if p.stats.dmg > 0 then
-				local beaten = {}
-				for i = 1, Run.nightsWon do
-					beaten[i] = nights[i]
-				end
-				if won then
-					table.insert(beaten, final)
-				end
-				rows[#rows].got = Ctx.Chimes.earn(p, beaten, Run.tide)
-			end
+			rows[#rows].marks, rows[#rows].got = pay(p, if won then final else nil, Ctx.Market and Ctx.Market.friends(p) or 0)
 			if won and Run.tide == p.profile.tide + 1 and p.profile.tide < #D.Tides - 1 then
 				p.profile.tide += 1
 				rows[#rows].tide = p.profile.tide + 1
 			end
-			p.profile.kills += p.stats.kills
 			if won then
 				p.profile.wins += 1
 				p.woke = if p.profile.wins == D.Sleepers[1].need then 1 else nil -- the one in the bed opens their eyes

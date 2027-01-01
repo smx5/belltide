@@ -1,4 +1,4 @@
-# The Drowned Husk after model sheet 06: plain Roblox body, with hood, cape, rope belt, tunic and weed modelled.
+# REJECTED by the owner (2027-01-01), not used in the game. The Drowned Husk after model sheet 06: plain Roblox body, with hood, cape, rope belt, tunic and weed modelled.
 #   blender -b --factory-startup -P tools/models/husk.py -- <out folder>
 # Writes husk.glb (without the body) and husk.png: front, side and back as on the sheet. Front is -Y, one unit is one stud.
 import bpy, math, os, random, sys

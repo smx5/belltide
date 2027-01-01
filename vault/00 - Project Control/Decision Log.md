@@ -28,3 +28,4 @@ Newest first. Only what the owner decided.
 - The island probably needs a rework.
 - "We don't need to put bells on everything." No bell on new creatures, places or props unless it is needed there. What exists stays.
 - Testing: one quick try that a thing works, no long series. Saving, lost progress and cheating still get proper tests.
+- New Husk model: "No, keep the old one." The Husk in the game stays as it is. The model files stay, marked as rejected.

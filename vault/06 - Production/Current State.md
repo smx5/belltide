@@ -128,25 +128,23 @@ All four heroes have the new kit. Old ones: `D.NewKit` in `Data.luau`. What they
 **Order after the owner's review (passed on by the manager chat, 2027-01-01). This comes before the numbered list below.**
 1. Done: five pictures of the island by day in `reference-local/review/` (`island-1-high` to `island-5-quarry`).
 2. Hall entrance: rebuilt in Blender (`tools/models/gate.py`): broken gate, ivy, fire baskets, path. In the game, walked through once. Waits for the owner's look. The old pieces are in `ServerStorage.HallEntranceOld`.
-3. First area of the island to rework, our proposal: **Harrow** (`island-3-harrow.jpg`). It is small, players land near it and the Keep stands behind it. Weak today: black empty meadow, box houses in a ring, one house without a roof, no street. Build nothing before the yes.
-4. Husk: hood, cape and opening fixed, art director YES. Not into the game before the owner's yes.
-5. The manager chat sends an ordered build list for the release. No new systems before it comes.
+3. Comes after the new hub. First area of the island to rework: **Harrow** (`island-3-harrow.jpg`). It is small, players land near it and the Keep stands behind it. Weak today: empty meadow, box houses in a ring, no street.
+4. Husk: the owner said no to the new model. The old one stays, untouched.
+5. The order now: "Focus now" in [[Release Plan]]. Daylight and ground: built (see 7). **Next: the grey walk-through of [[New Hub]], step 1.**
+7. Island by day (2027-01-01): higher sun, lighter shade, ground colours in `D.Realm.Calm` and in each dream's `look`; the evening a little lighter. Trees and rocks give a dream's colour back when it ends. Three houses in Harrow got their missing roofs. Pictures `day-1-high` to `day-7-dreams`. Seen in Play: calm by day, evening, night, drowned, red and burning dream at Harrow. Not seen: snow dream, day 2, a phone.
 6. Saves and test zone: done and reviewed (see [[Known Issues]] 10 to 12). Not tried on a real server. Later: weapon that fills the camera in the slam.
 
 Leave alone: sword swing, hits and the flinch (the owner is happy for now). The mist ring: way better than the glass walls, but no new one until the owner has chosen between ideas. No new abilities for now. The review board is fed from here: before each part read the owner's unanswered reviews once.
 Read first: the top of [[Owner Brief]], and "No sheet, no model" in the `blender-models` skill. No Bellhound, Tocsin, Warden, Mourner or Walker models.
-1. **Drowned Husk:** new model after sheet 06 is ready (`tools/models/husk.py`, picture in `reference-local/compare/husk.jpg`). Waits for the owner's yes. Then: into the game beside the old one, walk, attack, die.
+1. (Husk: rejected 2027-01-01, the old one stays)
 2. **Effects.** The wave follows the ground (measured on five hills: typically 0.2 studs off, worst 7 for a moment), droplets are round and teal, reviewed and pushed. The droplets and the wave on a hill were NOT SEEN: the Studio window was minimized.
    Art director YES: storm verse, water ring. Still to judge: held blast, hook, mark, whirl, great arrow.
-   **Husk:** art director YES. Picture beside sheet and old model is in the shared notes: waits for the owner's yes.
 3. Smoothness: frame time measured in Studio on this computer, 12 foes more on the test ground: 16.7 ms average, longest 20.4, no frame over 33 ms, also with the song and spells. Not measured: phones, a real run, four players, input delay, blends, feet, camera.
 Still open: how long the Vesper Knight really takes (a person has to fight him, see [[Known Issues]] 1), phase 2, planted boss weapons seen from the side.
 
 ## Waiting for the owner
-- Yes or no to the new Drowned Husk (`reference-local/compare/husk.jpg`).
 - Look at the new entrance of the Hall.
 - The display with the two Gale Widows (`Workspace.Showcase`) stands on the path before the gate and blocks the view. May it move to the side?
-- Yes or no to Harrow as the first area to rework.
 - Play the movement, the Vesper Knight and the new enemies (Bellhound, Warden, Mourner, Walker) and say how they feel. Listen to the late ground attacks.
 - Publish the place. Nothing since the start of this job is with the players yet.
 - Keep the Studio window open (not minimized) while the work goes on, or nothing can be looked at.

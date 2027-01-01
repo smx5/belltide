@@ -515,7 +515,7 @@ function World.startRite(p, core)
 				status(("Wave %d of 3"):format(i))
 				if r.id == "pact" then
 					for _, q in around(r.pos, 130) do
-						q.pactUntil = now() + 40
+						q.pactUntil = math.huge
 					end
 				end
 				spawnSet(set)
@@ -557,7 +557,11 @@ function World.startRite(p, core)
 				task.wait(0.25)
 			end
 		end
-		for _, q in Ctx.Players do
+		local sworn = r.id ~= "pact"
+		for _, x in rites do
+			sworn = sworn or x ~= r and x.live and x.id == "pact"
+		end
+		for _, q in if sworn then {} else Ctx.Players do
 			q.pactUntil = 0
 		end
 		if r.gen ~= riteGen then
@@ -594,7 +598,11 @@ function World.startRite(p, core)
 			end
 		end
 		if r.id == "trial" or r.id == "pact" then
-			Ctx.Loot.echo(r.pos + Vector3.new(0, 0, 9), if r.id == "pact" then 3 else 2, if r.id == "pact" then "mixed" else "relic", nil, r.def.title:sub(1, 1) .. r.def.title:sub(2):lower())
+			local title = r.def.title:sub(1, 1) .. r.def.title:sub(2):lower()
+			Ctx.Loot.echo(r.pos + Vector3.new(0, 0, 9), if r.id == "pact" then 3 else 2, "relic", nil, title)
+			if r.id == "pact" then
+				Ctx.Loot.echo(r.pos + Vector3.new(0, 0, -9), 3, "arms", nil, title)
+			end
 		end
 		if r.id == "thief" then
 			World.dropWeapons((if r.id == "thief" and mine[1].root.Parent then mine[1].root.Position else r.pos + Vector3.new(0, 0, 13)), 3)

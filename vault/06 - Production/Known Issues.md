@@ -19,6 +19,8 @@ Worst first. Evidence in [[Audit v7]].
 13. **Very large files:** Hud and Client are over 2,000 lines each.
 14. (fixed 2027-01-01: waking inside the Keep's floor; several levels lost for one death)
 15. **Revive bars** have never been tried with two players.
+- Reward when the server closes in a run: built, never seen working. Studio removes the player before the closing step, so only a real server can show it. Who leaves by themselves gets nothing for that run, as before.
+- Other tables keyed weakly by parts or models (`Client`, `React`, `Steps`) may forget entries the way the dream colours did. Not checked.
 - Ranger's dash (Thornmark) shows a sword cut and swing sound even with a bow in the hand.
 - Bell maul: its dull mouth was set on the model in the place. `Tailor` still makes it glow if the weapon is ever built again.
 - The display with the two Gale Widows (`Workspace.Showcase`) stands on the path to the Hall. The camera goes through it when you walk back from the gate.
