@@ -1,6 +1,6 @@
 ---
 updated: 2026-12-31
-status: A done, B and C open
+status: A, B and C built 2026-12-31, B not looked at yet
 ---
 # Next Build Plan
 From the main brain. Key claims checked in the source; B and C have not been played yet. Paths under `src/`.

@@ -6,9 +6,9 @@ Worst first. Evidence in [[Audit v7]].
 
 1. **Boss fights are far too long with light hits.** By estimate 235 to 510 light hits, solo, **not counting heavies, crits or stance breaks**. Earlier the complaint was the opposite. Measure real fight times before touching numbers.
 2. **Night-two bosses may be harder than the final.** Per hit they need nearly as many, at a lower level. Check the curve.
-3. **A roll cancels almost any attack**, so attacks carry no risk.
-4. **No way to switch lock-on target** with a gamepad or on a phone.
-5. **Jump presses are lost** during attacks and just after leaving a ledge.
+3. **A roll out of an attack** now waits until the blade is through. Built, not tested in Play.
+4. **Lock-on switching** works by wheel; stick and swipe are built but not tried on a real device.
+5. (fixed 2026-12-31: lost jump presses)
 6. **Delayed ground attacks have no sound of their own** (rain, line, chains).
 7. **The ring effect is used for too many things** (level up, entrances, perfect dodge), so it means nothing.
 8. **Sea theme** across data, code and art. See [[Creature Rules]].
