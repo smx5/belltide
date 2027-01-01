@@ -74,7 +74,7 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 - **No new models** (Warden, Mourner, Walker, dragon) until the main chat sends the new way of working. Warden, Mourner and Walker are still blocks and still in the game.
 
 ## Next step
-1. One Play test that a run starts and no hound appears (only the lists were checked so far).
+1. Done: a run starts, and Husks stand where the hounds were (Golden Grove, Old March Wall).
 2. Effects: look at the stronger sparks (changed, not seen yet) and the slam, reviewer, then the rest in the [[Owner Brief]].
 3. Boss fights: three timed Vesper fights, phase 2, planted weapons seen from the side.
 4. Mechanics: one shared roll, then the character kits, one at a time.
