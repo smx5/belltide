@@ -69,6 +69,8 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 - The glowing floor circle (V.ring, used about 30 times) is now low dust everywhere. Seen so far: sword blows on a Knight only.
 
 ## Next step
+0. **Read first (added by the manager chat, 2026-12-31).** The owner saw that the new enemies are made of blocks and does not want that. Use the `blender-models` skill: Blender runs in the background here, tested, no window needed. Remake Warden's armour and weapon, the Mourner and the Walker as real models, then the Bellhound and Tocsin if they are blocks too, before any new creature. Keep their code and attacks. Do the sparks and the other effects first. The dragon is modelled from the start.
+   The owner told the manager chat directly that skills and agents may be added freely, so the improve-loop line in `CLAUDE.md` and `belltide-art-director` are in: nothing is waiting on that any more.
 The order is in [[Owner Brief]]. Part 1, effects:
 1. Sparks are now too faint: fewer but brighter and hotter, on armour; dark chips or splash on soft bodies.
 2. Reviewer on sword swing, hit and slam with the before and after pictures. Push after that.

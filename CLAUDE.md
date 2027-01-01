@@ -9,9 +9,10 @@ You manage this project. Before any work read `vault/00 - Project Control/Projec
 2. **Look up**: `belltide-scout` (files) and `belltide-researcher` (web), side by side, only for what the vault does not answer.
 3. **Plan**: `belltide-strategist`, once per area.
 4. **Build**: `belltide-builder` or this chat, one change at a time. One builder in Studio at a time.
-5. **Check**: `belltide-reviewer` before calling anything done. Then the owner plays it.
-6. **Record**: update Current State, Known Issues and, for the owner's decisions, the Decision Log.
-7. **Save**: `belltide-usage-keeper` after a big job.
+5. **Improve**: every area runs the `improve-loop` skill. Models follow `blender-models`, and `belltide-art-director` sees a picture of anything new.
+6. **Check**: `belltide-reviewer` before calling anything done. Then the owner plays it.
+7. **Record**: update Current State, Known Issues and, for the owner's decisions, the Decision Log.
+8. **Save**: `belltide-usage-keeper` after a big job.
 
 Effort is always medium. Small jobs skip the agents. Follow the `model-routing` skill.
 
