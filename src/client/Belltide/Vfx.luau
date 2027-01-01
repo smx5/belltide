@@ -5,6 +5,7 @@ local Debris = game:GetService("Debris")
 local RS = game:GetService("ReplicatedStorage")
 local Audio = require(script.Parent.Audio)
 local Storm = require(script.Parent:WaitForChild("Storm"))
+local Grit = require(script.Parent:WaitForChild("Grit"))
 local D = require(RS:WaitForChild("Shared"):WaitForChild("Data"))
 
 local V = { shake = function(_, _) end, hide = function(_, _) end }
@@ -55,7 +56,8 @@ V.floor = floor
 local EMIT = {
 	spark = { Texture = T .. "fire_sparks_main.dds", LightEmission = 1, Lifetime = NumberRange.new(0.18, 0.45), Speed = NumberRange.new(18, 46), Drag = 5, SpreadAngle = Vector2.new(180, 180), Size = NS({ 0, 0.9 }, { 1, 0 }), Acceleration = Vector3.new(0, -34, 0) },
 	flash = { Texture = T .. "explosion01_core_main.dds", LightEmission = 1, Lifetime = NumberRange.new(0.08, 0.14), Speed = NumberRange.new(0), Rotation = NumberRange.new(0, 360), Size = NS({ 0, 2.6 }, { 1, 5 }), Transparency = NS({ 0, 0 }, { 1, 1 }) },
-	dust = { Texture = T .. "smoke_main.dds", LightEmission = 0, Lifetime = NumberRange.new(0.5, 1.1), Speed = NumberRange.new(4, 12), Drag = 5, SpreadAngle = Vector2.new(70, 70), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-30, 30), Size = NS({ 0, 1.4 }, { 0.3, 3.4 }, { 1, 4.6 }), Transparency = NS({ 0, 0.25 }, { 0.35, 0.45 }, { 1, 1 }) },
+	contact = { Texture = "rbxassetid://100114722852606", LightEmission = 1, LightInfluence = 0, Brightness = 5, ZOffset = 1.5, Lifetime = NumberRange.new(0.05, 0.05), Speed = NumberRange.new(0), Rotation = NumberRange.new(0, 360), Size = NS({ 0, 3.4 }, { 1, 2.4 }), Transparency = NS({ 0, 0 }, { 1, 0.15 }) },
+	dust = { Texture = "rbxassetid://92300370612152", FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, LightEmission = 0, LightInfluence = 1, Lifetime = NumberRange.new(0.5, 1.1), Speed = NumberRange.new(4, 12), Drag = 5, SpreadAngle = Vector2.new(70, 70), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-30, 30), Size = NS({ 0, 1.4 }, { 0.3, 3.4 }, { 1, 4.6 }), Transparency = NS({ 0, 0.25 }, { 0.35, 0.45 }, { 1, 1 }) },
 	smoke = { Texture = T .. "smoke_main.dds", LightEmission = 0.1, Lifetime = NumberRange.new(0.6, 1.3), Speed = NumberRange.new(5, 17), Drag = 4, SpreadAngle = Vector2.new(180, 40), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40), Size = NS({ 0, 1.6 }, { 1, 6 }), Transparency = NS({ 0, 0.55 }, { 0.4, 0.75 }, { 1, 1 }) },
 	glow = { Texture = T .. "sparkles_main.dds", LightEmission = 1, Lifetime = NumberRange.new(0.5, 1.2), Speed = NumberRange.new(4, 15), Drag = 3, SpreadAngle = Vector2.new(180, 180), Size = NS({ 0, 0.1 }, { 0.2, 0.7 }, { 1, 0 }), Acceleration = Vector3.new(0, 6, 0) },
 	fire = { Texture = T .. "fire_main.dds", LightEmission = 0.9, Lifetime = NumberRange.new(0.3, 0.75), Speed = NumberRange.new(8, 24), Drag = 4, SpreadAngle = Vector2.new(180, 180), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120), Size = NS({ 0, 2 }, { 1, 0.3 }), Transparency = NS({ 0, 0.2 }, { 1, 1 }) },
@@ -471,6 +473,27 @@ function V.hit(pos, dir, color, kind, fam, cut)
 	end
 end
 
+-- steel arrives. i: 1 light, 2 heavy, 3 critical. plate: it rings and throws sparks; anything softer bleeds what it is made of
+function V.contact(pos, dir, i, k, plate, stuff)
+	local ground = floor(pos).Y
+	V.emit("contact", pos, 1, Color3.fromRGB(255, 232, 196), (if i > 1 then 1.5 else 0.8) * k * (if plate then 1 else 0.75))
+	if plate then
+		Grit.throw("spark", pos, dir, if i > 1 then 20 else 10, if i > 1 then 46 else 34, 0.34, ground)
+		light(pos, Color3.fromRGB(255, 170, 90), if i > 1 then 16 else 10, 0.09)
+	else
+		Grit.throw("drop", pos, dir, if i > 1 then 16 else 8, if i > 1 then 30 else 22, 0.4, ground, stuff.color)
+		V.spray(pos, dir, { if i > 1 then 9 else 5, 22, 0.8, 0.9 }, stuff.color, "arc", if i > 1 then 1.3 else 1)
+	end
+end
+-- the ground gives under a heavy step
+function V.kick(pos, dir, k)
+	local g = floor(pos)
+	local d = dir * Vector3.new(1, 0, 1)
+	d = if d.Magnitude > 0.05 then d.Unit else Vector3.zAxis
+	for i = -1, 1 do
+		V.emit("dust", g + d * (0.6 + 0.5 * math.abs(i)) + d:Cross(Vector3.yAxis) * i * 1.1 * k + Vector3.new(0, 0.35, 0), 2, Color3.fromRGB(168, 156, 142), 0.62 * k)
+	end
+end
 function V.flash(model, color, t)
 	local h = Instance.new("Highlight")
 	h.FillColor, h.FillTransparency, h.OutlineTransparency = color or WHITE, 0.68, 1 -- a flinch of light; the body stays readable

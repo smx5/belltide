@@ -653,7 +653,7 @@ function H.mark(key, plr, kind, label, pos, target, life)
 	f.ZIndex = 4
 	local d = diamond(f, UDim2.new(), 26, col, col:Lerp(rgb(0, 0, 0), 0.55))
 	local g = text(f, if kind == "foe" then "!" elseif kind == "help" then "+" elseif kind == "find" then "*" else "v", UDim2.new(), UDim2.fromOffset(30, 26), 20, rgb(255, 255, 255), BODY, nil, Vector2.new(0.5, 0.5))
-	local who = text(f, if key == "goal" then label else plr.DisplayName .. ":  " .. label, UDim2.fromOffset(0, 28), UDim2.fromOffset(320, 20), 17, col:Lerp(rgb(255, 255, 255), 0.35), SERIF, nil, Vector2.new(0.5, 0.5))
+	local who = text(f, if key == "goal" or key == "tolls" then label else plr.DisplayName .. ":  " .. label, UDim2.fromOffset(0, 28), UDim2.fromOffset(320, 20), 17, col:Lerp(rgb(255, 255, 255), 0.35), SERIF, nil, Vector2.new(0.5, 0.5))
 	local far = text(f, "", UDim2.fromOffset(0, 46), UDim2.fromOffset(120, 18), 15, C.bone, BODY, nil, Vector2.new(0.5, 0.5))
 	local dots = {}
 	for _, m in { mm, bm } do
@@ -2091,7 +2091,7 @@ function H.step(dt)
 	down.Visible = dn > 0 and me:GetAttribute("Alive") == true
 	if down.Visible then
 		setBar(downB, 1 - dn, dt)
-		downS.Text = if #Players:GetPlayers() > 1 then "An ally can strike you to raise you" else "Press " .. H.key("E", "Y") .. " to let go"
+		downS.Text = if #Players:GetPlayers() > 1 then ((me:GetAttribute("Falls") or 1) > 1 and "It takes more blows to raise you each time you fall" or "An ally can strike you to raise you") else "Press " .. H.key("E", "Y") .. " to let go"
 	end
 
 	slow += dt

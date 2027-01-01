@@ -3,6 +3,8 @@ Newest first. One line for each round of the `improve-loop` skill. Nothing goes 
 
 | Date | Area | Weakest thing | What we tried | Before, after | Kept? |
 |---|---|---|---|---|---|
+| 2027-01-01 | Falling in a run | tested for the first time: fell through the world, lost several levels at once | standing room is looked for above the land; one death is counted once | level 3 to 1 with tolls gone, now 3 to 2 and 300 of 300 tolls back; height steady at 186 | yes |
+| 2027-01-01 | Sword swing and hit, second try | "looks as if nothing was hit" | streak along the tip's path, falling sparks, dust for heavy blows, jolt in the same frame | only numbers: body moves 36 and 23 degrees in the first frame | **not judged, window minimized** |
 | 2026-12-31 | Bellhound body | 44 blocks, 0 meshes | modelled in Blender, 42 meshes | **rejected by the owner**: "it looks like AI slop". Rough random planes, one dark tone, splinters for fur | no, taken out of the game |
 | 2026-12-31 | Sword swing and hit | owner: "the VFX effects are so bad". White sheet, white stick, body whited out | thin steel streak, sparks along the cut, weak flash; floor circle replaced by dust | pictures "heavy blow before (white sheet)" and "after, first try" (taken a moment later in the blow) | yes, sparks too faint, not reviewed |
 | 2026-12-31 | Planted boss weapons | whole weapon under the floor, down to -11 studs | it stops at 42% of its length | deepest planted -5.1 to -6.8 | yes, not seen by eye |

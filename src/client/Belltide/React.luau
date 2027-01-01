@@ -34,7 +34,7 @@ function React.hit(rig, dir, amount, how)
 	l = S(l.X, 0, l.Z)
 	l = if l.Magnitude > 0.01 then l.Unit else S(0, 0, 1)
 	local cut = how.cut or "left"
-	local b = { t = 0, amount = amount, dir = l, cut = cut, rise = how.rise or 0.05, stop = how.stop or 0.03, rest = how.rest or 0.42 }
+	local b = { t = (how.rise or 0.05) * 0.45, amount = amount, dir = l, cut = cut, rise = how.rise or 0.05, stop = how.stop or 0.03, rest = how.rest or 0.42 }
 	-- which way the chest goes, and which way the hips do
 	local over -- the chest's way, in the body's own frame
 	b.sink, b.hips = 0, V0

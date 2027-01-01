@@ -134,6 +134,7 @@ function World.interact(p, inst)
 		p.flasks, p.mana = p.maxFlasks, p.maxMana
 		Ctx.Hero.heal(p, p.max)
 		p.shrine = inst.Position
+		p.falls = 0
 		Ctx.fx("shrine", inst)
 		Ctx.fxTo(p.plr, "openShrine", inst)
 		Ctx.Hero.push(p)
@@ -244,7 +245,7 @@ function World.buy(p, inst, i)
 				end
 				World.refine(p)
 			elseif id == "blade" then
-				World.drop(p.root.Position + p.root.CFrame.LookVector * 5, Ctx.Loot.weapon(3, { hero = p.hero, suits = true }))
+				World.drop(p.root.Position + p.root.CFrame.LookVector * 5, Ctx.Loot.weapon(3, { hero = p.hero, suits = true, el = if math.random() < 0.6 then D.Weak[Ctx.Run.final] else nil }))
 			elseif id == "relic" then
 				Ctx.Hero.offer(p)
 			elseif id == "jars" then

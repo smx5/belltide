@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 # Known Issues
 Worst first. Evidence in [[Audit v7]].
@@ -17,3 +17,5 @@ Worst first. Evidence in [[Audit v7]].
 11. **Saves:** no session lock seen. Two servers could overwrite each other.
 12. **Test zone** lets any player call up bosses.
 13. **Very large files:** Hud and Client are over 2,000 lines each.
+14. (fixed 2027-01-01: waking inside the Keep's floor; several levels lost for one death)
+15. **Revive bars** have never been tried with two players.

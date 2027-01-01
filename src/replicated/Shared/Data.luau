@@ -775,13 +775,18 @@ D.Options = {
 	{ id = "oLook", name = "Picture", desc = "Automatic puts small details away if your device slows down", values = { "Automatic", "Best", "Lighter", "Lightest" } },
 	{ id = "oGoal", name = "Goal line", desc = "What to do next, at the top of the screen", values = { "On", "Off" } },
 }
+-- what each guardian cannot stand, as in Nightreign: the blade that carries it hurts more and works faster. Numbers are our guess
+D.Weak = { VesperKnight = "Storm", Bellringer = "Frost", PalePrior = "Blood", GaleWidow = "Frost", Leviathan = "Storm", ThornRegent = "Ember" }
+D.WeakHit, D.WeakFill = 1.25, 2
+-- falling: every fall adds a bar that friends have to strike away, three at most. A bar fades after a while, a wayside bell clears them
+D.Falls = { most = 3, fade = 90 }
 D.Codex = {
 	Mourner = "They walked to the first graves to weep for a night, and the night never ended. What they held has grown through them. The arms take everything at a distance and nothing at the foot of the stone: step in close, and step out again when they open.",
 	Waystone = "The road was marked with stones so that nobody would lose the way home. When nobody came, the stones went to look. The face is only rock. The light they kept for travellers leaks out behind, and that is where they break.",
 	Warden = "Each king of this land was buried with one guard, standing. The kings are dust. Nobody told the guards. A blow on the shield is a blow he will answer: break it with heavy ones, step behind him, or strike while his own arm is out.",
 	Bellhound = "They were bred to answer the evening bell and bring the lost home. The bell has cracked, and they still go out at dusk. They circle before they come. Keep the pack in front of you, step aside when one folds low, and strike while it finds its feet.",
 	Tocsin = "The first of them, and the mother of most. She calls, and they come. Put the young ones down before you turn to her, and never stand still when her shoulders drop.",
-	VesperKnight = "Night guardian. Fights on foot and never stops walking towards you. The delayed overhead is a trap: wait for the shoulder to drop, then roll. Wounded, it calls down violet blades around itself.",
+	VesperKnight = "Night guardian. Fights on foot and never stops walking towards you. The great overhead takes its time: wait for the shoulder to drop, then roll. Wounded, it calls down violet blades around itself.",
 	Bellringer = "Night guardian. Its anchor chain hauls you across the field, so roll sideways, never backwards. Each toll sends a ring along the ground. Jump late or roll through.",
 	PalePrior = "Night guardian. Keeps his distance and fills the air. Break the line of sight, close in during the long prayer, and strike his stance while he chants.",
 	GaleWidow = "Night guardian. She vanishes into the wind and reappears behind you. Count one, then roll. Do not chase the cyclones, they come back.",

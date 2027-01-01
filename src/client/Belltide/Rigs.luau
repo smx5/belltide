@@ -15,6 +15,7 @@ local Rigs = { live = {}, onStep = nil }
 local live = Rigs.live
 local frame = 0
 
+local Ribbon = require(script.Parent:WaitForChild("Ribbon"))
 local function trailFor(e, w)
 	local tip, hilt = w:WaitForChild("Tip", 5), w:WaitForChild("Hilt", 5)
 	if not (tip and hilt) then
@@ -61,8 +62,20 @@ local function trailFor(e, w)
 		t.Parent = w
 		return t
 	end
-	e.trails = { mk(along("TrailMid", 0.5), 0.4, color, 0.15, 0.3), mk(along("TrailEdge", 0.9), 0.05, color:Lerp(Color3.new(1, 1, 1), 0.55), 0.09, 0.9) }
-	if e.storm then -- the lance tears streaks out of the air
+	if e.ribbon then
+		e.ribbon:destroy()
+		e.ribbon = nil
+	end
+	e.trails = {}
+	if not e.storm then
+		e.ribbon = Ribbon.new(w, color)
+		local other = e.model:FindFirstChild("Weapon2")
+		if other then
+			e.ribbon:blade(other)
+		end
+	end
+	if e.storm then
+		e.trails = { mk(along("TrailMid", 0.5), 0.4, color, 0.15, 0.3), mk(along("TrailEdge", 0.9), 0.05, color:Lerp(Color3.new(1, 1, 1), 0.55), 0.09, 0.9) } -- the lance tears streaks out of the air
 		for i, t in e.trails do
 			t.Texture, t.TextureMode = Storm.tex.trail, Enum.TextureMode.Stretch
 			t.Lifetime, t.Brightness = if i == 1 then 0.34 else 0.2, 1.6
@@ -228,9 +241,16 @@ function Rigs.start()
 				for _, t in e.trails do
 					t.Enabled = on
 				end
+				if e.ribbon then
+					local held = os.clock() < r.freeze
+					e.ribbon.on, e.ribbon.held = on and d < 160, held
+					if on then
+						e.ribbon.heavy = r.name:match("H$") ~= nil or r.name:match("3$") ~= nil or r.name == "Whirl" or r.name == "LeapSlam" or r.name == "GreatFall"
+					end
+				end
 			end
 			if e.storm then
-				e.storm:step(step, e.trails ~= nil and e.trails[1].Enabled, d > 200)
+				e.storm:step(step, e.trails ~= nil and e.trails[1] ~= nil and e.trails[1].Enabled, d > 200)
 			end
 			if e.cloth and d < 220 then
 				e.cloth:step(step)

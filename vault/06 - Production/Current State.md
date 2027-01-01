@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 # Current State
 
@@ -74,13 +74,32 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 - Warden, Mourner and Walker (block versions) are switched off the same way, also in the book of enemies. Checked in the lists, **not in Play**.
 - **No sheet, no model:** see the `blender-models` skill. New creatures wait for their sheets from the main chat.
 
+## Changed on 2027-01-01 (not published)
+**Hit and swing, second try: built, NOT SEEN.** The Studio window is minimized, so no picture could be taken. Do not call it good.
+- Swing: one curved streak along the path of the tip (`Ribbon`), three layers, wider and warmer for heavy blows. Replaces the two trails (the Gale look keeps its own).
+- Armour: hard flash for about 0.05 s, 10 (light) or 20 (heavy) sparks that fall and bounce (`Grit`). Anything else: dark drops in the colour of its body.
+- Heavy only: dust at the front foot and under the victim. Own pictures, made by `tools/fx_textures.py`.
+- Measured on a Knight on the island: the body moves in the same frame as the sparks, 36 degrees for a heavy blow, 23 for a light one. Bend of armoured foes raised.
+
+**Falling, as in Nightreign (numbers are our guess)**
+- Tolls stay where you fell, with a small light and a mark. Fetched again: 300 of 300. Falling again loses the old pile. Foes do not steal them (Nightreign's may).
+- Every fall adds a bar to strike away, three at most; one fades every 90 s, a bell clears them. Counting and fading checked, **striking a friend with more bars not tried: needs two players.**
+- Two old bugs found and fixed: whoever woke at the island's middle was put inside the Keep's floor and fell out of the world again and again; and one death cost several levels, because it was counted again in every frame until the new body came.
+
+**Boss weakness**
+- Vesper and Leviathan: storm. Bellringer and Widow: frost. Prior: blood. Regent: ember. A blade with it does 1.25 times the harm, and fills or burns twice as fast (`D.Weak`).
+- Shown in the book of enemies and at the round table. A merchant's weapon carries the last boss's weakness six times in ten.
+- Measured on Vesper: 43 to 47 a light blow with storm, 33 to 36 without. The other five only by the same code.
+
+**Checked:** a run starts; the book of enemies opens and lists the six bosses only.
+
 ## Next step
 Read first: the top of [[Owner Brief]], and "No sheet, no model" and "What is one piece and what is separate" in the `blender-models` skill. Tool: `tools/model_check.py`. No Bellhound, Tocsin, Warden, Mourner or Walker models.
-0. Start a run once: does it start, and does the book of enemies open? (Not played since the last three enemies were switched off.)
-1. Effects: swing, hit, slam, until `belltide-art-director` passes them from pictures in Play. The stronger sparks have not been seen yet.
+**Needs the Studio window open (not minimized): 1, 2 and 3.**
+1. Effects: on the island at night, in a real fight, three frames for each blow (just before, contact, 0.1 s later), light and heavy, armour and flesh. `video_capture` and ffmpeg give exact frames. Then `belltide-art-director`, then the slam the same way.
 2. Light and atmosphere of the island at night and of the Hall. Before and after pictures from the same spots.
 3. Enemies and bosses now in the game beside `reference-local/sheets/`. The worst one only, picture beside the sheet to the main chat for the owner's yes.
-4. Boss weakness, harder revives, tolls that can be picked up again, then the character kits.
+4. The character kits (weakness, falling and tolls are in).
 If usage allows: `belltide-researcher` on how professionals build stylised low-poly characters (one mesh or several, seams, baked shade, trim textures), from artists' own breakdowns; add what is new to the skill, short, with sources.
 Still open from before: three timed Vesper fights, phase 2, planted boss weapons seen from the side.
 Push after review.

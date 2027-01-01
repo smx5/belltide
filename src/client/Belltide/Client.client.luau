@@ -2177,10 +2177,30 @@ function Fx.spectate()
 	setLock(nil)
 	Hud.note("You are too deep asleep to move. Your friends can still win this", D.Colors.blood)
 end
+local lostBit
+function Fx.lost(pos, n) -- the tolls left where you fell: a small light only you can see, and a mark to find it by
+	if lostBit then
+		lostBit:Destroy()
+		lostBit = nil
+	end
+	Hud.unmark("tolls")
+	if not pos then
+		return
+	end
+	local b = Instance.new("Part")
+	b.Name, b.Shape, b.Size, b.Material, b.Color = "LostTolls", Enum.PartType.Ball, Vector3.new(0.7, 0.7, 0.7), Enum.Material.Neon, D.Colors.gold
+	b.Anchored, b.CanCollide, b.CanQuery, b.CanTouch, b.CastShadow = true, false, false, false, false
+	b.Position = pos
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness, l.Parent = D.Colors.gold, 14, 1.6, b
+	b.Parent = workspace
+	lostBit = b
+	Hud.mark("tolls", me, "find", "Your " .. n .. " tolls", pos, nil, 1e9)
+end
 function Fx.fallen(lost)
 	spectating = false
 	setLock(nil)
-	Hud.banner("PULLED UNDER", if lost > 0 then "You lose a level and " .. lost .. " tolls. The bell calls you back" else "The bell calls you back", D.Colors.blood, 2.2)
+	Hud.banner("PULLED UNDER", if lost > 0 then "You lose a level. Your " .. lost .. " tolls lie where you fell" else "The bell calls you back", D.Colors.blood, 2.2)
 end
 function Fx.bossIntro(m, name, color)
 	if not m or not inDream() then

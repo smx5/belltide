@@ -75,9 +75,22 @@ function Blow.land(m, r, kind, by, weapon, at, mine, color, again)
 	if D.Plate[foe or ""] then -- metal under the blade
 		Audio.play("metal", at, (if i > 1 then 0.6 else 0.85) * (1.15 - 0.25 * fam.bend), (if i > 1 then 0.6 else 0.34) * loud)
 	end
-	Vfx.hit(at, drive, color or WHITE, kind, fam, cut)
-	Vfx.spray(at, unit(drive + V3(0, if cut == "rise" then 0.9 elseif cut == "down" then -0.15 else 0.28, 0)), fam.spray, stuff.bright, fam.shape, (if i > 1 then 1.35 else 1) * s ^ 0.4)
-	Vfx.flash(m, WHITE, if i > 1 then 0.18 else 0.11)
+	local fly = unit(drive + V3(0, if cut == "rise" then 0.9 elseif cut == "down" then -0.15 else 0.28, 0))
+	if fam.far then
+		Vfx.hit(at, drive, color or WHITE, kind, fam, cut)
+		Vfx.spray(at, fly, fam.spray, stuff.bright, fam.shape, (if i > 1 then 1.35 else 1) * s ^ 0.4)
+	else
+		Vfx.contact(at, fly, i, fam.bend * s ^ 0.3, D.Plate[foe or ""] or stuff.kind == "chip" and W.of[foe or ""] == "stone", stuff)
+		if i > 1 then -- a heavy one is carried by the ground: dust under the front foot, and under whoever took it
+			local a, b = by and by:FindFirstChild("LeftFoot"), by and by:FindFirstChild("RightFoot")
+			if a and b and root then
+				local l = root.CFrame.LookVector
+				Vfx.kick((if (a.Position - b.Position):Dot(l) > 0 then a else b).Position, -l, 0.8)
+			end
+			Vfx.kick(r.Position, drive, 1.15 * s ^ 0.5)
+		end
+	end
+	Vfx.flash(m, WHITE, if i > 1 then 0.09 else 0.06)
 	Marks.throw(r.Position, drive, stuff, fam.mark, if i == 3 then 1.7 elseif i == 2 then 1.4 else 1, s)
 	if mine then
 		if not fam.far then

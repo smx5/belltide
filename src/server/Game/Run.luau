@@ -226,7 +226,7 @@ end
 local function spot(center, i, n, r)
 	local a = 6.28 * i / n + 0.6
 	local x, z = center.X + math.cos(a) * r, center.Z + math.sin(a) * r
-	local pos = if center.Y > 0 and center.Z < -3000 then Vector3.new(x, center.Y, z) else Ctx.terrain(x, z)
+	local pos = if center.Y > 0 and center.Z < -3000 then Vector3.new(x, center.Y, z) else Ctx.stand(x, z)
 	return CFrame.lookAt(pos, Vector3.new(center.X, pos.Y, center.Z))
 end
 
@@ -250,7 +250,7 @@ end
 
 -- a player's downed timer ran out
 function Run.bledOut(p)
-	if not p.downed then
+	if not p.downed or p.waking then -- the new body takes seconds to arrive, and one death was paid for again in every frame of them
 		return
 	end
 	if p.test then
@@ -275,12 +275,18 @@ function Run.bledOut(p)
 		p.level = math.max(1, p.level - 1)
 		local lost = p.tolls
 		p.tolls = 0
+		Hero.lose(p, lost, p.root.Position)
 		local c, r = World.tide()
 		local at = p.shrine
 		if not at or (Vector3.new(at.X, 0, at.Z) - c).Magnitude > r - 20 then
 			at = c
 		end
-		Hero.spawn(p, spot(at, math.random(8), 8, 9))
+		p.waking = true
+		local ok, err = pcall(Hero.spawn, p, spot(at, math.random(8), 8, 9))
+		p.waking = false
+		if not ok then
+			warn("[Belltide] waking failed:", err)
+		end
 		Ctx.fxTo(p.plr, "fallen", lost)
 	end
 end
@@ -564,6 +570,8 @@ function fresh(p)
 	p.rerolls, p.standUsed, p.outside, p.brewUntil, p.pactUntil, p.flow = 1, false, false, 0, 0, 0
 	p.stats = { kills = 0, dmg = 0, revives = 0, downs = 0 }
 	p.fonts, p.bought = {}, {}
+	p.falls = 0
+	Hero.lose(p)
 	p.bag, p.slot, p.pouch, p.oil = { p.weapon }, 1, {}, nil
 	p.bagN += 1
 	Hero.pocket(p, "ember", 2)
@@ -625,7 +633,7 @@ function Run.left(p)
 	if Run.active and p.ready and state:GetAttribute("Phase") ~= "results" then
 		away[p.plr.UserId] = {
 			run = Run.id, hero = p.hero, level = p.level, tolls = p.tolls, relics = p.relics, offers = p.offers, weapon = p.weapon, bag = p.bag, slot = p.slot, pouch = p.pouch, stats = p.stats,
-			rerolls = p.rerolls, standUsed = p.standUsed, graceUsed = p.graceUsed or p.downed, flasks = p.flasks, hp = p.hp / p.max, out = not p.alive, ult = p.ult,
+			rerolls = p.rerolls, standUsed = p.standUsed, graceUsed = p.graceUsed or p.downed, lost = p.lost, flasks = p.flasks, hp = p.hp / p.max, out = not p.alive, ult = p.ult,
 		}
 	end
 end
@@ -639,6 +647,9 @@ function Run.back(p)
 	for _, k in { "hero", "level", "tolls", "relics", "offers", "weapon", "bag", "slot", "pouch", "stats", "rerolls", "standUsed", "graceUsed", "ult" } do
 		p[k] = a[k]
 	end
+	if a.lost then
+		Hero.lose(p, a.lost.n, a.lost.pos)
+	end
 	p.ready = true
 	p.plr:SetAttribute("Ready", true)
 	Run.returning += 1 -- the avatar takes a moment to load; do not call the party lost meanwhile
@@ -647,7 +658,7 @@ function Run.back(p)
 		at = if state:GetAttribute("Spire") then CFrame.new(D.Spire + Vector3.new(0, 0, 26)) else spot(D.Arena + Vector3.new(0, 0, 105), 1, 1, 8)
 	else
 		local c = World.tide()
-		at = CFrame.new(Ctx.terrain(c.X, c.Z))
+		at = CFrame.new(Ctx.stand(c.X, c.Z))
 	end
 	local ok, err = pcall(Hero.spawn, p, at)
 	Run.returning -= 1
@@ -758,6 +769,7 @@ function Run.expedition()
 	local prev
 	local final = chooseFinal()
 	set("Final", D.Enemies[final].name)
+	Run.final = final
 	local nights = {}
 	for i, pool in D.NightBoss do
 		-- never the same guardian two runs in a row

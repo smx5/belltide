@@ -108,6 +108,12 @@ function Hero.push(p)
 	A:SetAttribute("Rerolls", p.rerolls)
 	A:SetAttribute("Alive", p.alive)
 	A:SetAttribute("Downed", if p.downed then math.max(0.01, p.downHP) else 0)
+	A:SetAttribute("Falls", p.falls or 0)
+end
+-- what was lost lies where they fell until they fetch it, or fall again
+function Hero.lose(p, n, pos)
+	p.lost = if n and n > 0 then { n = n, pos = Ctx.floor(pos) + Vector3.new(0, 1.6, 0) } else nil
+	Ctx.fxTo(p.plr, "lost", p.lost and p.lost.pos, p.lost and p.lost.n)
 end
 
 function Hero.recalc(p, healDelta)
@@ -274,6 +280,10 @@ function Hero.spawn(p, cf, hall)
 	pcall(root.SetNetworkOwner, root, plr)
 	p.char, p.hum, p.root = m, hum, root
 	p.alive, p.downed, p.hall, p.test = true, false, hall == true, hall == "test"
+	p.falls = 0
+	if hall then
+		Hero.lose(p)
+	end
 	plr:SetAttribute("Hall", p.hall)
 	plr:SetAttribute("Test", p.test)
 	Hero.recalc(p)
@@ -414,6 +424,7 @@ function Hero.down(p)
 	p.token += 1
 	p.hp, p.downed, p.downHP = 0, true, 1
 	p.stats.downs += 1
+	p.falls, p.fallAt = math.min(D.Falls.most, (p.falls or 0) + 1), now()
 	p.fellTonight = true
 	p.guard = false
 	p.downUntil = now() + 28
@@ -646,7 +657,7 @@ local function helpDowned(p, center, radius)
 	local lift = if D.Weapons[p.weapon.type].stance == "great" then 0.34 else 0.2
 	for _, q in Ctx.Players do
 		if q ~= p and q.downed and q.root and (q.root.Position - center).Magnitude < radius + 4 then
-			q.downHP -= lift
+			q.downHP -= lift / math.max(1, q.falls or 1)
 			Ctx.fx("block", q.root.Position + Vector3.new(0, 1, 0), q.char)
 			if q.downHP < 0.01 then -- five fifths are not quite one
 				Hero.revive(q, p)
@@ -1382,7 +1393,7 @@ function Skill.Oracle(p)
 		for _, q in Ctx.Players do
 			if q.root and q.alive and (q.root.Position - p.root.Position).Magnitude < 40 then
 				if q.downed then
-					q.downHP -= 0.6
+					q.downHP -= 0.6 / math.max(1, q.falls or 1)
 					if q.downHP < 0.01 then
 						Hero.revive(q, p)
 					end
@@ -1757,6 +1768,18 @@ function Hero.step(dt)
 			else
 				if push then
 					local pos = p.root.Position
+					if (p.falls or 0) > 0 and t - p.fallAt > D.Falls.fade then
+						p.falls, p.fallAt = p.falls - 1, t
+						Hero.push(p)
+					end
+					if p.lost and (p.lost.pos - pos).Magnitude < 7 then
+						local n = p.lost.n
+						p.tolls += n
+						Hero.lose(p)
+						Hero.push(p)
+						Ctx.fxTo(p.plr, "tolls", n, pos)
+						Ctx.fxTo(p.plr, "note", "You have your tolls back", D.Colors.gold)
+					end
 					if pos.Y - Ctx.floor(pos, 1).Y < p.hum.HipHeight + p.root.Size.Y / 2 + 1.6 then
 						p.footT = t -- when the ground was last under them
 					end

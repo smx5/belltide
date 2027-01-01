@@ -248,11 +248,14 @@ local function bleed(e, amt, p, el)
 	Foes.hurt(e, burst, 25, p, { chain = true, heavy = true })
 end
 
+local function fill(e, el) -- how fast an element works on this one
+	return if D.Weak[e.kind] == el then D.WeakFill else 1
+end
 function Foes.gather(e, el, n, p) -- fill a gauge without an element on the blade
 	if e.hp <= 0 or e.invuln then
 		return
 	end
-	e.build[el] = (e.build[el] or 0) + n * Ctx.Hero.affinity(p, el)
+	e.build[el] = (e.build[el] or 0) + n * Ctx.Hero.affinity(p, el) * fill(e, el)
 	if e.build[el] >= (if e.def.boss then 14 else 6) then
 		bleed(e, Ctx.Hero.damageFor(p, 1), p, el)
 	end
@@ -293,6 +296,9 @@ function Foes.hurt(e, amt, poise, p, o)
 		local to = flat(p.root.Position - e.root.Position)
 		lit = to.Magnitude > 0.1 and flat(e.root.CFrame.LookVector).Unit:Dot(to.Unit) < -0.2
 		amt, poise = amt * (if lit then 1.6 else 0.75), (poise or 0) * (if lit then 1.8 else 0.8)
+	end
+	if p and not o.dot and not o.chain and D.Weak[e.kind] and D.Weak[e.kind] == Ctx.Hero.element(p) then
+		amt *= D.WeakHit
 	end
 	amt = math.max(1, math.floor(amt))
 	if e.def.dummy then
@@ -338,7 +344,7 @@ function Foes.hurt(e, amt, poise, p, o)
 	local el = p and Ctx.Hero.element(p)
 	if el and not o.chain then
 		if el == "Ember" then
-			e.burnUntil, e.burn, e.burnBy = t + 4, math.max(e.burn, amt * 0.14 * Ctx.Hero.affinity(p, el)), p
+			e.burnUntil, e.burn, e.burnBy = t + 4, math.max(e.burn, amt * 0.14 * Ctx.Hero.affinity(p, el) * fill(e, el)), p
 		elseif el == "Storm" then
 			local n = 0
 			for _, f in table.clone(Ctx.Foes) do
@@ -349,7 +355,7 @@ function Foes.hurt(e, amt, poise, p, o)
 				end
 			end
 		else
-			e.build[el] = (e.build[el] or 0) + (if o.heavy then 2 else 1) * Ctx.Hero.affinity(p, el)
+			e.build[el] = (e.build[el] or 0) + (if o.heavy then 2 else 1) * Ctx.Hero.affinity(p, el) * fill(e, el)
 			if e.build[el] >= (if e.def.boss then 14 else 6) then
 				bleed(e, amt, p, el)
 				if e.hp <= 0 then

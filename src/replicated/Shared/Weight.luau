@@ -33,7 +33,7 @@ W.fam = {
 }
 
 -- degrees a body folds at its furthest: a light blow, a heavy one, a critical. Bosses are seen to feel it, no more
-W.bend = { small = { 38, 52, 62 }, knight = { 20, 30, 40 }, big = { 14, 22, 31 }, elite = { 10, 16, 24 }, boss = { 7, 11, 17 }, player = { 24, 34, 40 } }
+W.bend = { small = { 38, 52, 62 }, knight = { 24, 38, 48 }, big = { 14, 22, 31 }, elite = { 10, 16, 24 }, boss = { 7, 11, 17 }, player = { 24, 34, 40 } }
 function W.size(def) -- which of those a foe is
 	return if not def then "player" elseif def.boss then "boss" elseif def.elite then "elite" elseif def.dummy then "small" elseif def.scale > 1.3 then "big" elseif def.poise >= 60 then "knight" else "small"
 end

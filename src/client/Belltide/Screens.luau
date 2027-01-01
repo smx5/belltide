@@ -628,7 +628,7 @@ return function(H, kit)
 				local vp = kit.figure(b, UDim2.fromOffset(0, 6), UDim2.new(1, 0, 1, -76), RS.Assets.Rigs[id])
 				vp.BackgroundTransparency = 1
 				text(b, a or e.name, UDim2.new(0, 22, 1, -72), UDim2.new(1, -30, 0, 34), 28, C.bone, nil, L)
-				text(b, c or "", UDim2.new(0, 22, 1, -38), UDim2.new(1, -30, 0, 22), 18, col:Lerp(C.bone, 0.3), nil, L)
+				text(b, (c or "") .. ".  Cannot stand " .. D.Weak[id]:lower(), UDim2.new(0, 22, 1, -38), UDim2.new(1, -30, 0, 22), 18, col:Lerp(C.bone, 0.3), nil, L)
 			else
 				S.halo(b, UDim2.new(0.5, 0, 0, 150), 104, col)
 				S.icon(b, UDim2.new(0.5, 0, 0, 150), "moon", col:Lerp(C.bone, 0.4), 3.4, col:Lerp(rgb(14, 14, 20), 0.82))
@@ -849,7 +849,7 @@ return function(H, kit)
 			elseif id == "Waystone" then
 				b = "Looking for travellers"
 			end
-			table.insert(list, { name = a or e.name, sub = b or "Guardian of the night", text = D.Codex[id] or "Nobody has come back to describe it.", color = e.color, model = RS.Assets.Rigs[e.outfit or id] })
+			table.insert(list, { name = a or e.name, sub = b or "Guardian of the night", text = D.Codex[id] or "Nobody has come back to describe it.", color = e.color, points = if D.Weak[id] then { { "Cannot stand " .. D.Weak[id]:lower() .. ". A blade that carries it cuts deeper" .. (if D.Weak[id] == "Storm" then "" elseif D.Weak[id] == "Ember" then ", and burns twice as hot" else ", and fills its measure twice as fast"), D.Elements[D.Weak[id]].color } } else nil, model = RS.Assets.Rigs[e.outfit or id] })
 		end
 		H.book("The Book of Sovereigns", "In the words of those they beat", list)
 	end

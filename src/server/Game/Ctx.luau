@@ -62,6 +62,32 @@ function Ctx.terrain(x, z)
 	return if hit then hit.Position else Vector3.new(x, -20, z)
 end
 
+-- where somebody can really stand there: the Keep has a floor of its own well above the land, and whoever was put on the
+-- bare land under it woke inside the stone and fell out of the world
+local room = OverlapParams.new()
+room.FilterType = Enum.RaycastFilterType.Include
+function Ctx.stand(x, z)
+	local land = Ctx.terrain(x, z)
+	room.FilterDescendantsInstances = { workspace:FindFirstChild("World") }
+	for up = 0, 60, 2 do
+		local free = true
+		for _, p in workspace:GetPartBoundsInBox(CFrame.new(x, land.Y + up + 4, z), Vector3.new(3, 6, 3), room) do
+			if p.CanCollide then
+				free = false
+				break
+			end
+		end
+		if free then
+			if up == 0 then
+				return land
+			end
+			local hit = workspace:Raycast(Vector3.new(x, land.Y + up + 4, z), Vector3.new(0, -8, 0), groundParams)
+			return if hit then hit.Position else Vector3.new(x, land.Y + up + 1, z)
+		end
+	end
+	return land
+end
+
 local Equip = require(RS.Shared.Equip)
 Ctx.dye, Ctx.equip, Ctx.hold = Equip.dye, Equip.equip, Equip.hold
 
