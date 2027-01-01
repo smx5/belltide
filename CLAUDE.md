@@ -24,3 +24,16 @@ The live game is the place open in Roblox Studio. `src/` is a copy: after changi
 - A wrong comment is worse than none. When you change code, fix or delete the comment beside it. Believe the code, not the comment.
 - Search for an existing function before writing one. Change it or share it, never copy it. Old code goes when the new code replaces it, except an old version the owner asked to keep for comparing.
 - An old pattern in this code is not proof that it is right. If it is bad, say so and do it properly.
+
+## Before you report: what the owner had to correct again and again
+Found by searching the owner's own messages in all earlier chats (1 January 2027). Go through it each time.
+1. **The first version of a model or effect looks ugly** (the most common one, from September to now). Is there a sheet or reference, and is it beside the picture?
+2. **The asked way was swapped for an easier one**, twice with Blender (15 and 31 December). Was it done the way they said? If not, that is the first line of the report.
+3. **Something that worked is broken afterwards** ("now everything broke again"). Were the parts around the change tried in Play too?
+4. **A look was spread everywhere before they saw one sample.**
+5. **Places are too small.** Compare with a player and with the reference.
+6. **The one thing they liked was copied over and over.** Liking one piece means its style, not the same piece fifty times.
+7. **A thing does not do what its name says** (a "cake rain" that was falling balls).
+8. **Sounds do not fit.** They judge sound by ear: offer two or three to listen to.
+
+Run `bun tools/check_code.js` before every commit that touches `src`. It must say OK. When the same mistake happens twice, add a check for it there, or a line here if a script cannot see it.
