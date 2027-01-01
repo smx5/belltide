@@ -37,3 +37,4 @@ Newest first. One line for each round of the `improve-loop` skill. Nothing goes 
 | 2027-01-01 | Hall: 25 lamps were bare glowing boxes | Iron cups with the game's own flame. Pictures `hall-door-2027-01-01` |
 | 2027-01-01 | Hall: green sky, pink band on the horizon, a moonbeam of glass boxes, the table fire washing the floor and Old Tobb white | Clock past sunset, darker air, one soft beam, weaker fire. Pictures `hall-inside-2027-01-01`, `hall-door-2027-01-01` |
 | 2027-01-01 | Island by day was nearly black: low sun, weak sky light and very dark ground colours together | Ground colours about 1.5 times lighter, sun one hour higher, lighter shade. Pictures `day-1-high` to `day-7-dreams` |
+| 2027-01-01 | A grey hub was built and walked while the order had already changed to "final product only" | Look at new commits and the board before each new step, not only at the start. Layout and walk times kept as the base |

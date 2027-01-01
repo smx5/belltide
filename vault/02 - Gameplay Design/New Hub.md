@@ -50,7 +50,8 @@ Island about 650 by 770, today about 290 by 390. The rocks that stand in the sea
 - The rectangles in the table only say where and how big. No finished room is a plain box: each has its own outline, thick walls, and roofs at different heights, so it reads as one old castle from outside.
 
 ## Order
-1. ~~Grey walk-through~~ stopped by the owner on 2027-01-01: "final product only". No grey versions, sketches or test builds, here or anywhere. Its positions, heights and terrain are the base for the real thing.
+1. ~~Grey walk-through~~ stopped by the owner on 2027-01-01: "final product only". No grey versions, sketches or test builds, here or anywhere. Its positions, heights and terrain are the base for the real thing (`src/storage/Hub.luau`, island at x 1600, z 5200, not reachable in the game).
+   Walked in Play before it was stopped, at walking speed: east loop 40 s, west loop 52 s, secret loop about 58 s, gate to table 15 s, table to cliff 16 s, tower 15 s sprinting with two jumps. Every room and both secrets can be reached. To keep: the tree seen from the table through two doors, the jump from the balcony, the view from the tower. To change: the throne must not stand in that line, the corridor windows look at the tower instead of the sea, and everything was far too low.
 2. Round hall, where players appear, then throne room, north cliff with the new start of a run, music. Height comes first: about 80 to the top of the round hall, 70 for the throne room, doorways 25 to 30, tower about 150 (guesses, judge at eye height).
 3. Library, shop, dining hall, garden.
 4. Corridor, dressing room, training yard, armoury, quiet room.

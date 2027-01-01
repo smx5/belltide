@@ -1511,6 +1511,13 @@ function H.debug(at)
 			for _, id in ids do
 				table.insert(rows, { name = places[id].title, cb = run("tp", "place", id) })
 			end
+			for _, r in rows do
+				local go = r.cb
+				r.cb = function()
+					go()
+					H.closePanel()
+				end
+			end
 			return rows
 		end },
 		{ "Story", 2, function()

@@ -130,7 +130,7 @@ All four heroes have the new kit. Old ones: `D.NewKit` in `Data.luau`. What they
 2. Hall entrance: rebuilt in Blender (`tools/models/gate.py`): broken gate, ivy, fire baskets, path. In the game, walked through once. Waits for the owner's look. The old pieces are in `ServerStorage.HallEntranceOld`.
 3. Comes after the new hub. First area of the island to rework: **Harrow** (`island-3-harrow.jpg`). It is small, players land near it and the Keep stands behind it. Weak today: empty meadow, box houses in a ring, no street.
 4. Husk: the owner said no to the new model. The old one stays, untouched.
-5. The order now: "Focus now" in [[Release Plan]]. Daylight and ground: built (see 7). **Next: the grey walk-through of [[New Hub]], step 1.**
+5. The order now: "Focus now" in [[Release Plan]]. Daylight and ground: built (see 7). **Next: [[New Hub]] step 2, the round hall at final quality.** The layout is proven by walking and no grey version is shown to anyone. Base: `src/storage/Hub.luau`; its land is already in the place at x 1600, z 5200.
 7. Island by day (2027-01-01): higher sun, lighter shade, ground colours in `D.Realm.Calm` and in each dream's `look`; the evening a little lighter. Trees and rocks give a dream's colour back when it ends. Three houses in Harrow got their missing roofs. Pictures `day-1-high` to `day-7-dreams`. Seen in Play: calm by day, evening, night, drowned, red and burning dream at Harrow. Not seen: snow dream, day 2, a phone.
 6. Saves and test zone: done and reviewed (see [[Known Issues]] 10 to 12). Not tried on a real server. Later: weapon that fills the camera in the slam.
 
