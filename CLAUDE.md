@@ -16,6 +16,23 @@ You manage this project. Before any work read `vault/00 - Project Control/Projec
 
 Effort is always medium. Small jobs skip the agents. Follow the `model-routing` skill.
 
+## The studio
+The owner asked for a team that works like a real studio (2027-01-01). The chat that builds is the **lead**: it holds Roblox Studio, puts the parts together and answers for the result.
+
+| Job | Who | Works in |
+|---|---|---|
+| Places and props | `belltide-environment-artist` | Blender, `tools/models` |
+| Code | `belltide-programmer` | the files it is given in `src` |
+| Light, mist, effects, sound | `belltide-lighting-effects` | Studio |
+| Look | `belltide-art-director` | judges pictures |
+| Playing | `belltide-playtester` | Studio |
+| Last check | `belltide-reviewer` | judges evidence |
+
+**One piece goes through like this:** reference and goal, pieces (artist) while the rules are written (programmer), put together (lead), light and effects, art director, fixes, playtester for a finished piece, reviewer, review board.
+- The art director's no sends it back. At most three rounds, then tell the manager chat what stands in the way.
+- At most two makers at the same time, never on the same files, one in Studio, one in Blender. Each member costs usage: what the lead can do in a few steps, the lead does.
+- Nothing goes on the board that the art director would not stop and look at.
+
 The live game is the place open in Roblox Studio. `src/` is a copy: after changing a script in Studio, copy it here in the same job. Never publish the place without the owner's yes.
 
 ## Code and comments
