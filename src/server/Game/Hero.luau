@@ -281,6 +281,7 @@ function Hero.spawn(p, cf, hall)
 	p.char, p.hum, p.root = m, hum, root
 	p.alive, p.downed, p.hall, p.test = true, false, hall == true, hall == "test"
 	p.falls, p.lastStand = 0, false
+	Hero.hold(p, {})
 	if hall then
 		Hero.lose(p)
 	end
@@ -829,7 +830,7 @@ local function shoot(p, kind, dir, mult, poise, o)
 			if far then
 				Ctx.did(p, "far")
 			end
-			Ctx.Foes_.hurt(e, Hero.damageFor(p, mult * (if far then 1.25 else 1), e, o.oath), poise * (1 + Hero.relic(p, "poise")), p, { heavy = mult > 1.5, ranged = true, tip = far, art = o.art })
+			Ctx.Foes_.hurt(e, Hero.damageFor(p, mult * (if far then 1.25 else 1), e, o.oath), poise * (1 + Hero.relic(p, "poise")), p, { heavy = mult > 1.5, ranged = true, tip = far, art = o.art, trace = if kind == "star" or kind == "orb" then "Salt" else nil })
 			if o.mark then
 				e.markUntil = now() + 6
 			end
@@ -978,7 +979,7 @@ local function bring(p, tok, clip, times, dmg, weight, aim)
 				Ctx.fx("comet", at, r, D.Heroes[p.hero].color, 0.35)
 				task.delay(0.35, function()
 					eachFoe(at, r, function(e)
-						Ctx.Foes_.hurt(e, Hero.damageFor(p, crit(p, e, dmg * 1.15), e), w.poise * weight * 1.4, p, { heavy = true, ranged = true })
+						Ctx.Foes_.hurt(e, Hero.damageFor(p, crit(p, e, dmg * 1.15), e), w.poise * weight * 1.4, p, { heavy = true, ranged = true, trace = "Star" })
 					end)
 				end)
 			else
@@ -1489,7 +1490,148 @@ function Skill.Bastion(p)
 		end)
 	end)
 end
-function Skill.Oracle(p)
+function Hero.trace(e, id)
+	if not id then
+		return
+	end
+	local sung
+	for _, q in Ctx.Players do
+		sung = sung or q.hero == "Oracle"
+	end
+	if not sung then
+		return
+	end
+	local till = now() + D.Trace.last
+	e.trace, e.traceUntil = id, till
+	if e.model:GetAttribute("Trace") ~= id then
+		e.model:SetAttribute("Trace", id)
+	end
+	task.delay(D.Trace.last, function()
+		if e.trace and e.traceUntil == till then
+			e.trace = nil
+			e.model:SetAttribute("Trace", nil)
+		end
+	end)
+end
+function Hero.hold(p, list) -- the traces an Oracle carries
+	p.mix = list
+	p.plr:SetAttribute("Mix", table.concat(list, ","))
+end
+local mend
+local Verse = {}
+function Verse.ring(p, at) -- two of salt and a star: water bursts up in a ring, then in the middle
+	for i = 0, 6 do
+		task.delay(if i == 6 then 0.42 else i * 0.05, function()
+			local a = i * 1.047
+			local c = if i == 6 then at else Ctx.ground(at + Vector3.new(math.cos(a), 0, math.sin(a)) * 9)
+			Ctx.fx("geyser", c, 6, D.Colors.sea)
+			eachFoe(c, 6, function(e)
+				Ctx.Foes_.hurt(e, Hero.damageFor(p, if i == 6 then 4.2 else 2, e, true), if i == 6 then 70 else 30, p, { heavy = true, chain = true })
+			end)
+		end)
+	end
+end
+function Verse.stars(p, at) -- two stars and salt: five fall one after the other, each after the nearest foe
+	for i = 1, 5 do
+		task.delay(i * 0.16, function()
+			local tgt = nearestFoe(at, 26)
+			local c = Ctx.ground(if tgt then tgt.root.Position else at)
+			Ctx.fx("comet", c, 8, D.Colors.gold, 0.35)
+			task.wait(0.35)
+			eachFoe(c, 8, function(e)
+				Ctx.Foes_.hurt(e, Hero.damageFor(p, 1.15, e, true), 18, p, { heavy = true, chain = true })
+			end)
+		end)
+	end
+end
+function Verse.sun(p, at) -- three stars: one great one
+	Ctx.fx("comet", at, 17, D.Colors.gold, 0.8)
+	task.delay(0.8, function()
+		Ctx.fx("boom", at, 17, D.Colors.gold)
+		eachFoe(at, 17, function(e)
+			Ctx.Foes_.hurt(e, Hero.damageFor(p, 5.6, e, true), 150, p, { heavy = true, chain = true })
+		end)
+	end)
+end
+function Verse.curse(p, at, el, n) -- an element among them: it bursts, and every foe there is full of it
+	Ctx.fx("comet", at, 13, D.Elements[el].color, 0.4)
+	task.delay(0.4, function()
+		eachFoe(at, 13, function(e)
+			Ctx.Foes_.hurt(e, Hero.damageFor(p, 1.8 + 0.6 * n, e, true), 40, p, { heavy = true, chain = true })
+			if e.hp <= 0 then
+				return
+			end
+			if el == "Ember" then
+				e.burnUntil, e.burn, e.burnBy = now() + 4 + 2 * n, math.max(e.burn, Hero.damageFor(p, 0.3, e, true)), p
+			elseif el == "Storm" then
+				Ctx.fx("zap", at + Vector3.new(0, 14, 0), e.root.Position)
+				Ctx.Foes_.hurt(e, Hero.damageFor(p, 0.5 * n, e, true), 20 * n, p, { chain = true })
+			else
+				Ctx.Foes_.gather(e, el, 2 + 2 * n, p)
+			end
+		end)
+	end)
+end
+local function take(p, aim)
+	local best, bd = nil, math.huge
+	for _, e in Ctx.Foes do
+		if e.hp > 0 and e.trace and (e.root.Position - p.root.Position).Magnitude < D.Trace.reach + e.rad then
+			local d = (e.root.Position - (if finite(aim) then aim else p.root.Position)).Magnitude
+			if d < bd then
+				best, bd = e, d
+			end
+		end
+	end
+	if not best then
+		missed(p, 0.3)
+		Ctx.fxTo(p.plr, "note", "No trace near you. Hit a foe with a spell first", D.Colors.sea)
+		return
+	end
+	local list = table.clone(p.mix or {})
+	table.insert(list, best.trace)
+	Ctx.fx("take", best.root.Position, p.root, D.traceColor(best.trace))
+	best.trace = nil
+	best.model:SetAttribute("Trace", nil)
+	Hero.hold(p, list)
+	p.mana = math.min(p.maxMana, p.mana + D.Trace.mana)
+	missed(p, 0.35)
+	Hero.push(p)
+end
+local function sing(p, aim)
+	local n, el = { Salt = 0, Star = 0 }, nil
+	for _, id in p.mix do
+		n[id] = (n[id] or 0) + 1
+		if D.Elements[id] and (not el or n[id] > n[el]) then
+			el = id
+		end
+	end
+	Hero.hold(p, {})
+	if n.Salt == 3 then
+		mend(p)
+		return
+	end
+	local tok = begin(p, 0.75)
+	p.iUntil = math.max(p.iUntil, now() + 0.3)
+	Hero.anim(p, "CastBig", 1.8, 0)
+	local at = aimPoint(p, aim, 70)
+	later(p, tok, 0.82 / 1.8, function()
+		if el then
+			Verse.curse(p, at, el, n[el])
+		else
+			Verse[if n.Star == 3 then "sun" elseif n.Star == 2 then "stars" else "ring"](p, at)
+		end
+	end)
+end
+function Skill.Oracle(p, aim)
+	if not D.NewKit.Oracle then
+		mend(p)
+	elseif #(p.mix or {}) < 3 then
+		take(p, aim)
+	else
+		sing(p, aim)
+	end
+end
+function mend(p)
 	local tok = begin(p, 0.9)
 	Hero.anim(p, "Plant", 1.6, 0)
 	later(p, tok, 0.48, function()
@@ -1722,6 +1864,24 @@ function Ult.Oracle(p, aim)
 	local tok = begin(p, 1.3)
 	p.iUntil = now() + 0.9
 	Hero.anim(p, "CastBig", 1.15, 0)
+	if D.NewKit.Oracle then
+		later(p, tok, 0.7, function()
+			local last = D.Song.last * (if Hero.relic(p, "h_more") > 0 then 1.5 else 1)
+			Ctx.fx("song", p.root.Position, D.Song.reach)
+			eachFoe(p.root.Position, D.Song.reach, function(e)
+				local till = now() + last
+				e.songUntil = till
+				e.model:SetAttribute("Song", true)
+				task.delay(last, function()
+					if e.songUntil == till then
+						e.model:SetAttribute("Song", nil)
+					end
+				end)
+				Ctx.Foes_.hurt(e, Hero.damageFor(p, 1.5, e, true), 40, p, { heavy = true, chain = true })
+			end)
+		end)
+		return
+	end
 	local at = aimPoint(p, aim, 80)
 	later(p, tok, 0.7, function()
 		for i = 1, if Hero.relic(p, "h_more") > 0 then 15 else 10 do

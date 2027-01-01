@@ -778,6 +778,73 @@ function V.ward(root, dur)
 	Debris:AddItem(s, dur)
 	Audio.play("bell2", root)
 end
+-- small lights that circle a body: the traces an Oracle holds, or the one left on a foe
+local circling = {}
+function V.circle(model, key, colors, radius, height)
+	local id = circling[model] or {}
+	circling[model] = id
+	for _, m in id[key] and id[key].parts or {} do
+		m:Destroy()
+	end
+	id[key] = nil
+	if #colors == 0 then
+		return
+	end
+	local set = { parts = {}, r = radius, h = height }
+	for i, c in colors do
+		local m = part(Vector3.one * 0.42, CFrame.new(0, -500, 0), c)
+		m.Shape = Enum.PartType.Ball
+		set.parts[i] = m
+	end
+	id[key] = set
+end
+RunService.PreRender:Connect(function()
+	local t = os.clock()
+	for model, sets in circling do
+		local root = model.Parent and model:FindFirstChild("HumanoidRootPart")
+		for key, s in sets do
+			if not root then
+				V.circle(model, key, {})
+				continue
+			end
+			for i, m in s.parts do
+				local a = t * 1.9 + i / #s.parts * 6.283
+				m.Position = root.Position + Vector3.new(math.cos(a) * s.r, s.h + math.sin(t * 2.6 + i) * 0.25, math.sin(a) * s.r)
+			end
+		end
+		if not next(sets) then
+			circling[model] = nil
+		end
+	end
+end)
+function V.take(from, root, color) -- a trace drawn off a foe into the hand
+	if not root then
+		return
+	end
+	local m, t0 = part(Vector3.one * 0.6, CFrame.new(from), color), os.clock()
+	m.Shape = Enum.PartType.Ball
+	V.emit("glow", from, 10, color, 0.9)
+	Audio.play("shimmer", root, 1.5, 0.6)
+	local c
+	c = RunService.PreRender:Connect(function()
+		local k = math.min((os.clock() - t0) / 0.32, 1)
+		if k >= 1 or not root.Parent then
+			c:Disconnect()
+			m:Destroy()
+			return
+		end
+		m.Position = from:Lerp(root.Position, k * k) + Vector3.new(0, math.sin(k * 3.14) * 3, 0)
+	end)
+end
+function V.song(at, r)
+	for i = 0, 2 do
+		task.delay(i * 0.16, V.ring, at, 1, r * (0.4 + i * 0.3), 0.9, D.Colors.sea, 14)
+	end
+	V.emit("glow", at + Vector3.new(0, 2, 0), 50, D.Colors.sea, 2)
+	light(at + Vector3.new(0, 4, 0), D.Colors.sea, 60, 1)
+	Audio.play("bell2", at, 0.6)
+	Audio.play("shimmer", at, 0.8)
+end
 -- fire thrown out of a hand along the ground. k: how long it was held, 0 to 1
 function V.blast(from, way, len, k)
 	local hand = from + way * 2.5 + Vector3.new(0, 0.6, 0)

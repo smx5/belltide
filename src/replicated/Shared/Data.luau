@@ -58,7 +58,12 @@ D.Heroes = {
 }
 
 -- the kits after Nightreign, one hero at a time. false gives that hero the old one back
-D.NewKit = { Blade = true, Ranger = true, Bastion = true }
+D.NewKit = { Blade = true, Ranger = true, Bastion = true, Oracle = true }
+-- what an Oracle's party leaves on a foe: Salt from a staff's small spell, Star from its great one, an element from any blade that carries one.
+-- last: seconds it stays; reach: how far off it can be taken; rest: seconds after a verse; mana: what one trace gives back. Our guess
+D.Trace = { last = 12, reach = 48, rest = 4, mana = 7, colors = { Salt = D.Colors.sea, Star = D.Colors.gold } }
+function D.traceColor(id) return D.Trace.colors[id] or D.Elements[id].color end
+D.Song = { reach = 60, last = 12, heal = 0.012, mana = 1.5 } -- share of your health and the mana each blow on a branded foe gives back. Our guess
 D.Blast = { full = 1.2, weak = { 4.5, 110, 17, 7 }, strong = { 7.5, 200, 26, 10 } } -- seconds held for all of it; damage, stance damage, how far, how wide to each side. Our guess
 D.Refuge = { reach = 15, last = 6 } -- the ground a Bastion came down on. Our guess
 D.Mark = { last = 10, boss = 0.05, elite = 0.08, foe = 0.15, rest = 20 } -- seconds it stays, the share of its health that breaks it, seconds before a boss can be broken so again. Our guess
@@ -69,6 +74,10 @@ end
 if D.NewKit.Bastion then
 	D.Heroes.Bastion.skill, D.Heroes.Bastion.skillDesc, D.Heroes.Bastion.skillCd = "Millstone", "Turn with your whole weight: small foes all around are dragged into the blows", 13
 	D.Heroes.Bastion.ult, D.Heroes.Bastion.ultDesc = "Bellfall", "Leap and come down like a bell. The fallen near you rise, and on that ground nothing can hurt you or your allies for a while"
+end
+if D.NewKit.Oracle then
+	D.Heroes.Oracle.skill, D.Heroes.Oracle.skillDesc, D.Heroes.Oracle.skillCd = "Gathered Verse", "Spells leave a trace on foes. Take three, then sing: the mix decides the verse. Three of salt mend everyone near", D.Trace.rest
+	D.Heroes.Oracle.ult, D.Heroes.Oracle.ultDesc = "Drowned Song", "Brand every foe around you. Whoever strikes them gets health and mana back"
 end
 if D.NewKit.Blade then
 	D.Heroes.Blade.passive = "Lives through one deadly blow, once between wayside bells. Perfect dodges restore stamina"
@@ -725,7 +734,7 @@ D.Tales = {
 			close = { { "B", "You stayed." }, { "A", "You told me to." }, { "B", "I told you to stand there because it was the safest place in town. I was holding the other side.", nil, "Interact" }, { "B", "I never meant nine years, Hale. I only meant until you were safe." }, { "A", "...Can I sit down now?" }, { "B", "Yes. Sit down. I will take this watch.", "Rest" } } },
 	} },
 	Oracle = { title = "The Last Verse", prop = "Bell", B = { name = "Mother", look = "Keeper", tint = rgb(120, 170, 180), scale = 1 }, chapters = {
-		{ title = "Three Verses", goal = { on = "skill", need = 10, text = "Use Mending Tide 10 times" }, pay = { marks = 150 },
+		{ title = "Three Verses", goal = if D.NewKit.Oracle then { on = "skill", need = 20, text = "Take traces or sing verses 20 times" } else { on = "skill", need = 10, text = "Use Mending Tide 10 times" }, pay = { marks = 150 },
 			open = { { "A", "I hear all of them. Every dreamer, all at once. It is like living inside a choir." }, { "A", "There is one song I listen for. My mother sang it when the wind was bad." }, { "B", "Hush now, little fish. Listen.", nil, "Rest" }, { "A", "Three verses. I know them all. But there were four." }, { "A", "I fell asleep before the fourth. Every single time." }, { "A", "When somebody is mended, they go quiet for a moment. Make me some quiet." } },
 			close = { { "A", "There. In between. Did you hear it?" }, { "A", "She was humming. She always hummed before she sang. She is still out there." } } },
 		{ title = "The Stones Sing", goal = { on = "rites", need = 3, text = "Finish 3 rites on the island" }, pay = { gift = { stat = "mana", v = 0.3 }, name = "Her Breath", desc = "You earn 30% more mana" },

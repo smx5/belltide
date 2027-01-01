@@ -341,6 +341,10 @@ function Foes.hurt(e, amt, poise, p, o)
 			if l > 0 then
 				p.hp = math.min(p.max, p.hp + math.min(amt * l, p.max * 0.03))
 			end
+			if t < (e.songUntil or 0) and not o.chain then
+				p.hp = math.min(p.max, p.hp + p.max * D.Song.heal)
+				Ctx.Hero.gainMana(p, D.Song.mana)
+			end
 		end
 	end
 	e.model:SetAttribute("HP", if e.def.dummy then e.max else math.max(0, e.hp))
@@ -354,6 +358,9 @@ function Foes.hurt(e, amt, poise, p, o)
 	end
 	-- elements
 	local el = p and Ctx.Hero.element(p)
+	if p and not o.chain and D.NewKit.Oracle then
+		Ctx.Hero.trace(e, el or o.trace)
+	end
 	if el and not o.chain then
 		if el == "Ember" then
 			e.burnUntil, e.burn, e.burnBy = t + 4, math.max(e.burn, amt * 0.14 * Ctx.Hero.affinity(p, el) * (if fill(e, el) > 1 then fill(e, el) / D.WeakHit else 1)), p

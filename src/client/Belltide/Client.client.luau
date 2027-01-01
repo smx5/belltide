@@ -527,10 +527,24 @@ end
 if D.NewKit.Blade then
 	SK.Blade, UL.Blade = { "Throw", 1, 0.5 }, { "Bash", 1, 2.6 }
 end
+function A.verse(a) -- three traces held: a short song, or the long one that mends. Fewer: a hand put out, nothing that holds you up
+	local list = string.split(me:GetAttribute("Mix") or "", ",")
+	if #list == 3 then
+		return if list[1] == "Salt" and list[2] == "Salt" and list[3] == "Salt" then SK.Oracle else { "CastBig", 1.8, 0.75 }
+	end
+	send("skill", a)
+	return nil
+end
 local function special(kind, tab)
 	local h = me:GetAttribute("Hero") or "Blade"
 	local s = tab[h]
 	local a = aim()
+	if h == "Oracle" and kind == "skill" and D.NewKit.Oracle then
+		s = A.verse(a)
+		if not s then
+			return
+		end
+	end
 	local dir, t = unit(flat(a - root.Position)), nil
 	local hooks = h == "Blade" and kind == "skill" and D.NewKit.Blade
 	if h == "Blade" and not hooks then
@@ -1706,7 +1720,7 @@ function Fx.hurt(r)
 	end
 end
 Fx.boom, Fx.comet, Fx.geyser, Fx.bell, Fx.arrows, Fx.tide, Fx.zap, Fx.burst = Vfx.boom, Vfx.comet, Vfx.geyser, Vfx.bell, Vfx.arrows, Vfx.tide, Vfx.zap, Vfx.burst
-Fx.blast, Fx.refuge = Vfx.blast, Vfx.refuge
+Fx.blast, Fx.refuge, Fx.song, Fx.take = Vfx.blast, Vfx.refuge, Vfx.song, Vfx.take
 Fx.proj, Fx.projEnd, Fx.ring, Fx.cancel = Vfx.proj, Vfx.projEnd, Vfx.wave, Vfx.cancel
 function Fx.ward(r, dur)
 	if r then
@@ -2367,6 +2381,43 @@ Net.Fx.OnClientEvent:Connect(function(kind, ...)
 	end
 end)
 
+do -- the lights round an Oracle and on the foes
+	local function mix(p)
+		local function show()
+			local list = {}
+			for id in string.gmatch(p:GetAttribute("Mix") or "", "%a+") do
+				table.insert(list, D.traceColor(id))
+			end
+			if p.Character then
+				Vfx.circle(p.Character, "mix", list, 2.3, 1.2)
+			end
+		end
+		p:GetAttributeChangedSignal("Mix"):Connect(show)
+		p.CharacterAdded:Connect(show)
+		show()
+	end
+	for _, p in Players:GetPlayers() do
+		mix(p)
+	end
+	Players.PlayerAdded:Connect(mix)
+	local CS = game:GetService("CollectionService")
+	local function foe(m)
+		local function show()
+			local id = m:GetAttribute("Trace")
+			Vfx.circle(m, "trace", if id then { D.traceColor(id) } else {}, 1.6 * m:GetScale(), 3.4 * m:GetScale())
+		end
+		local function song()
+			local c = D.Colors.sea
+			Vfx.circle(m, "song", if m:GetAttribute("Song") then { c, c, c, c } else {}, 2.4 * m:GetScale(), 0.4)
+		end
+		m:GetAttributeChangedSignal("Trace"):Connect(show)
+		m:GetAttributeChangedSignal("Song"):Connect(song)
+	end
+	CS:GetInstanceAddedSignal("Rig"):Connect(foe)
+	for _, m in CS:GetTagged("Rig") do
+		foe(m)
+	end
+end
 me:GetAttributeChangedSignal("Alive"):Connect(function()
 	if me:GetAttribute("Alive") then
 		spectating = false
