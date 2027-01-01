@@ -72,3 +72,13 @@ Fifteen stills are in `reference-local/nightreign/hub-video` (private, never in 
 - **Leaving** is a flight over the clouds with the island below.
 
 Take all of this as the measure for ours. The table, the figures, the signs, the paintings and the exact floor plan stay our own.
+
+**From a second walk through it (stills 16 to 27):**
+- Their middle room is round as well. Two floors of round arches, a stone balcony with a railing all the way round between them, rows of niches in the wall. That is where the height comes from, more than from a tall bare wall.
+- Walls are laid from single uneven stones, with whole stretches crumbled to a slope of blocks you could climb. Edges are never straight.
+- Waist-high grass and bushes at every opening to the outside. Flat worn steps, wide and broken.
+- Training yard: a stone circle with ring steps sunk in the grass, castle wall on one side, a fence of crooked stakes, bare trees, a patched tent with the gear.
+- Study: piles of books as tall as a person, red carpet over planks, plants through the floor, brass things, one warm corner.
+
+## The owner says yes to the look first (2027-01-01)
+They want to see how the end result will look before the rest is built. So: one real view, from where players appear, built completely in final quality in the game. That picture goes on the board and waits for a yes. Only then is the style used for the other rooms.
