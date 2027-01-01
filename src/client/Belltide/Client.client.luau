@@ -124,6 +124,33 @@ local function acquire(skip, near)
 	end
 	return best
 end
+-- the next foe to one side of the one that is held. side: 1 right, -1 left
+local function beside(side)
+	local held = aliveFoe(lock)
+	if not held or not root then
+		return nil
+	end
+	local cf = cam.CFrame
+	local function bearing(p)
+		local v = cf:PointToObjectSpace(p)
+		return math.atan2(v.X, -v.Z)
+	end
+	local from, best, bs = bearing(held.Position), nil, math.huge
+	for _, m in foes() do
+		local r = m ~= lock and aliveFoe(m)
+		if r then
+			local d = (r.Position - root.Position).Magnitude
+			local off = (bearing(r.Position) - from) * side
+			if d < (if m:GetAttribute("Boss") then 200 else 95) and off > 0.02 and off < 1.6 then
+				local s = math.deg(off) + d * 0.35
+				if s < bs then
+					best, bs = m, s
+				end
+			end
+		end
+	end
+	return best
+end
 local function setLock(m)
 	lock = m
 	Hud.reticle(m and (m:FindFirstChild("UpperTorso") or m:FindFirstChild("HumanoidRootPart")))
@@ -274,6 +301,7 @@ local function start(clip, rate, busy, dir, target, reach)
 	act.dir, act.target, act.reach = dir, target, reach or 0
 	act.steps, act.t0, act.rate = Clips[clip].step, clock(), rate
 	act.clip, act.charging, act.can = clip, nil, nil
+	act.hits, act.hitsT = Rig.hitTimes(clip, rate, 0), act.t0
 	Rigs.play(char, clip, rate, 0)
 	swingFx(char, clip, rate)
 end
@@ -530,6 +558,14 @@ local function roll()
 	if not able() or t < act.rollAt or t < act.stun then
 		return t < act.rollAt or t < act.stun
 	end
+	-- a blow that is already falling has to land first: out of the wind-up or the follow-through, never out of the cut itself
+	if act.hitsT == act.t0 and #act.hits <= 2 and t < act.busy then
+		for _, h in act.hits do
+			if t > act.t0 + h - 0.14 and t < act.t0 + h + 0.12 then
+				return true
+			end
+		end
+	end
 	if t - (A.footT or -9) > 0.1 then -- nobody rolls on air. Pressed just before the ground, it comes out on the ground
 		return t - buffered.t < 0.2
 	end
@@ -773,10 +809,24 @@ end, function()
 	end
 end)
 UIS.JumpRequest:Connect(function()
-	if A.rolling then
-		A.jumpT = clock()
+	local t = clock()
+	if t - (A.jumpAsk or -9) > 0.1 then -- a held button asks again every frame. Only a new press counts
+		A.jumpT = t
 	end
+	A.jumpAsk = t
 end)
+-- a flick to one side takes the next foe on that side
+function A.flick(side)
+	local t = clock()
+	if t - (A.flickT or -9) < 0.25 then
+		return
+	end
+	local m = beside(side)
+	if m then
+		A.flickT = t
+		setLock(m)
+	end
+end
 action("Map", { K.M, K.ButtonSelect }, Hud.toggleMap)
 action("Sheet", { K.Tab }, function()
 	if Hud.modal == "panel" then
@@ -873,9 +923,15 @@ UIS.InputChanged:Connect(function(io, gp)
 	if io.KeyCode == K.Thumbstick2 then
 		local v = Vector2.new(io.Position.X, io.Position.Y)
 		stick = if v.Magnitude > 0.15 then v else Vector2.zero
+		if math.abs(v.X) < 0.35 then
+			A.flicked = false
+		elseif lock and not A.flicked and math.abs(v.X) > 0.7 then
+			A.flicked = true -- once, until the stick has come back
+			A.flick(math.sign(v.X))
+		end
 	elseif io.UserInputType == Enum.UserInputType.MouseWheel and not gp then
 		if lock then
-			local m = acquire(lock)
+			local m = beside(if io.Position.Z > 0 then 1 else -1) or acquire(lock)
 			if m then
 				setLock(m)
 			end
@@ -888,10 +944,19 @@ local dragging
 UIS.TouchStarted:Connect(function(io, gp)
 	if not gp and io.Position.X > cam.ViewportSize.X * 0.4 then
 		dragging = io
+		A.swipe = 0
 	end
 end)
 UIS.TouchMoved:Connect(function(io)
 	if io == dragging and not Hud.modal then
+		if lock then -- with a foe held the same thumb picks the next one
+			A.swipe += io.Delta.X
+			if math.abs(A.swipe) > 55 then
+				A.flick(math.sign(A.swipe))
+				A.swipe = 0
+			end
+			return
+		end
 		yaw -= io.Delta.X * 0.0065
 		pitch = math.clamp(pitch - io.Delta.Y * 0.005, -1.2, 0.65)
 	end
@@ -952,17 +1017,20 @@ RunService.PreSimulation:Connect(function(dt)
 	elseif hum.FloorMaterial ~= Enum.Material.Air then
 		A.footT = t
 	end
-	-- a roll is not cut short by a jump: the press waits for the end of it
-	local rolling = act.clip == "Roll" and t < act.busy - 0.03
-	if rolling ~= (A.rolling or false) then
-		A.rolling = rolling
-		hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, not rolling)
-		if not rolling and t - (A.jumpT or -9) < 0.3 and t - (A.footT or -9) < 0.1 and not Hud.modal then
-			A.jumpT = nil
-			act.busy = math.min(act.busy, t)
-			hum.JumpHeight = if sprinting and not A.spent() then 9.5 else 8
-			hum:ChangeState(Enum.HumanoidStateType.Jumping)
-		end
+	-- a roll or a blow is not cut short by a jump: the press waits a moment for the end of it. It also reaches back to an edge only just left
+	local bound = t < act.busy - 0.03 or guarding
+	if bound ~= (A.bound or false) and hum:GetState() ~= Enum.HumanoidStateType.Jumping then
+		A.bound = bound
+		hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, not bound)
+	end
+	if A.footT == -9 and not bound then
+		A.jumpT = nil -- already on the way up
+	elseif A.jumpT and not bound and not A.bound and t - A.jumpT < 0.3 and t - (A.footT or -9) < 0.1 and not Hud.modal then
+		A.jumpT = nil
+		act.busy = math.min(act.busy, t)
+		hum.JumpHeight = if sprinting and not A.spent() then 9.5 else 8
+		hum:ChangeState(Enum.HumanoidStateType.Jumping)
+		A.footT = -9
 	end
 	pump()
 	if act.can and A.heavyDown and t < act.busy and t - act.t0 > 0.2 then
@@ -1217,7 +1285,7 @@ RunService:BindToRenderStep("BelltideCamera", Enum.RenderPriority.Camera.Value +
 		if not free then
 			local d = UIS:GetMouseDelta()
 			local s = 0.0042 * UserSettings():GetService("UserGameSettings").MouseSensitivity
-			yaw -= d.X * s + stick.X * math.abs(stick.X) * dt * 3.4
+			yaw -= d.X * s + (if lr then 0 else stick.X * math.abs(stick.X) * dt * 3.4)
 			pitch = math.clamp(pitch - d.Y * s + stick.Y * math.abs(stick.Y) * dt * 2.2, -1.25, 0.7)
 		end
 		local going = sub.AssemblyLinearVelocity

@@ -81,17 +81,21 @@ function Gait.reset(g: any, root: CFrame)
 end
 
 local function lift(g: any, f: any, u: number, dur: number)
-	f.down, f.from, f.t, f.dur, f.u0, f.p0, f.s = false, f.rel, 0, dur, u, f.pitch, 0
+	f.down, f.from, f.t, f.dur, f.u0, f.p0, f.s, f.u = false, f.rel, 0, dur, u, f.pitch, 0, u
+end
+-- the height a foot comes down to, and whether the ground itself said so
+local function ground(g: any, root: CFrame, rel: Vector3): (number, boolean)
+	local y = root.Position.Y + g.floor
+	local at = g.floorAt and g.floorAt(V3(root.Position.X + rel.X, y, root.Position.Z + rel.Z))
+	if at and abs(at - y) < 1.6 * g.k then
+		return at, true
+	end
+	return y, false
 end
 local function plant(g: any, f: any, root: CFrame, hard: boolean?)
 	f.down, f.dur, f.since = true, 0, 0
-	local y = root.Position.Y + g.floor
-	if g.floorAt then
-		local at = g.floorAt(V3(root.Position.X + f.rel.X, y, root.Position.Z + f.rel.Z))
-		if at and abs(at - y) < 1.3 * g.k then
-			y = at
-		end
-	end
+	local y
+	y, f.sure = ground(g, root, f.rel)
 	f.p = V3(root.Position.X + f.rel.X, y, root.Position.Z + f.rel.Z)
 	if g.onPlant then
 		g.onPlant(f.side, g.v, f.p, hard == true)
@@ -141,6 +145,9 @@ function Gait.step(g: any, dt: number, root: CFrame, moved: Vector3, vel: Vector
 	g.dir = dir
 	for _, f in g.feet do
 		if f.down then
+			if not f.sure then -- put down by guess, as the body was still sinking: it goes down with the body
+				f.p = V3(f.p.X, f.p.Y + (pos.Y + g.floor - f.p.Y) * (1 - exp(-dt * 24)), f.p.Z)
+			end
 			f.rel = f.p - pos
 			f.since = (f.since or 0) + dt
 		end
@@ -156,6 +163,10 @@ function Gait.step(g: any, dt: number, root: CFrame, moved: Vector3, vel: Vector
 			end
 			g.phase = u - first.off
 			lift(g, first, u, 0)
+			local second = if first == R then L else R
+			if not second.down then -- both in the air: the other carries on from where it is, in time with the new stride
+				lift(g, second, clamp((g.phase + second.off) % 1, 0.05, 0.75), 0)
+			end
 			g.cad = 2.1
 		end
 		g.cad = max(0, g.cad - dt * 3) -- the first step is quick, whatever the speed
@@ -171,9 +182,10 @@ function Gait.step(g: any, dt: number, root: CFrame, moved: Vector3, vel: Vector
 				end
 			else
 				local s = clamp((u - f.u0) / (1 - f.u0), 0, 1)
-				if u < f.u0 - 0.02 then
+				if u < f.u0 - 0.02 or u < f.u - 0.4 then -- a new stride has begun: this one is over
 					s = 1
 				end
+				f.u = u
 				f.s = s
 				local to = (dir * (0.37 * span) + across * (f.side * 0.52)) * k
 				local fly = (1 - f.u0) * len * k -- how far the ground runs by under it on the way
@@ -336,7 +348,9 @@ end
 function Gait.land(g: any, root: CFrame, at: { [string]: Vector3 }, front: string, speed: number)
 	for s, f in g.feet do
 		local w = root:VectorToWorldSpace(at[s])
-		f.rel = V3(w.X, g.floor, w.Z)
+		local y
+		y, f.sure = ground(g, root, w) -- the fall ends a little above the ground
+		f.rel = V3(w.X, y - root.Position.Y, w.Z)
 		f.pitch, f.brace = 0, false
 		f.down, f.p, f.dur, f.since = true, root.Position + f.rel, 0, 0
 	end

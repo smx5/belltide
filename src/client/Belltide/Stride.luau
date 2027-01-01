@@ -85,11 +85,11 @@ function M.step(dt, root, hum, top, driven, air)
 			if air then
 				a = 26 + 3 * need
 			elseif ask.Magnitude < 0.5 or cos < -0.25 then
-				a = (62 + 4.2 * sp) * (if cos < -0.25 then 1.12 else 1) -- heels in
+				a = if cos < -0.25 then 84 + 2.2 * sp else 72 + 1.2 * sp -- heels in. A jog stops in a step, a sprint needs two
 			elseif ask.Magnitude < sp - 0.5 and cos > 0.8 then
 				a = 48 + 3 * need -- easing off
 			else
-				a = max(56 + 5 * need - 1.5 * max(0, sp - 14), 30, 9 * sp * (1 - cos) + 60 * min(1, 3 * (1 - cos)))
+				a = max(48 + 4.2 * need - 1.5 * max(0, sp - 14), 30, 9 * sp * (1 - cos) + 60 * min(1, 3 * (1 - cos)))
 			end
 			v = if need <= a * dt then ask else v + gap / need * a * dt
 		end
