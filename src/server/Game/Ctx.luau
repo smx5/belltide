@@ -69,15 +69,20 @@ room.FilterType = Enum.RaycastFilterType.Include
 function Ctx.stand(x, z)
 	local land = Ctx.terrain(x, z)
 	room.FilterDescendantsInstances = { workspace:FindFirstChild("World") }
+	local body = Instance.new("Part") -- its real shape against theirs: an arch is not a block
+	body.Size, body.Anchored, body.CanCollide, body.CanQuery, body.CanTouch, body.Transparency = Vector3.new(3, 6, 3), true, false, false, false, 1
+	body.Parent = workspace
 	for up = 0, 60, 2 do
 		local free = true
-		for _, p in workspace:GetPartBoundsInBox(CFrame.new(x, land.Y + up + 4, z), Vector3.new(3, 6, 3), room) do
+		body.CFrame = CFrame.new(x, land.Y + up + 4, z)
+		for _, p in workspace:GetPartsInPart(body, room) do
 			if p.CanCollide then
 				free = false
 				break
 			end
 		end
 		if free then
+			body:Destroy()
 			if up == 0 then
 				return land
 			end
@@ -85,6 +90,7 @@ function Ctx.stand(x, z)
 			return if hit then hit.Position else Vector3.new(x, land.Y + up + 1, z)
 		end
 	end
+	body:Destroy()
 	return land
 end
 

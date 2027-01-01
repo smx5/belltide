@@ -91,6 +91,10 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 - Shown in the book of enemies and at the round table. A merchant's weapon carries the last boss's weakness six times in ten.
 - Measured on Vesper: 43 to 47 a light blow with storm, 33 to 36 without. The other five only by the same code.
 
+**Blade's kit, first part** (switch: `D.NewKit`): lives through one deadly blow, once between wayside bells. Checked: 1 health, a knight's blow, 28 health, the next blow fells him. The hook and the charged blast are not built: they need pictures.
+
+**Reviewed** (code only), eight points fixed: a twin blade's streak could stay in the air, a failed waking charged again, lost tolls were still marked on the last day, and others. After the fixes checked again: waking, fetching, no streak left after three weapons, eight knights at 60 frames a second (**window minimized, so nothing was drawn: not a real speed test**). Not tried: two players, the last day with tolls lying out.
+
 **Checked:** a run starts; the book of enemies opens and lists the six bosses only.
 
 ## Next step
@@ -99,8 +103,8 @@ Read first: the top of [[Owner Brief]], and "No sheet, no model" and "What is on
 1. Effects: on the island at night, in a real fight, three frames for each blow (just before, contact, 0.1 s later), light and heavy, armour and flesh. `video_capture` and ffmpeg give exact frames. Then `belltide-art-director`, then the slam the same way.
 2. Light and atmosphere of the island at night and of the Hall. Before and after pictures from the same spots.
 3. Enemies and bosses now in the game beside `reference-local/sheets/`. The worst one only, picture beside the sheet to the main chat for the owner's yes.
-4. The character kits (weakness, falling and tolls are in).
-If usage allows: `belltide-researcher` on how professionals build stylised low-poly characters (one mesh or several, seams, baked shade, trim textures), from artists' own breakdowns; add what is new to the skill, short, with sources.
+4. The character kits: Blade's hook and charged blast, then Bastion, Oracle, Ranger.
+The research on stylised characters is done, in the `blender-models` skill.
 Still open from before: three timed Vesper fights, phase 2, planted boss weapons seen from the side.
 Push after review.
 

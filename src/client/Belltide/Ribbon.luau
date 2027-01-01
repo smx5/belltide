@@ -5,6 +5,7 @@ local Ribbon = {}
 Ribbon.__index = Ribbon
 local WHITE = Color3.new(1, 1, 1)
 local STREAK = "rbxassetid://140563570638162"
+local me = game:GetService("Players").LocalPlayer
 local all = {}
 -- how far out along the blade, how wide against its length, how clear at its best, glow, towards white
 local LAYERS = { { 0.985, 0.045, 0, 1, 0.7 }, { 0.9, 0.2, 0.5, 0.55, 0.25 }, { 0.72, 0.34, 0.8, 0.2, 0 } }
@@ -76,9 +77,10 @@ function Ribbon:step(dt, eye)
 			table.insert(pts, { tip = tip, hilt = hilt, age = 0 })
 		end
 		local n = #pts
-		local used = math.max(0, n - 1)
+		local plain = (tip - eye).Magnitude > 50 or (me:GetAttribute("P_oLook") or 0) ~= 0 -- far off, or a slower device: the bright edge alone
 		for li, l in LAYERS do
 			local list = b.layers[li]
+			local used = if plain and li > 1 then 0 else math.max(0, n - 1)
 			for i = 1, used do
 				local p, q = pts[i], pts[i + 1]
 				local function at(k)
@@ -118,8 +120,12 @@ end
 RunService.PostSimulation:Connect(function(dt)
 	local eye = workspace.CurrentCamera.CFrame.Position
 	for _, r in all do
-		if r.on or r.blades[1] and (#r.blades[1].pts > 0 or r.was) then
-			r.was = r.on or #r.blades[1].pts > 0
+		local busy = r.on
+		for _, b in r.blades do
+			busy = busy or #b.pts > 0
+		end
+		if busy or r.was then -- one step more than there are points, which puts the last of it out
+			r.was = busy
 			r:step(dt, eye)
 		end
 	end

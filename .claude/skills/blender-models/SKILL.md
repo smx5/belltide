@@ -69,3 +69,18 @@ Blender is for the shape. Movement in the game comes from our own code (`Rig`, `
 
 ## Effect textures
 Render slashes, dust, smoke and impacts in Blender as sheets (4x4 or 8x8 frames, clear background, 1024 px) and use them as flipbooks in particles. Free upload of our own pictures.
+
+## How professionals do it (researched 2027-01-01)
+Read on the page:
+- Order: separate blockout until the outline reads, then merge, clean mesh, unwrap, baked shade (AO), **values in grey**, colour, last shadows and small detail. [1]
+- Strongest contrast at one focal point (head, mouth); darker towards the bottom, so the eye goes up. [1]
+- Simple colours and gradients, palette chosen early, calm areas beside one detailed area; mix hard and soft edges, big, medium and small shapes. [2]
+- Roblox: at most 20,000 triangles a mesh, closed, no zero thickness (so cloaks need thickness), 4 bones a vertex. [3]
+
+Only from search summaries: a strong light baked from above and a darker one from below gives shade without brush strokes; test every joint in its extreme pose before adding detail; about three edge loops at a bending joint (only for one skinned mesh, not for our separate pieces).
+
+Not found: an artist's own account of what makes low-poly look AI-made, and a triangle count for creatures in a Roblox-like style.
+
+[1] https://80.lv/articles/designing-a-stylized-creature-in-zbrush-blender-marmoset-toolbag
+[2] https://80.lv/articles/creating-visual-interest-in-low-poly-artworks (about scenes)
+[3] https://create.roblox.com/docs/art/modeling/specifications

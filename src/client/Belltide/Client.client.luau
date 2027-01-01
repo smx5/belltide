@@ -2197,10 +2197,10 @@ function Fx.lost(pos, n) -- the tolls left where you fell: a small light only yo
 	lostBit = b
 	Hud.mark("tolls", me, "find", "Your " .. n .. " tolls", pos, nil, 1e9)
 end
-function Fx.fallen(lost)
+function Fx.fallen(lost, old)
 	spectating = false
 	setLock(nil)
-	Hud.banner("PULLED UNDER", if lost > 0 then "You lose a level. Your " .. lost .. " tolls lie where you fell" else "The bell calls you back", D.Colors.blood, 2.2)
+	Hud.banner("PULLED UNDER", if lost > 0 then "You lose a level. Your " .. lost .. " tolls lie where you fell" elseif (old or 0) > 0 then "You lose a level, and the tolls you left behind" else "You lose a level. The bell calls you back", D.Colors.blood, 2.2)
 end
 function Fx.bossIntro(m, name, color)
 	if not m or not inDream() then

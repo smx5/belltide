@@ -134,7 +134,7 @@ function World.interact(p, inst)
 		p.flasks, p.mana = p.maxFlasks, p.maxMana
 		Ctx.Hero.heal(p, p.max)
 		p.shrine = inst.Position
-		p.falls = 0
+		p.falls, p.lastStand = 0, false
 		Ctx.fx("shrine", inst)
 		Ctx.fxTo(p.plr, "openShrine", inst)
 		Ctx.Hero.push(p)

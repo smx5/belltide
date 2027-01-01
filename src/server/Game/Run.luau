@@ -272,10 +272,9 @@ function Run.bledOut(p)
 		end
 	else
 		-- out in the field: lose a level, wake at the last shrine inside the circle
-		p.level = math.max(1, p.level - 1)
-		local lost = p.tolls
+		local level, lost, where = p.level, p.tolls, p.root.Position
+		p.level = math.max(1, level - 1)
 		p.tolls = 0
-		Hero.lose(p, lost, p.root.Position)
 		local c, r = World.tide()
 		local at = p.shrine
 		if not at or (Vector3.new(at.X, 0, at.Z) - c).Magnitude > r - 20 then
@@ -284,10 +283,14 @@ function Run.bledOut(p)
 		p.waking = true
 		local ok, err = pcall(Hero.spawn, p, spot(at, math.random(8), 8, 9))
 		p.waking = false
-		if not ok then
+		if not ok then -- nothing is paid for a body that never came. Try again in a moment
 			warn("[Belltide] waking failed:", err)
+			p.level, p.tolls, p.downUntil = level, lost, now() + 1
+			return
 		end
-		Ctx.fxTo(p.plr, "fallen", lost)
+		local old = p.lost and p.lost.n or 0
+		Hero.lose(p, lost, where)
+		Ctx.fxTo(p.plr, "fallen", lost, old)
 	end
 end
 
@@ -647,7 +650,7 @@ function Run.back(p)
 	for _, k in { "hero", "level", "tolls", "relics", "offers", "weapon", "bag", "slot", "pouch", "stats", "rerolls", "standUsed", "graceUsed", "ult" } do
 		p[k] = a[k]
 	end
-	if a.lost then
+	if a.lost and state:GetAttribute("Phase") ~= "final" then
 		Hero.lose(p, a.lost.n, a.lost.pos)
 	end
 	p.ready = true
@@ -902,6 +905,7 @@ function Run.expedition()
 		reached = "DAY III"
 		for _, p in Ctx.Players do
 			p.standUsed, p.outside = false, false
+			Hero.lose(p) -- nobody comes back to the island from here
 		end
 		Run.joinable = false
 		set("Day", 3)

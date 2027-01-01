@@ -57,6 +57,12 @@ D.Heroes = {
 		ult = "Thornrain", ultDesc = "Blacken the sky with arrows", passive = "Moves 8% faster. Blood and frost build up quicker" },
 }
 
+-- the kits after Nightreign, one hero at a time. false gives that hero the old one back
+D.NewKit = { Blade = true }
+if D.NewKit.Blade then
+	D.Heroes.Blade.passive = "Lives through one deadly blow, once between wayside bells. Perfect dodges restore stamina"
+end
+
 ----------------------------------------------------------------- attributes: what makes one oath different from the next
 D.StatOrder = { "vig", "mnd", "fin", "str", "dex", "int", "fai", "arc" }
 D.Stats = {

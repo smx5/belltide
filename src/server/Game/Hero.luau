@@ -280,7 +280,7 @@ function Hero.spawn(p, cf, hall)
 	pcall(root.SetNetworkOwner, root, plr)
 	p.char, p.hum, p.root = m, hum, root
 	p.alive, p.downed, p.hall, p.test = true, false, hall == true, hall == "test"
-	p.falls = 0
+	p.falls, p.lastStand = 0, false
 	if hall then
 		Hero.lose(p)
 	end
@@ -595,6 +595,12 @@ function Hero.hurt(p, amt, o)
 		amt *= 1 - math.min(0.45, Hero.relic(p, "res"))
 	end
 	p.hp -= amt
+	if p.hp <= 0 and p.hero == "Blade" and D.NewKit.Blade and not p.lastStand and not o.pure then
+		p.lastStand = true -- forgiven one mistake
+		p.hp = math.max(1, p.max * 0.08)
+		p.iUntil = t + 1.2
+		Ctx.fxTo(p.plr, "note", "That should have ended you. Not twice", D.Colors.gold)
+	end
 	if p.hp <= 0 and Hero.relic(p, "stand") > 0 and not p.standUsed then
 		p.standUsed = true
 		p.hp = math.max(1, p.max * 0.12)
@@ -656,7 +662,7 @@ local function helpDowned(p, center, radius)
 	-- slow weapons raise in three blows, quick ones in five, so no class is bad at it
 	local lift = if D.Weapons[p.weapon.type].stance == "great" then 0.34 else 0.2
 	for _, q in Ctx.Players do
-		if q ~= p and q.downed and q.root and (q.root.Position - center).Magnitude < radius + 4 then
+		if q ~= p and q.downed and not q.waking and q.root and (q.root.Position - center).Magnitude < radius + 4 then
 			q.downHP -= lift / math.max(1, q.falls or 1)
 			Ctx.fx("block", q.root.Position + Vector3.new(0, 1, 0), q.char)
 			if q.downHP < 0.01 then -- five fifths are not quite one
@@ -1391,7 +1397,7 @@ function Skill.Oracle(p)
 			end)
 		end
 		for _, q in Ctx.Players do
-			if q.root and q.alive and (q.root.Position - p.root.Position).Magnitude < 40 then
+			if q.root and q.alive and not q.waking and (q.root.Position - p.root.Position).Magnitude < 40 then
 				if q.downed then
 					q.downHP -= 0.6 / math.max(1, q.falls or 1)
 					if q.downHP < 0.01 then

@@ -344,7 +344,7 @@ function Foes.hurt(e, amt, poise, p, o)
 	local el = p and Ctx.Hero.element(p)
 	if el and not o.chain then
 		if el == "Ember" then
-			e.burnUntil, e.burn, e.burnBy = t + 4, math.max(e.burn, amt * 0.14 * Ctx.Hero.affinity(p, el) * fill(e, el)), p
+			e.burnUntil, e.burn, e.burnBy = t + 4, math.max(e.burn, amt * 0.14 * Ctx.Hero.affinity(p, el) * (if fill(e, el) > 1 then fill(e, el) / D.WeakHit else 1)), p
 		elseif el == "Storm" then
 			local n = 0
 			for _, f in table.clone(Ctx.Foes) do

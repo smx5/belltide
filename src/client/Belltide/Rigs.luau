@@ -189,6 +189,9 @@ function Rigs.start()
 		if live[m] and live[m].storm then
 			live[m].storm:stop()
 		end
+		if live[m] and live[m].ribbon then
+			live[m].ribbon:destroy()
+		end
 		live[m] = nil
 	end)
 	for _, m in CS:GetTagged("Rig") do
@@ -204,6 +207,9 @@ function Rigs.start()
 			if not m.Parent then
 				if e.storm then
 					e.storm:stop()
+				end
+				if e.ribbon then
+					e.ribbon:destroy()
 				end
 				live[m] = nil
 				continue
