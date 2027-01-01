@@ -8,6 +8,17 @@ This is the order of work until the game comes out. It replaces the order in [[R
 
 **Aim, in the owner's words:** as much in the game as Nightreign has, published as soon as possible. Their rules take what works and our names, looks, stories and numbers stay our own.
 
+## Focus now: one good quarter of an hour
+The owner asked on 2027-01-01 what matters most and left the choice to the manager. Until this is done, nothing else from the list is started.
+1. Hall entrance, already begun.
+2. Daylight and ground of the whole island.
+3. The town, rebuilt to the final quality (the manager's pick).
+4. Near the town: one sealed cell and one raid, the captain who hunts a player.
+5. The Vesper Knight at night, against the boss list in part 4.
+6. **Owner** plays it from the Hall to the Vesper Knight and says whether it is fun.
+
+Then the rest of the list, built to that level. Saves and cheating (part 6) come before the game opens; do them when Studio pictures are not possible.
+
 ## How each part is done
 1. Before: read [[Lessons]], the owner's open answers on the review board, and the skill that fits (`roblox-dev` for saving, safety, speed and screens; `improve-loop` for looks).
 2. Look in the catalog how the mechanic works, and what can be read about why it is good.
