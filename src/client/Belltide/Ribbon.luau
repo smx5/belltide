@@ -4,11 +4,11 @@ local RunService = game:GetService("RunService")
 local Ribbon = {}
 Ribbon.__index = Ribbon
 local WHITE = Color3.new(1, 1, 1)
-local STREAK = "rbxassetid://140563570638162"
+local STREAK = "rbxassetid://135507118763183"
 local me = game:GetService("Players").LocalPlayer
 local all = {}
 -- how far out along the blade, how wide against its length, how clear at its best, glow, towards white
-local LAYERS = { { 0.985, 0.045, 0, 1, 0.7 }, { 0.93, 0.13, 0.72, 0.5, 0.2 } }
+local LAYERS = { { 0.98, 0.07, 0, 1, 0.7 }, { 0.92, 0.22, 0.6, 0.5, 0.2 } }
 
 function Ribbon.new(w, color)
 	local self = setmetatable({ blades = {}, color = color, on = false, heavy = false, held = false, parts = {} }, Ribbon)

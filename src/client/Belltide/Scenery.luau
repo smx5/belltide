@@ -1,4 +1,4 @@
--- The living world on this client: time of day, the tide wall, rain, loot on the ground, chest lids.
+-- The living world on this client: time of day, the edge of the night, rain, loot on the ground, chest lids.
 local CS = game:GetService("CollectionService")
 local RS = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
@@ -285,26 +285,28 @@ local function light(dt)
 	end
 end
 
-------------------------------------------------------------------- the tide: a wall of water at the edge of the circle
-local N, W = 44, 26
-local wall, foam = {}, {}
+------------------------------------------------------------------- the tide: the edge of the night, mist that stands up round the circle
+local N, W, TALL = 44, 26, 52 -- pieces, studs each, height
+local post, veil = {}, {}
+for i = 0, N do
+	post[i] = Instance.new("Attachment")
+	post[i].Parent = workspace.Terrain
+end
 for i = 1, N do
-	local function p(color, mat, tr)
-		local q = Instance.new("Part")
-		q.Anchored, q.CanCollide, q.CanQuery, q.CanTouch, q.CastShadow = true, false, false, false, false
-		q.Color, q.Material, q.Transparency = color, mat, tr
-		q.TopSurface, q.BottomSurface = 0, 0
-		q.CFrame = CFrame.new(0, -900, 0)
-		q.Parent = bin
-		return q
-	end
-	wall[i] = p(rgb(44, 132, 164):Lerp(rgb(70, 176, 190), (i % 3) / 3), Enum.Material.SmoothPlastic, 0.3)
-	foam[i] = p(rgb(222, 250, 248), Enum.Material.Neon, 0.25)
+	local m = Instance.new("Beam")
+	m.Attachment0, m.Attachment1, m.Segments = post[i - 1], post[i], 1
+	m.Texture, m.TextureMode, m.TextureLength, m.TextureSpeed = "rbxassetid://79175088850912", Enum.TextureMode.Stretch, 0.25, 0
+	m.Color = ColorSequence.new(rgb(112, 176, 214))
+	m.LightEmission, m.LightInfluence, m.Brightness = 0.35, 0, 1
+	m.Transparency = NumberSequence.new(0.12)
+	m.Width0, m.Width1, m.Enabled = TALL, TALL, false
+	m.Parent = workspace.Terrain
+	veil[i] = m
 end
 local ray = RaycastParams.new()
 ray.FilterType = Enum.RaycastFilterType.Include
 ray.FilterDescendantsInstances = { workspace.Terrain }
-local hidden, acc, phase = true, 0, 0
+local acc, phase = 0, 0
 local function tideWall(dt, pos)
 	phase += dt
 	acc += dt
@@ -314,41 +316,28 @@ local function tideWall(dt, pos)
 	acc = 0
 	local x, z, r = Hud.tideNow()
 	local off = Vector3.new(pos.X - x, 0, pos.Z - z)
-	local edge = off.Magnitude - r
-	local show = state:GetAttribute("Phase") == "day" and not inHall() and math.abs(edge) < 520
+	local show = state:GetAttribute("Phase") == "day" and not inHall() and math.abs(off.Magnitude - r) < 520
+	local count = if show then math.min(N, math.floor(6.283 * r / W) + 1) else 0
+	for i = 1, N do
+		veil[i].Enabled = i <= count
+	end
 	if not show then
-		if not hidden then
-			hidden = true
-			for i = 1, N do
-				wall[i].CFrame, foam[i].CFrame = CFrame.new(0, -900, 0), CFrame.new(0, -900, 0)
-			end
-		end
 		return
 	end
-	hidden = false
-	local count = math.min(N, math.floor(6.283 * r / W) + 1)
 	local da = if count < N then 6.283 / count else W / r
-	local a0 = math.floor(math.atan2(off.Z, off.X) / da) * da
-	local parts, cfs = {}, {}
-	for i = 1, N do
-		if i > count then
-			table.insert(parts, wall[i]) table.insert(cfs, CFrame.new(0, -900, 0))
-			table.insert(parts, foam[i]) table.insert(cfs, CFrame.new(0, -900, 0))
-			continue
-		end
-		local a = a0 + (i - count / 2) * da
+	local first = math.floor(math.atan2(off.Z, off.X) / da) - count // 2
+	for i = 0, count do
+		local n = first + i
+		local a = n * da
 		local px, pz = x + math.cos(a) * r, z + math.sin(a) * r
-		local h = 30 + 5 * math.sin(phase * 1.7 + a * r * 0.03) + 3 * math.sin(phase * 2.9 + a * r * 0.09)
 		local hit = workspace:Raycast(Vector3.new(px, 520, pz), Vector3.new(0, -620, 0), ray)
 		local g = math.max(hit and hit.Position.Y or 0, -2)
-		local cf = CFrame.new(px, g + h / 2 - 8, pz) * CFrame.Angles(0, -a + math.pi / 2, 0) * CFrame.Angles(0.1, 0, 0)
-		if math.abs(wall[i].Size.Y - 44) > 0.1 then
-			wall[i].Size, foam[i].Size = Vector3.new(W * 1.12, 44, 5), Vector3.new(W * 1.12, 1.6, 6.4)
+		local along = Vector3.new(-math.sin(a), 0, math.cos(a))
+		post[i].CFrame = CFrame.fromMatrix(Vector3.new(px, g + TALL / 2 - 4, pz), along, Vector3.yAxis)
+		if i > 0 then
+			veil[i]:SetTextureOffset(((n - 1) * 0.25 + phase * 0.02) % 1)
 		end
-		table.insert(parts, wall[i]) table.insert(cfs, cf * CFrame.new(0, h / 2 - 22, 0))
-		table.insert(parts, foam[i]) table.insert(cfs, cf * CFrame.new(0, h / 2 + 0.4, 0))
 	end
-	workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
 ------------------------------------------------------------------- rain

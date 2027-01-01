@@ -40,6 +40,18 @@ local function put(name, cf, parent, scale)
 	return m
 end
 local WARM_ = rgb(255, 196, 142)
+local function cup(parent, cf, w) -- an iron cup with a flame in it. cf: where its foot stands
+	local p = part(parent, V3(0.7, w, w), cf * CF(0, 0.35, 0) * CFrame.Angles(0, 0, math.pi / 2), rgb(44, 42, 50), { name = "Lantern", mat = Enum.Material.Metal, ghost = true })
+	p.Shape = Enum.PartType.Cylinder
+	local a = Instance.new("Attachment")
+	a.Name = "Flame"
+	a.Parent = p
+	a.WorldPosition = cf.Position + V3(0, 0.55, 0)
+	a:SetAttribute("Size", w * 1.25)
+	a:SetAttribute("Tint", rgb(255, 168, 84))
+	a:AddTag("Fire") -- drawn by the client, see Fire
+	return p
+end
 local function glow(cf, color, range, bright, shadows)
 	local p = part(lights, V3(0.2, 0.2, 0.2), cf, color, { ghost = true, t = 1, name = "Glow", noshadow = true })
 	local l = Instance.new("PointLight")
@@ -472,7 +484,7 @@ function H.grounds()
 			local z = 92 + i * 10
 			if i % 2 == 0 then
 				part(props, V3(0.8, 7, 0.8), at(9 * k, 3, z), DARK, { name = "Lamp" })
-				part(props, V3(1.6, 1.8, 1.6), at(9 * k, 7.2, z), rgb(255, 206, 120), { name = "Lantern", mat = Enum.Material.Neon, ghost = true })
+				cup(props, at(9 * k, 6.3, z), 1.6)
 				glow(at(9 * k, 7.2, z), WARM, 24, 1.6)
 			end
 		end
@@ -724,7 +736,7 @@ function H.beds(list)
 		-- a lantern on every other bed's corner
 		if i % 2 == 0 then
 			part(f, V3(0.5, 4.4, 0.5), c * CF(4, 2, 4.4), DARK, { name = "Lamp" })
-			local b = part(f, V3(1.1, 1.4, 1.1), c * CF(4, 4.8, 4.4), rgb(255, 206, 120), { name = "Lantern", mat = Enum.Material.Neon, ghost = true })
+			local b = cup(f, c * CF(4, 4.1, 4.4), 1.1)
 			local l = Instance.new("PointLight")
 			l.Color, l.Range, l.Brightness = WARM, 20, 0.8
 			l.Parent = b
@@ -744,7 +756,7 @@ function H.dock()
 			local z = 156 + i * 18
 			local y = -(z - 150) * 0.46
 			part(shell, V3(2, 5, 2), at(10 * k, y + 1.5, z), STONE2, { name = "Post" })
-			part(props, V3(1.4, 1.4, 1.4), at(10 * k, y + 4.8, z), rgb(255, 206, 120), { name = "Lantern", mat = Enum.Material.Neon, ghost = true })
+			cup(props, at(10 * k, y + 4.1, z), 1.4)
 			if i % 2 == 0 then
 				glow(at(10 * k, y + 5, z), WARM, 26, 1.6)
 			end
@@ -778,7 +790,7 @@ function H.dock()
 	b(0, 36, 0, 26, 1, 1, WOOD, { name = "Yard" })
 	part(props, V3(24, 20, 0.5), s * CF(0, 25.6, -1) * CFrame.Angles(R(-5), 0, 0), rgb(214, 204, 184), { name = "Sail", ghost = true })
 	part(props, V3(8, 8, 0.6), s * CF(0, 26, -1.2) * CFrame.Angles(R(-5), 0, R(45)), TEAL, { name = "Crest", ghost = true })
-	b(0, 7.4, 26, 1.4, 1.8, 1.4, rgb(255, 206, 120), { name = "Lantern", mat = Enum.Material.Neon, ghost = true })
+	cup(shell, s * CF(0, 6.5, 26), 1.4)
 	glow(s * CF(0, 8, 24), WARM, 36, 2.4)
 	for i = 0, 4 do
 		part(props, V3(2.8, 2.8, 2.8), at(-11 + (i % 2) * 3.2, -45.2 + (i // 4) * 2.8, 288 + (i // 2) * 3.2, i * 11), tone(WOOD, 0.2), { name = "Crate" })

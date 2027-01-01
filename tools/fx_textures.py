@@ -1,5 +1,6 @@
 # Our own effect pictures. Run with Blender's python: python tools/fx_textures.py <out folder>
-# streak: a soft line for sword ribbons. contact: the hard flash where steel meets. dust: 4x4 frames of a puff that thins out. crack: the ground split by a weight.
+# streak: a soft line for sword ribbons. contact: the hard flash where steel meets. dust: 4x4 frames of a puff that thins out. crack: the ground split by a weight. veil: the edge of the night, mist that stands up and tears at the top, repeats sideways.
+# A Beam runs down the picture, from its top edge to its bottom edge: streak and veil are turned for that.
 import numpy as np, zlib, struct, sys, os
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 def png(name, a):
@@ -15,7 +16,7 @@ def fbm(n, c=4, o=4): s = sum(noise(n, c * 2 ** k) * .5 ** k for k in range(o));
 rgba = lambda l, a: np.dstack([l, l, l, a])
 # streak: thin scratches along it, soft at both sides
 v = np.linspace(-1, 1, 64); line = np.interp(np.arange(64), np.arange(0, 64, 4), rng.random(16))
-a = np.clip(1 - np.abs(v), 0, 1) ** 1.6 * (.55 + .45 * line); png("streak", rgba(np.ones((64, 256)), np.repeat(a[:, None], 256, 1)))
+a = np.clip(1 - np.abs(v), 0, 1) ** 1.6 * (.55 + .45 * line); png("streak", np.rot90(rgba(np.ones((64, 256)), np.repeat(a[:, None], 256, 1))))
 # contact: a hot middle and uneven hard rays
 n = 256; y, x = np.mgrid[-1:1:n * 1j, -1:1:n * 1j]; r = np.hypot(x, y) + 1e-6; th = np.arctan2(y, x); a = np.clip(1.25 - r / .17, 0, 1)
 for ang, L, w in ((.2, .98, .05), (3.3, .9, .045), (1.45, .62, .04), (4.9, .55, .04), (.85, .42, .03), (2.35, .5, .03), (4.05, .36, .03), (5.7, .46, .03)):
@@ -43,6 +44,20 @@ def crack(n=512, seed=11):
     a = np.maximum(line * .96, plate); g = lit * (1 - line) + .05 * line
     return np.dstack([g, g * .96, g * .92, a])
 png("crack", crack())
+def veil(w=1024, h=512, seed=23):
+    r = np.random.default_rng(seed)
+    def wave(cx, cy, squeeze=1): # repeats sideways
+        g = r.random((cy + 1, cx)); u = np.linspace(0, cx, w, endpoint=False); q = np.linspace(0, cy, h, endpoint=False); i, j = u.astype(int), q.astype(int); f, e = u - i, q - j; f, e = f * f * (3 - 2 * f), (e * e * (3 - 2 * e))[:, None]
+        row = lambda k: g[k][:, i] * (1 - f) + g[k][:, (i + 1) % cx] * f
+        return row(j) * (1 - e) + row(j + 1) * e
+    up = np.linspace(1, 0, h)[:, None]
+    tongue = .5 * wave(9, 2) + .3 * wave(23, 3) + .2 * wave(61, 4); mist = .55 * wave(7, 5) + .3 * wave(17, 9) + .15 * wave(41, 20)
+    top = .25 + .75 * tongue
+    body = np.clip((top - up) / .42, 0, 1) ** 1.3
+    a = body * (.35 + .65 * mist) * (.55 + .45 * (1 - up)) ; a *= np.clip(up / .05, 0, 1)
+    rim = np.exp(-((up - top + .12) / .05) ** 2) * .35 * mist
+    return np.dstack([np.clip(.62 + .5 * mist + rim, 0, 1)] * 3 + [np.clip(a * 1.25 + rim, 0, 1)])
+png("veil", np.rot90(veil()))
 
 def over(a): return a[..., :3] * a[..., 3:] + .13 * (1 - a[..., 3:])
 def load(f): return f
