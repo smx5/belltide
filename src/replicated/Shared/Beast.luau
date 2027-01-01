@@ -65,6 +65,41 @@ local TRIM = {
 	{ "Neck", "Part", V3(0.46, 0.44, 0.46), V3(0, -0.84, -0.3), V3(20, 0, 0), BRASS, "Metal" }, { "Neck", "Part", V3(0.62, 0.14, 0.62), V3(0, -1.08, -0.36), V3(20, 0, 0), BRASS, "Metal" },
 	{ "Neck", "Part", V3(0.06, 0.4, 0.05), V3(0.08, -0.9, -0.56), V3(20, 0, 14), rgb(20, 16, 14) },
 }
+-- the modelled body (tools/models/hound.py): pieces called Bone__stuff in Assets.Beasts, each with the place of its middle ("At")
+local STUFF = { fur = { FUR }, under = { UNDER }, mane = { MANE }, claw = { CLAW }, eye = { EMBER, "Neon" }, iron = { IRON, "Metal" }, brass = { BRASS, "Metal" }, gum = { rgb(96, 30, 40) }, scar = { rgb(122, 74, 76) } }
+local FLIP = CFrame.Angles(0, math.pi, 0) -- the importer turns every piece round
+local function dress(m, made, joint, kit)
+	local function place(piece)
+		return CFrame.new(piece:GetAttribute("At")) * FLIP
+	end
+	local function take(piece, name)
+		local p, s = piece:Clone(), STUFF[piece.Name:match("__(%w+)$")]
+		p.Name, p.Color, p.Material = name, s[1], Enum.Material[s[2] or "SmoothPlastic"]
+		p.Anchored, p.CanCollide, p.CanTouch, p.Massless, p.CastShadow = false, false, false, true, s[2] ~= "Neon"
+		return p
+	end
+	local main, frame = {}, { HumanoidRootPart = CFrame.identity }
+	for _, b in BONES do
+		local piece = kit:FindFirstChild(b[1] .. "__fur") or kit:FindFirstChild(b[1] .. "__under") or kit:FindFirstChild(b[1] .. "__mane")
+		main[piece] = true
+		local p = take(piece, b[1])
+		joint[b[1]], frame[b[1]] = joint[b[2]] * CFrame.new(b[3]), place(piece)
+		p.CFrame = joint[b[1]] * frame[b[1]]
+		local j = Instance.new("Motor6D")
+		j.Name, j.Part0, j.Part1, j.C0, j.C1 = b[7], made[b[2]], p, frame[b[2]]:Inverse() * CFrame.new(b[3]), frame[b[1]]:Inverse()
+		j.Parent, p.Parent = p, m
+		made[b[1]] = p
+	end
+	for _, piece in kit:GetChildren() do
+		if not main[piece] then
+			local bone = piece.Name:match("^(%w-)__")
+			local p, w = take(piece, "Trim"), Instance.new("Weld")
+			w.Part0, w.Part1, w.C0 = made[bone], p, frame[bone]:Inverse() * place(piece)
+			p.CFrame = made[bone].CFrame * w.C0
+			w.Parent, p.Parent = p, m
+		end
+	end
+end
 function M.build(name)
 	local m = Instance.new("Model")
 	m.Name = name or "Bellhound"
@@ -83,7 +118,12 @@ function M.build(name)
 	root.Parent = m
 	m.PrimaryPart = root
 	local made, joint = { HumanoidRootPart = root }, { HumanoidRootPart = root.CFrame }
-	for _, b in BONES do
+	local kits = script.Parent.Parent.Assets:FindFirstChild("Beasts")
+	local kit = kits and (kits:FindFirstChild(m.Name) or kits:FindFirstChild("Bellhound"))
+	if kit then
+		dress(m, made, joint, kit)
+	end
+	for _, b in if kit then {} else BONES do
 		local p = part("Part", b[5], b[6])
 		p.Name = b[1]
 		joint[b[1]] = joint[b[2]] * CFrame.new(b[3])
@@ -94,7 +134,7 @@ function M.build(name)
 		j.Parent, p.Parent = p, m
 		made[b[1]] = p
 	end
-	for _, t in TRIM do
+	for _, t in if kit then {} else TRIM do
 		local p = part(t[2], t[3], t[6], t[7])
 		p.Name = "Trim"
 		p.CastShadow = t[7] ~= "Neon"

@@ -403,7 +403,7 @@ local SHAPE = { -- stretch, how it slows, how it falls
 	needle = { 2.4, 7, -20 }, arc = { 1.2, 4, -60 }, line = { 3, 8, -8 }, ring = { 0, 6, -10 }, cone = { 1.8, 5, -50 }, slab = { 0.9, 4, -80 }, burst = { 0, 5, -95 }, motes = { 0, 6, 9 },
 }
 local shed = { i = 0 }
-local STEEL = Color3.fromRGB(255, 214, 158) -- steel struck hot
+local STEEL = Color3.fromRGB(255, 176, 92) -- steel struck hot
 function V.spray(pos, dir, spec, color, shape, scale)
 	shed.i = shed.i % 16 + 1
 	local s = shed[shed.i]
@@ -422,6 +422,8 @@ function V.spray(pos, dir, spec, color, shape, scale)
 	local q, e = SHAPE[shape] or SHAPE.arc, s.e
 	s.a.CFrame = CFrame.lookAlong(pos, if math.abs(dir.Y) > 0.98 then dir + Vector3.new(0.03, 0, 0) else dir)
 	e.Color = ColorSequence.new(color)
+	local hot = shape == "line" and color == STEEL
+	e.LightEmission, e.Brightness = if hot then 1 else 0.65, if hot then 3 else 1
 	e.SpreadAngle = Vector2.new(spec[2], if shape == "arc" or shape == "slab" then spec[2] * 0.35 else spec[2])
 	e.Speed = NumberRange.new(14 * spec[3], 38 * spec[3])
 	e.Lifetime = if shape == "motes" then NumberRange.new(0.5, 1) else NumberRange.new(0.18, 0.42)
@@ -443,7 +445,7 @@ function V.hit(pos, dir, color, kind, fam, cut)
 			return
 		end
 		-- many thin sparks thrown along the cut, never one solid stick of light
-		V.spray(pos, axis.Unit, { 3 + len * 1.1, 9, 0.7 + len * 0.13, 0.12 + thick * 0.7 }, STEEL, "line", 1)
+		V.spray(pos, axis.Unit, { 5 + len * 1.4, 12, 0.7 + len * 0.13, 0.26 + thick * 0.9 }, STEEL, "line", 1)
 	end
 	local up = Vector3.yAxis
 	local side = Vector3.new(-dir.Z, 0, dir.X)
