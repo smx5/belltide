@@ -61,6 +61,7 @@ D.Heroes = {
 D.NewKit = { Blade = true }
 if D.NewKit.Blade then
 	D.Heroes.Blade.passive = "Lives through one deadly blow, once between wayside bells. Perfect dodges restore stamina"
+	D.Heroes.Blade.skill, D.Heroes.Blade.skillDesc, D.Heroes.Blade.skillCd = "Gravehook", "Hook a small foe to your feet, or haul yourself to a great one or a wall", 10
 end
 
 ----------------------------------------------------------------- attributes: what makes one oath different from the next

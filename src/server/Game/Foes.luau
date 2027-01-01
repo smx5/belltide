@@ -7,6 +7,9 @@ local now, flat = Ctx.now, Ctx.flat
 
 local Foes = {}
 Ctx.Foes_ = Foes
+Foes.sizeOf = function(e) -- small, knight, big, elite, boss
+	return require(RS.Shared:WaitForChild("Weight")).size(e.def)
+end
 Ctx.Wild = require(script.Parent.Wild)
 Foes.scale = { hp = 1, dmg = 1 }
 local TELL = D.Tell
@@ -232,6 +235,28 @@ local function stagger(e, dur, clip, open)
 	end
 end
 Foes.stagger = stagger
+-- dragged to a spot by somebody's hook: off its feet for a moment, and open when it lands
+function Foes.drag(e, to, dur)
+	stagger(e, dur + 0.75, "Stagger", false)
+	local from, t0 = e.root.Position, now()
+	local lift = from.Y - Ctx.floor(from).Y
+	local spin = e.root.CFrame.Rotation
+	local con
+	con = game:GetService("RunService").Heartbeat:Connect(function()
+		local k = math.min(1, (now() - t0) / dur)
+		if e.hp <= 0 or not e.root.Parent then
+			con:Disconnect()
+			return
+		end
+		local at = from:Lerp(to, k)
+		local y = math.max(Ctx.floor(at).Y + lift, from.Y + (to.Y + lift - from.Y) * k)
+		e.model:PivotTo(spin + Vector3.new(at.X, y, at.Z))
+		e.root.AssemblyLinearVelocity = Vector3.zero
+		if k >= 1 then
+			con:Disconnect()
+		end
+	end)
+end
 
 ------------------------------------------------------------------- taking damage
 -- a full frost or blood gauge bursts

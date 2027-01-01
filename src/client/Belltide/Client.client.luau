@@ -518,12 +518,16 @@ function Do.art()
 end
 local SK = { Blade = { "DashSlash", 1.1, 0.6 }, Bastion = { "Bulwark", 1, 0.75 }, Oracle = { "Plant", 1.6, 0.9 }, Ranger = { "Bow1", 1.2, 0.55 } }
 local UL = { Blade = { "LeapSlam", 1.1, 1.5 }, Bastion = { "Roar", 1.6, 1.1 }, Oracle = { "CastBig", 1.15, 1.3 }, Ranger = { "BowUp", 1.2, 1 } }
+if D.NewKit.Blade then
+	SK.Blade = { "Throw", 1, 0.5 }
+end
 local function special(kind, tab)
 	local h = me:GetAttribute("Hero") or "Blade"
 	local s = tab[h]
 	local a = aim()
 	local dir, t = unit(flat(a - root.Position)), nil
-	if h == "Blade" then
+	local hooks = h == "Blade" and kind == "skill" and D.NewKit.Blade
+	if h == "Blade" and not hooks then
 		dir, t = meleeDir(26)
 	elseif h == "Bastion" and kind == "ult" then
 		local _, near = meleeDir(40)
@@ -532,7 +536,7 @@ local function special(kind, tab)
 	send(kind, a)
 	start(s[1], s[2], s[3], dir, t, 6)
 	faceNow(dir)
-	if h == "Blade" then
+	if h == "Blade" and not hooks then
 		crescent(s[1], if kind == "ult" then 0.95 else 0.33, 12, D.Colors.gold)
 	end
 end
@@ -1110,6 +1114,10 @@ RunService.PreSimulation:Connect(function(dt)
 	if t - push.t0 < push.dur then
 		local k = (t - push.t0) / push.dur
 		v = push.v * (if push.kind == "roll" then 1.05 - 0.6 * k * k elseif push.kind == "yank" then 1 else (1 - k) ^ 1.5)
+		if push.kind == "yank" and push.to then -- brakes as it arrives, and stands still for what is left of the pull
+			local left = flat(push.to - root.Position):Dot(push.v.Unit) - push.stop
+			v = push.v.Unit * math.clamp(left * 14, 0, push.v.Magnitude)
+		end
 	elseif busy and act.steps then
 		local ct = (t - act.t0) * act.rate
 		for _, s in act.steps do
@@ -1629,7 +1637,8 @@ function Fx.yank(to, stop) -- hauled in on a chain
 	guarding, buffered = false, nil
 	act.busy = clock() + 0.45
 	if far > 1 then
-		push.v, push.t0, push.dur, push.kind = d.Unit * math.min(far / 0.42, 170), clock(), 0.42, "yank"
+		push.v, push.t0, push.dur, push.kind = d.Unit * math.min(far / 0.34, 170), clock(), math.max(0.42, far / 170 + 0.12), "yank"
+		push.to, push.stop = to, stop
 	end
 	Vfx.shake(0.6, 0.3)
 end
@@ -1922,7 +1931,7 @@ function Fx.turn2(at) -- you stepped through it: look back at it
 	end
 end
 function Fx.recoil(dir)
-	push.v, push.t0, push.dur, push.kind = dir * 46, clock(), 0.26, "yank"
+	push.v, push.t0, push.dur, push.kind, push.to = dir * 46, clock(), 0.26, "yank", nil
 end
 function Fx.art(c, kind)
 	local _, r = posOf(c)

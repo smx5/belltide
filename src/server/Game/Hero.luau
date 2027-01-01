@@ -1343,7 +1343,66 @@ end
 
 local Skill, Ult = {}, {}
 
-function Skill.Blade(p)
+local HOOK = 62 -- studs the chain reaches
+local function hook(p, aim)
+	local tok = begin(p, 0.5)
+	Hero.anim(p, "Throw", 1, 0)
+	later(p, tok, 0.16, function()
+		local o = p.root.Position
+		local way = (if finite(aim) then aim else o + p.root.CFrame.LookVector * HOOK) - o
+		way = if way.Magnitude > 0.5 then way.Unit else p.root.CFrame.LookVector
+		Ctx.ground(o) -- refreshes what counts as solid
+		local best, bd
+		for _, e in Ctx.Foes do
+			if e.hp > 0 and e.root then
+				local to = e.root.Position - o
+				local along = to:Dot(way)
+				local off = (to - way * along).Magnitude - e.rad
+				if along > 2 and along < HOOK + e.rad and off < 3.5 and (not bd or along < bd) and not workspace:Raycast(o, to, Ctx.solid) then
+					best, bd = e, along
+				end
+			end
+		end
+		if Hero.relic(p, "h_wake") > 0 then
+			shoot(p, "wave", flat(way).Magnitude > 0.1 and flat(way).Unit or flat(p.root.CFrame.LookVector).Unit, 1.8, 24, { speed = 80, radius = 5.5, life = 1, pierce = true, hug = true, oath = true })
+		end
+		if best then
+			local e = best
+			Ctx.fx("chain", p.root, e.root.Position)
+			local size = Ctx.Foes_.sizeOf(e)
+			Ctx.Foes_.hurt(e, Hero.damageFor(p, 0.8, e, true), 12, p, { light = true })
+			if e.hp <= 0 then
+				return
+			end
+			if (size == "small" or size == "knight") and not e.def.dummy then
+				local back = flat(e.root.Position - o)
+				if back.Magnitude > 7 then
+					Ctx.Foes_.drag(e, Ctx.floor(o + back.Unit * 6), 0.28)
+				end
+				return
+			end
+			p.grace = now() + 1.5
+			Ctx.fxTo(p.plr, "yank", e.root.Position, e.rad + 4)
+			return
+		end
+		local wall = workspace:Raycast(o, way * HOOK, Ctx.solid)
+		if wall and flat(wall.Position - o).Magnitude > 10 then
+			Ctx.fx("chain", p.root, wall.Position)
+			p.grace = now() + 1.5
+			Ctx.fxTo(p.plr, "yank", wall.Position, 3)
+			return
+		end
+		Ctx.fx("chain", p.root, if wall then wall.Position else o + way * HOOK * 0.6) -- caught nothing: soon ready again
+		p.skillAt = math.min(p.skillAt, now() + 2)
+		p.plr:SetAttribute("SkillAt", workspace:GetServerTimeNow() + 2)
+		p.plr:SetAttribute("SkillCd", 2)
+	end)
+end
+function Skill.Blade(p, aim)
+	if D.NewKit.Blade then
+		hook(p, aim)
+		return
+	end
 	local tok = begin(p, 0.6)
 	p.iUntil = now() + 0.4
 	if Hero.relic(p, "h_wake") > 0 then
