@@ -126,9 +126,13 @@ All four heroes have the new kit. Old ones: `D.NewKit` in `Data.luau`. What they
 ## Next step
 Read first: the top of [[Owner Brief]], and "No sheet, no model" in the `blender-models` skill. No Bellhound, Tocsin, Warden, Mourner or Walker models.
 1. **Drowned Husk:** new model after sheet 06 is ready (`tools/models/husk.py`, picture in `reference-local/compare/husk.jpg`). Waits for the owner's yes. Then: into the game beside the old one, walk, attack, die.
-2. **Effects.** Storm verse: art director YES. Water ring and Drowned Song rebuilt a second time as a drawn breaking wave on 12 curved ribbons (`V.swell`, picture from `tools/fx_wave.js`), picture `oracle-water-storm-2027-01-01.jpg`. Held blast made wider, not judged again. Still to judge: hook, mark, whirl, great arrow.
-   **Husk:** the neck fold is merged into the cape and the shoulders slope (`tools/models/husk.py`). The new picture beside sheet and old model is in the shared notes: waits for the owner's yes.
-3. Smoothness measured: frame time in a crowd, input delay, blends, feet, camera.
+2. **Before the next push (reviewer: no push yet, commits 4fd3107 and later are local only):**
+   - `V.swell`: `floor` looks only 6 studs up, so on a steep rise the ring sinks. Walk outwards in about four steps, each from the last height found.
+   - `Grit`: one water ring asks for about 200 pieces, the pool holds 130. Fewer water pieces, or a pool of about 300.
+   - Drowned Song (art director NO, one fix away): the droplets are pale rectangles. Teardrops 0.15 x 0.5, teal 60,170,175, none within 6 studs of the camera. Then let the streaks run upwards during the hold.
+   Art director YES: storm verse, water ring. Still to judge: held blast, hook, mark, whirl, great arrow.
+   **Husk:** art director YES. Picture beside sheet and old model is in the shared notes: waits for the owner's yes.
+3. Smoothness: frame time measured in Studio on this computer, 12 foes more on the test ground: 16.7 ms average, longest 20.4, no frame over 33 ms, also with the song and spells. Not measured: phones, a real run, four players, input delay, blends, feet, camera.
 Still open: how long the Vesper Knight really takes (a person has to fight him, see [[Known Issues]] 1), phase 2, planted boss weapons seen from the side.
 
 ## Waiting for the owner
