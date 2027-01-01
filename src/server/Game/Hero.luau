@@ -557,10 +557,19 @@ function Hero.hurt(p, amt, o)
 				if early < 0.75 and o.foe and o.melee then
 					Ctx.fxTo(p.plr, "timing", "early") -- a near miss at a parry should say so
 				end
-				drainNow(p, guardCost(p, amt, o.heavy))
+				local firm = p.guard and p.planted
+				drainNow(p, guardCost(p, amt, o.heavy) * (if firm then D.Plant.cost else 1))
 				Ctx.fx("block", p.root.Position + look * 2.2 + Vector3.new(0, 1, 0), p.char)
 				Ctx.did(p, "block")
-				if p.sta > 0 then
+				if firm and p.sta > 0 then
+					p.counterUntil = t + 1.1
+					Ctx.fxTo(p.plr, "ready2")
+					amt *= if o.heavy then D.Plant.heavy else D.Plant.light
+					if amt <= 0 then
+						return false
+					end
+					o.light = true
+				elseif p.sta > 0 then
 					p.counterUntil = t + 1.1
 					Ctx.fxTo(p.plr, "ready2")
 					amt *= if o.heavy then 0.3 else 0.18
@@ -1272,7 +1281,7 @@ function Act.roll(p, how, again)
 	end
 	-- the times come from the style this server put on the body, never from the message
 	local way = Moves.Styles[p.char:GetAttribute("Style") or ""]
-	local mine = way and (if how == way.back.clip then way.back else way.dodge)
+	local mine = way and (if p.planted and way.short then way.short elseif how == way.back.clip then way.back else way.dodge)
 	local dur = if mine then mine.dur else 0.4
 	local safe = math.min(0.44, dur + 0.04)
 	p.rollAt, p.rolled = t + (if mine then dur + mine.rest - 0.08 else 0.4), t -- a little early, for messages that arrive bunched up
@@ -1286,7 +1295,17 @@ function Act.roll(p, how, again)
 	end
 end
 
+function Act.plant(p) -- a dodge asked for from behind a raised guard
+	if not D.NewKit.Bastion or p.hero ~= "Bastion" or not p.alive or p.downed or p.spent or not (p.guard or can(p)) then
+		return
+	end
+	p.guard, p.planted = true, true
+	p.guardAt = now() - 1 -- this one never parries
+	Hero.anim(p, "Brace", 1, 0)
+	Ctx.fx("plant", p.root)
+end
 function Act.guard(p, on)
+	p.planted = false
 	if on == true and p.alive and not p.downed and not p.spent then
 		if not p.guard and can(p) then
 			-- repeated tapping cannot keep the parry window open

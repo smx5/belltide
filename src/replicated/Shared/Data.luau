@@ -66,6 +66,7 @@ function D.traceColor(id) return D.Trace.colors[id] or D.Elements[id].color end
 D.Song = { reach = 60, last = 12, heal = 0.012, mana = 1.5 } -- share of your health and the mana each blow on a branded foe gives back. Our guess
 D.Blast = { full = 1.2, weak = { 4.5, 110, 17, 7 }, strong = { 7.5, 200, 26, 10 } } -- seconds held for all of it; damage, stance damage, how far, how wide to each side. Our guess
 D.Refuge = { reach = 15, last = 6 } -- the ground a Bastion came down on. Our guess
+D.Plant = { cost = 0.35, heavy = 0.06, light = 0, walk = 0.6 } -- a Bastion's planted guard: share of a block's breath, what gets through, how fast the feet go next to a plain guard. Our guess
 D.Mark = { last = 10, boss = 0.05, elite = 0.08, foe = 0.15, rest = 20 } -- seconds it stays, the share of its health that breaks it, seconds before a boss can be broken so again. Our guess
 if D.NewKit.Ranger then
 	D.Heroes.Ranger.skill, D.Heroes.Ranger.skillDesc, D.Heroes.Ranger.skillCd = "Thornmark", "Dash through a foe untouched and mark its weak spot. Everyone hurts it more, and together you can break it", 10
@@ -73,6 +74,7 @@ if D.NewKit.Ranger then
 end
 if D.NewKit.Bastion then
 	D.Heroes.Bastion.skill, D.Heroes.Bastion.skillDesc, D.Heroes.Bastion.skillCd = "Millstone", "Turn with your whole weight: small foes all around are dragged into the blows", 13
+	D.Heroes.Bastion.passive = "Takes 15% less damage. Dodge while guarding to plant yourself: almost nothing gets through"
 	D.Heroes.Bastion.ult, D.Heroes.Bastion.ultDesc = "Bellfall", "Leap and come down like a bell. The fallen near you rise, and on that ground nothing can hurt you or your allies for a while"
 end
 if D.NewKit.Oracle then

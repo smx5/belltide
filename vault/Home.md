@@ -15,6 +15,7 @@ Start here. Three pages rule everything else: [[Project Vision]], [[Claude Rules
 | Where code lives | [[System Inventory]] |
 | How it should look | [[Art Direction]], [[Hub Design]] |
 | How it should play | [[Movement Design]], [[Combat and Boss Design]], [[Expedition and Progression]] |
+- [[How to Play in 10 Minutes]]: keys and what to try
 | When an effect is allowed | [[VFX Bible]] |
 | The world | [[World and Story]], [[Creature Rules]] |
 | What good games do | [[Research - Feel and Design]] |

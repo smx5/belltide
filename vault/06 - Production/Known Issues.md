@@ -24,3 +24,13 @@ Worst first. Evidence in [[Audit v7]].
 - Hall entrance: the ivy on the garden arch is a row of green boulders. It is part of the arch's own model, so it needs a new arch from Blender: flat leaves, hanging strands, dark olive, a quarter of the stone.
 - Glowing pillars are still used by other effects (`V.pillar`: arrivals, `V.boom` with style ult or arrive, Wild, Dream, Entrance). Rejected on the boss slam, so they should go everywhere, one sample first.
 - Falling stars (`V.comet`) come down with a hard pale beam behind them.
+
+## Our own mechanics
+Things that are ours and not Nightreign's. The rule is to follow Nightreign, so the owner decides which stay. Source: the verdicts in [[Nightreign Mechanics - Combat]].
+- **Perfect dodge** pays: ultimate, mana, and breath for the Blade.
+- **Sprint gathers pace** from 23.5 to 31, and costs breath only with a foe after you.
+- **Every weapon can parry** with a tap of the guard.
+- **One art for each kind of weapon, paid in mana**, and mana is earned by hitting. An empty staff is swung like a stick.
+- **One colour and one sound for each kind of attack**, always 0.36 s before the blow.
+- **Oracle:** the traces are by spell size (Salt, Star) because our staffs have no elements. Five kinds of verse, where Nightreign has many more. Three Salt heal.
+- **Missing that Nightreign has:** crouching, two-handing, two weapons at once, the hawk.

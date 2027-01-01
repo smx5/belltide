@@ -111,23 +111,23 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 - Ranger's miss costs 5 s (measured), Bastion's Millstone: moved 0.0 and pulled the foes (measured).
 - Not seen by anybody yet: the looks of hook, mark and whirl. Nobody has tested with two players.
 
-## Character kits (2027-01-01, saved as version 69, not published)
+## Character kits (2027-01-01, saved as version 70, not published)
 All four heroes have the new kit. Old ones: `D.NewKit` in `Data.luau`. What they do follows [[Nightreign Mechanics - Combat]], every number is our guess.
 - **Blade, Last Toll:** a blast from the open hand, untouchable meanwhile. Same foe: 180 on a tap, 317 held for 1.2 s. In the air he hangs, then is thrown up again (11 studs).
 - **Bastion, Bellfall:** leaps and comes down, raises the fallen near him, 6 s of ground where nothing hurts. Measured: two blows stopped, no wound until after it ended.
 - **Ranger, The Long Thorn:** one great arrow. Through a wall: 374, where a normal arrow did 0. Raises the fallen it passes.
 - **Oracle, Gathered Verse:** spells leave a trace on a foe (Salt from small, Star from great, or the weapon's element). Take three, then sing. 3 Salt mend, 2 Salt + Star a ring of water (172), 2 Star + Salt five stars (230), 3 Star one great star (237), with an element a burst that fills foes with it (156 storm, 360 frost). Small lights circle the Oracle and the foe instead of a new bar on screen.
 - **Oracle, Drowned Song:** brands foes, every blow on them gives health and mana back.
+- **Bastion, planted guard:** guard, then dodge. Plain block 14 health and 18 breath, planted 0 and 6 (heavy blow 31 and 40 against 6 and 14). He only walks. A dodge from it is a short step of 9 studs.
+- **One roll for all four:** 18.0 to 18.6 studs forward, 11.5 to 11.7 back (measured). Only the pose is their own.
 - Not tested: raising the fallen and anything else with two players, swapping between two weapons after the last fix (picking up was), controller, the relics that change these powers.
 - Pictures: `ults-2027-01-01.jpg`, `oracle-verses-2027-01-01.jpg`. The art director has not seen them.
 
 ## Next step
 Read first: the top of [[Owner Brief]], and "No sheet, no model" in the `blender-models` skill. No Bellhound, Tocsin, Warden, Mourner or Walker models.
 1. **Drowned Husk:** new model after sheet 06 is ready (`tools/models/husk.py`, picture in `reference-local/compare/husk.jpg`). Waits for the owner's yes. Then: into the game beside the old one, walk, attack, die.
-2. **Bastion's strong guard:** guard, then dodge plants a far stronger block in front, only walking. The short roll belongs to that stance only. One shared roll for Blade, Oracle and Ranger.
-3. Art director on the new ultimates and verses, then hook, mark and whirl.
-4. Smoothness measured: frame time in a crowd, input delay, blends, feet, camera.
-5. "How to play in 10 minutes" note, and the list "Our own mechanics".
+2. Art director on the new ultimates and verses, then hook, mark and whirl.
+3. Smoothness measured: frame time in a crowd, input delay, blends, feet, camera.
 Still open: how long the Vesper Knight really takes (a person has to fight him, see [[Known Issues]] 1), phase 2, planted boss weapons seen from the side.
 
 ## Waiting for the owner

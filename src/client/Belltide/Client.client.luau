@@ -637,6 +637,15 @@ local function roll()
 	if t - (A.footT or -9) > 0.1 then -- nobody rolls on air. Pressed just before the ground, it comes out on the ground
 		return t - buffered.t < 0.2
 	end
+	local stands = D.NewKit.Bastion and me:GetAttribute("Hero") == "Bastion"
+	if stands and guarding and not A.planted then
+		A.planted = true
+		act.rollAt = t + 0.25
+		send("plant")
+		Rigs.play(char, "Brace", 1, 0)
+		Fx.plant(root)
+		return false
+	end
 	A.pay(D.Stamina.roll)
 	local way = A.Moves.Styles[char:GetAttribute("Style") or ""] -- a dodge of its own, see Shared.Moves
 	act.rollAt = t + (if way then way.dodge.dur + way.dodge.rest else 0.42)
@@ -655,6 +664,9 @@ local function roll()
 		end
 	end
 	local mine = way and (if asked then (if how and way.dodge.clip == "Roll" then nil else way.dodge) else way.back)
+	if stands and A.planted and way then -- the guard comes straight back up behind it
+		mine = way.short
+	end
 	if mine then
 		if not asked then
 			dir = -look -- no direction: back, with the eyes in front
@@ -725,6 +737,9 @@ end
 
 local function guard(on)
 	wantGuard = on
+	if not on then
+		A.planted = false
+	end
 	if not on and guarding then
 		guarding = false
 		send("guard", false)
@@ -1125,14 +1140,17 @@ RunService.PreSimulation:Connect(function(dt)
 		end
 	end
 	if guarding and A.spent() then
-		guarding = false
+		guarding, A.planted = false, false
 		send("guard", false)
 		Rigs.stop(char, 0.15)
 	end
 	if wantGuard and not guarding and not leapt and t >= act.busy and not Hud.modal and not A.spent() then
 		guarding = true
 		send("guard", true)
-		Rigs.play(char, "Guard", 1, 0)
+		if A.planted then
+			send("plant")
+		end
+		Rigs.play(char, if A.planted then "Brace" else "Guard", 1, 0)
 	end
 	local busy = t < act.busy
 	-- a long run gathers pace; a fight or a turn on the spot loses it
@@ -1152,7 +1170,7 @@ RunService.PreSimulation:Connect(function(dt)
 		sprinting = false
 		send("sprint", false)
 	end
-	local top = (if Hud.modal then 0 elseif guarding then D.Move.guard elseif busy then D.Move.busy elseif rushing then D.Move.sprint + (D.Move.surge - D.Move.sprint) * (A.surge or 0) elseif spent then D.Move.walk * D.Stamina.slow else D.Move.walk) * ranger * (if me:GetAttribute("Fast") then 4 else 1)
+	local top = (if Hud.modal then 0 elseif guarding then D.Move.guard * (if A.planted then D.Plant.walk else 1) elseif busy then D.Move.busy elseif rushing then D.Move.sprint + (D.Move.surge - D.Move.sprint) * (A.surge or 0) elseif spent then D.Move.walk * D.Stamina.slow else D.Move.walk) * ranger * (if me:GetAttribute("Fast") then 4 else 1)
 	hum.JumpHeight = if (busy or guarding or Hud.modal) and t - (A.leapT or -9) > 0.1 then 0 elseif rushing then 9.5 else 8
 
 	-- facing
@@ -1725,6 +1743,15 @@ Fx.proj, Fx.projEnd, Fx.ring, Fx.cancel = Vfx.proj, Vfx.projEnd, Vfx.wave, Vfx.c
 function Fx.ward(r, dur)
 	if r then
 		Vfx.ward(r, dur)
+	end
+end
+function Fx.plant(r) -- feet driven into the ground
+	if r and (r ~= root or clock() - (A.plantT or -9) > 0.3) then
+		A.plantT = if r == root then clock() else A.plantT
+		Vfx.emit("dust", r.Position - V3(0, 2.7, 0), 9, Color3.fromRGB(128, 122, 116), 0.9)
+		Vfx.debris(r.Position - V3(0, 2.7, 0), 3, 3)
+		Audio.play("rock", r, 1.1, 0.6)
+		Audio.play("metal", r, 0.7, 0.6)
 	end
 end
 function Fx.undertow(r, reach)
