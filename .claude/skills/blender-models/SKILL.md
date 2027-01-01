@@ -18,11 +18,11 @@ Start from `tools/blender_model.py` (tested): `skin()` grows a body round a skel
 
 Look at the picture from the front, the side, behind and at player height. Fix at least the five worst faults before importing. Let `belltide-reviewer` see it next to the one-page design.
 
-## Into Roblox (worked in an earlier game, check the first one)
+## Into Roblox (tested in Belltide on 2026-12-31, all steps work)
 1. One unit in Blender is one stud. Export GLB with Y up.
 2. Moving pieces (head, jaw, legs, wings, tail) are separate meshes with their origin at the joint, so the rig can turn them.
-3. Put the file in `Downloads\MMO_Assets\Belltide`, inside the upload folder the owner approved. Upload the GLB with the Studio tool `open_cloud_invoke` (`POST /assets/v1/assets`), as the creator of the open place (`game.CreatorId`). Free uploads only. Never write account or asset ids into the vault.
-4. Insert it in Studio. Each mesh arrives turned 180 degrees about Y, grey and not anchored: turn it, set colour and material, weld or rig it. Under about 100 meshes for each file.
+3. Put the file in `Downloads\MMO_Assets\Belltide`, inside the upload folder the owner approved. Upload the GLB with the Studio tool `open_cloud_invoke` (`POST /assets/v1/assets`), as the creator of the open place (`game.CreatorId`). Then ask `GET /assets/v1/operations/<id>` until it is done, and use the asset id it gives. Free uploads only. Never write account or asset ids into the vault.
+4. Insert it with `insert_asset` into ServerStorage. It arrives as a package: copy the MeshParts into a plain Model, or later edits can undo themselves. Each mesh arrives turned 180 degrees about Y, grey and not anchored: turn it, set colour and material, weld or rig it. Under about 100 meshes for each file.
 5. Play: walk, attack, be hit, die. Look at it at 60 studs and at 5.
 
 ## Animation
