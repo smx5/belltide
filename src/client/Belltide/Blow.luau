@@ -189,7 +189,6 @@ function Blow.perfect(char, root)
 	end)
 	H.kick(8)
 	H.buzz(0, 0.8, 0.09)
-	Vfx.ring(root.Position - V3(0, 2.8, 0), 1, 9, 0.5, D.Colors.sea, 9)
 	Vfx.emit("glow", root.Position, 18, D.Colors.sea, 1)
 	Audio.play("shimmer", nil, 1.7, 1)
 	Audio.play("swingBig", nil, 0.42, 0.9) -- the blow going by, slowly

@@ -44,16 +44,25 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 - Blades stay above the floor in every downward blow, for players and foes. 113 blows checked by numbers, sword and Vesper Knight checked in Play.
 - A roll pressed during the cut waits for it: 7 of 7 came out, at 0.35 s for the sword.
 
-**First beast (item 4, started)**
-- **Bellhound**: four legs, own skeleton and movement (`Shared.Beast`). Circles, bites, rends, leaps from a deep crouch. Hunts in packs of 2 and 3: wanderers, camps, Golden Grove, Old March Wall.
-- **Tocsin, Mother of the Pack**: field boss. Bite and rend, leap, a howl that calls two hounds.
-- In Play: staggered and killed with the sword, five at once cost no frame time, no script errors. Seen only as drawn poses, not in the game itself. Not fought in a real run yet.
+**Effects and sound**
+- Enemy slams split the ground and throw stone and dust. The white circles are gone. The ring on the perfect dodge is gone too.
+- Ground attacks that land late (rain, line, chains) grumble and ring just before they burst. **Nobody has listened to them yet**, only the code path was changed.
+- The loading screen could wait up to 60 s for one piece that never came. Now it opens about 2 s after the last progress: 16 to 20 s from the start in Studio.
+
+**New enemies (item 4): four families of six have one**
+- **Bellhound** and field boss **Tocsin** (Beast): packs, leap, howl. Paws follow slopes up to 25 degrees. The howl never leaves more than three hounds.
+- **Unburied Warden** (Humanoid): tall shield. Blows from the front land on it until it breaks (heavy ones count double). Open from behind and while his own blow falls.
+- **Thorn Mourner** (Undead): long arms. Dangerous at a distance, safe up close until it opens its arms.
+- **Waystone Walker** (Construct): slow and heavy. Blows on the lit crack in its back count 1.6 times, on the front 0.75.
+- All of them: seen in the real game, fought and killed or hurt with the sword in the test zone (the Walker was not killed, 24 hits in 20 s), five at once at full speed, no script errors, standing at their places in a real run (Gravewatch, Saltmarsh, Chapel, Old March Wall, Quarry, wanderers).
+- Not done: fought in a run without cheats, two players, balance. Nobody has judged the Warden, Mourner and Walker yet except their builder.
+- Bodies are made by `Shared.Dress` (people and stones) and `Shared.Beast` (four legs), stored in `Assets.Rigs`. Build them again there after changing those files.
 
 ## Next step
-1. Read the reviewer on the hound and the blades, fix the one weakest thing.
-2. Fight a pack and Tocsin in a real run. Time three Vesper fights.
-3. Hit feel still open: look at trails and sparks when Studio shows a picture; ring on the perfect dodge (Known Issue 7); sound for late ground attacks (Known Issue 6).
-4. Next enemy: the shield knight (Humanoid), then the long-armed mourner (Undead).
+1. `belltide-reviewer` on the Warden, Mourner, Walker and the slam effect; fix the one weakest thing.
+2. Otherworldly enemy: the night terror (from above). Mythical last.
+3. Three timed Vesper fights, phase 2, then the other five bosses (slams already have the new look).
+4. Hall, then the whole run with no cheats.
 How to see poses without the Studio window: `tools/draw.js`.
 
 ## Waiting for the owner

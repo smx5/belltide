@@ -7,10 +7,10 @@ Today: seven regular enemies, nine captains, six bosses, mostly from the sea. Al
 
 | Family | Mood from the owner's pictures | First enemy to build | What it asks of the player |
 |---|---|---|---|
-| Humanoid | crowned armoured dead, sword and shield, embers in the eyes | a shield knight | break the guard or get behind it |
+| Humanoid | crowned armoured dead, sword and shield, embers in the eyes | a shield knight. **Built: Unburied Warden** | break the guard or get behind it |
 | Beast | huge black wolf shape in a foggy forest | a pack hunter, with a great one as captain. **Built: Bellhound and Tocsin** | watch more than one, punish the leap |
-| Undead | tall thin body, crown of thorns, arms like branches | a long-armed mourner | its reach is long, the safe place is close |
-| Construct | broken standing stones with light in the cracks | a stone walker | slow, heavy, strike the lit crack |
+| Undead | tall thin body, crown of thorns, arms like branches | a long-armed mourner. **Built: Thorn Mourner** | its reach is long, the safe place is close |
+| Construct | broken standing stones with light in the cracks | a stone walker. **Built: Waystone Walker** | slow, heavy, strike the lit crack |
 | Otherworldly | winged horror over a burning field | a night terror | comes from above, listen for it |
 | Mythical | horned dragon-like beast in a drowned ruin | a captain or a new boss, last | many body parts, a big fight |
 

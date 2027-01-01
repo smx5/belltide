@@ -3,6 +3,9 @@ Newest first. One line for each round of the `improve-loop` skill. Nothing goes 
 
 | Date | Area | Weakest thing | What we tried | Before, after | Kept? |
 |---|---|---|---|---|---|
+| 2026-12-31 | Enemy slams | two thin white circles around the player | split ground, stone, low dust to the edge of the hit | pictures "enemy slam before" and "after" | yes, owner has not seen it |
+| 2026-12-31 | Loading | one missing piece held the door for up to 60 s | it opens 2 s after the last progress | now 16 to 20 s | yes |
+| 2026-12-31 | Shield knight | the shield blocked 0 blows in a fight, he was always mid-attack | it covers him until his own blow falls | light blows: 5 blocked of 11, 1 break; heavy: 8 of 18, 2 breaks | yes |
 | 2026-12-31 | Sword and hit feel | every blow from above went 3 to 6 studs through the floor, the weapon vanished as it hit | the wrist now keeps the blade on the ground (`bear` in `Rig`) | sword 14 live blows: lowest was -3.4, now -0.3. Vesper Knight: whole blow under the floor, now 3 to 15 frames between moves | yes, owner has not played it |
 | 2026-12-31 | Vesper slam pose | the sword pointed at the player instead of far behind | arm angles found by trying 256 and measuring | pictures in `Pictures/` | yes, owner has not seen it |
 | 2026-12-31 | Sword swings | a ring on the ground and a fake neon slash | removed both, the blade's own trail stays | ring count on a swing: now 0, real slams still 2 | yes |

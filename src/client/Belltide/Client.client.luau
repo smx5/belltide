@@ -1695,6 +1695,16 @@ function Fx.tolls(n, pos)
 end
 function Fx.tele(what, pos, r, dur, color, owner)
 	Vfx.tele(pos, r, dur, color, owner, what)
+	-- ground that opens late is heard too: it grumbles under you, and rings just before it bursts
+	if what == "circle" and root and dur > 0.35 and (pos - root.Position).Magnitude < 50 then
+		local t = clock()
+		A.late = if A.late and t - A.late.t < 0.5 then A.late else { t = t, n = 0 }
+		A.late.n += 1
+		if A.late.n <= 3 then -- a whole field of them is one sound, not twelve
+			Audio.play("rock", pos, 0.55, 0.45)
+			task.delay(dur - 0.3, Audio.play, "tellArea", pos, 1.35, 0.9)
+		end
+	end
 end
 -- the camera is carried a little way in a direction and comes back
 function A.push(dir, amt)

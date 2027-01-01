@@ -55,6 +55,7 @@ V.floor = floor
 local EMIT = {
 	spark = { Texture = T .. "fire_sparks_main.dds", LightEmission = 1, Lifetime = NumberRange.new(0.18, 0.45), Speed = NumberRange.new(18, 46), Drag = 5, SpreadAngle = Vector2.new(180, 180), Size = NS({ 0, 0.9 }, { 1, 0 }), Acceleration = Vector3.new(0, -34, 0) },
 	flash = { Texture = T .. "explosion01_core_main.dds", LightEmission = 1, Lifetime = NumberRange.new(0.08, 0.14), Speed = NumberRange.new(0), Rotation = NumberRange.new(0, 360), Size = NS({ 0, 2.6 }, { 1, 5 }), Transparency = NS({ 0, 0 }, { 1, 1 }) },
+	dust = { Texture = T .. "smoke_main.dds", LightEmission = 0, Lifetime = NumberRange.new(0.5, 1.1), Speed = NumberRange.new(4, 12), Drag = 5, SpreadAngle = Vector2.new(70, 70), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-30, 30), Size = NS({ 0, 1.4 }, { 0.3, 3.4 }, { 1, 4.6 }), Transparency = NS({ 0, 0.25 }, { 0.35, 0.45 }, { 1, 1 }) },
 	smoke = { Texture = T .. "smoke_main.dds", LightEmission = 0.1, Lifetime = NumberRange.new(0.6, 1.3), Speed = NumberRange.new(5, 17), Drag = 4, SpreadAngle = Vector2.new(180, 40), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40), Size = NS({ 0, 1.6 }, { 1, 6 }), Transparency = NS({ 0, 0.55 }, { 0.4, 0.75 }, { 1, 1 }) },
 	glow = { Texture = T .. "sparkles_main.dds", LightEmission = 1, Lifetime = NumberRange.new(0.5, 1.2), Speed = NumberRange.new(4, 15), Drag = 3, SpreadAngle = Vector2.new(180, 180), Size = NS({ 0, 0.1 }, { 0.2, 0.7 }, { 1, 0 }), Acceleration = Vector3.new(0, 6, 0) },
 	fire = { Texture = T .. "fire_main.dds", LightEmission = 0.9, Lifetime = NumberRange.new(0.3, 0.75), Speed = NumberRange.new(8, 24), Drag = 4, SpreadAngle = Vector2.new(180, 180), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120), Size = NS({ 0, 2 }, { 1, 0.3 }), Transparency = NS({ 0, 0.2 }, { 1, 1 }) },
@@ -77,7 +78,7 @@ for name, props in EMIT do
 end
 function V.emit(name, pos, n, color, scale)
 	local p = pool[name]
-	p.i = p.i % 14 + 1
+	p.i = p.i % #p + 1
 	local s = p[p.i]
 	s.a.WorldPosition = pos
 	s.e.Color = ColorSequence.new(color or WHITE)
@@ -298,6 +299,16 @@ local function dome(pos, r0, r1, color, dur)
 	Debris:AddItem(s, dur)
 end
 
+-- dust driven out low over the ground to the edge of the blow: it shows how far it reached, with nothing drawn on the floor
+function V.skirt(pos, r, color)
+	local g = floor(pos)
+	local n = math.clamp(math.floor(r * 0.9), 6, 10)
+	for i = 1, n do
+		local a = i / n * 6.283 + math.random() * 0.3
+		local d = Vector3.new(math.cos(a), 0, math.sin(a))
+		V.emit("dust", floor(g + d * r * (if i % 2 == 0 then 0.55 else 0.85)) + Vector3.new(0, 0.4, 0), 3, color, math.clamp(r / 8, 0.7, 1.5))
+	end
+end
 function V.boom(pos, r, color, style)
 	local dist = (workspace.CurrentCamera.CFrame.Position - pos).Magnitude
 	local k = math.clamp(1 - dist / 150, 0, 1)
@@ -306,6 +317,17 @@ function V.boom(pos, r, color, style)
 		-- no ring here: this is the dust of a swing, and a ring would read as an area blast
 		V.shake(0.25 * k, 0.2)
 		Audio.play("rock", pos, 1, 0.6)
+		return
+	end
+	if style == "slam" then -- a body, a fist or a blade comes down with its whole weight
+		V.emit("smoke", pos + Vector3.new(0, 0.8, 0), 12, Color3.fromRGB(138, 128, 120), r / 8)
+		V.skirt(pos, r, Color3.fromRGB(120, 112, 106))
+		V.scar(pos, r)
+		V.debris(pos, r, math.clamp(math.floor(r * 1.4), 6, 14))
+		V.emit("spark", pos + Vector3.new(0, 0.6, 0), 10, color:Lerp(WHITE, 0.3), r / 12)
+		V.shake(math.clamp(0.35 + r * 0.03, 0.4, 0.85) * k, 0.36)
+		Audio.play("boom", pos, math.clamp(1.35 - r * 0.035, 0.8, 1.2), 0.9)
+		Audio.play("rock", pos, 0.8, 0.9)
 		return
 	end
 	if style == "cleave" then -- a great weapon meets the ground: stone and dust and weight, nothing that glows
@@ -322,8 +344,11 @@ function V.boom(pos, r, color, style)
 	V.emit("flash", pos + Vector3.new(0, 1.5, 0), 3, color, r / 6)
 	V.emit("spark", pos + Vector3.new(0, 1, 0), if big then 60 else 28, color, r / 11)
 	V.emit("smoke", pos + Vector3.new(0, 0.8, 0), if big then 26 else 14, Color3.fromRGB(128, 122, 124), r / 9)
-	V.ring(pos, 1.5, r * 1.12, if big then 0.7 else 0.45, color, 20)
-	V.ring(pos, 1, r * 0.8, if big then 0.9 else 0.6, WHITE, 8)
+	if big or style == "arrive" then
+		V.ring(pos, 1.5, r * 1.12, 0.7, color, 20)
+	else
+		V.skirt(pos, r, Color3.fromRGB(128, 122, 124):Lerp(color, 0.25))
+	end
 	light(pos + Vector3.new(0, 4, 0), color, r * 3, 0.5)
 	if style ~= "arrive" then
 		V.cracks(pos, r, color)

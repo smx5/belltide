@@ -186,8 +186,14 @@ for _ = 1, 10 do
 		idle += 1
 	end)
 end
+local seen, seenAt = 0, os.clock()
 while idle < 10 and not skipped and os.clock() - t0 < 60 do
 	task.wait(0.05)
+	if count ~= seen then
+		seen, seenAt = count, os.clock()
+	elseif count > total * 0.95 and os.clock() - seenAt > 2 then -- one last piece that never answers must not keep anybody at the door
+		break
+	end
 end
 while os.clock() - t0 < 2.4 do -- long enough to be read, never longer than it needs
 	task.wait()

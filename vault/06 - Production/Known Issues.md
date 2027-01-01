@@ -9,8 +9,8 @@ Worst first. Evidence in [[Audit v7]].
 3. **A roll out of an attack** now waits until the blade is through. Built, not tested in Play.
 4. **Lock-on switching** works by wheel; stick and swipe are built but not tried on a real device.
 5. (fixed 2026-12-31: lost jump presses)
-6. **Delayed ground attacks have no sound of their own** (rain, line, chains).
-7. **The ring effect is used for too many things** (level up, entrances, perfect dodge), so it means nothing.
+6. **Delayed ground attacks had no sound of their own** (rain, line, chains). Added 2026-12-31, still to be heard by a person.
+7. **The ring effect is used for too many things** (level up, entrances), so it means nothing. Gone from enemy slams and the perfect dodge since 2026-12-31.
 8. **Sea theme** across data, code and art. See [[Creature Rules]].
 9. **Hall:** glowing cube lamps, unreadable title text, dark mass with no outline, 12 beds in the saved place (all but one removed when the game starts).
 10. **Cheating:** movement is trusted from the player's side with loose checks.
