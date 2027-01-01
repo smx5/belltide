@@ -6,6 +6,16 @@ description: Make real 3D models in Blender for Belltide and bring them into Rob
 
 **Never build a creature, armour or weapon from Roblox blocks as the finished version.** Blocks are only for testing size and timing.
 
+## No sheet, no model
+The owner rejected the first Bellhound as "AI slop ... never do that in my game again". It was invented in code with no drawing. Every model they loved was built from a drawn model sheet. So:
+1. **A model sheet comes first**: front, side, back, the weapon or loose parts, three to five named colours, size next to a player. The sheets we have are in `reference-local/sheets/`. No sheet for it means no model: ask the manager chat for one and work on something else.
+2. Build what the sheet shows. Measure proportions and colours from it. Add nothing that is not on it.
+3. Put the render beside the sheet, same angles. `belltide-art-director` lists every difference. Fix them.
+4. **The owner says yes to the picture before it enters the game.** Send it to the manager chat and carry on with other work while waiting.
+
+Signs of slop, each one is a fail: random spikes and shards all over; an ordinary animal or knight with one prop stuck on; glowing angry eyes as the only idea; one grey or purple colour everywhere; detail spread evenly with nowhere calm to look; thin limbs on a lumpy body; parts that float or push into each other.
+What the good sheets do: one idea that can be said in five words, big calm shapes, flat colour areas with light trim, one glow, chunky Roblox proportions, a few torn edges placed on purpose.
+
 ## What may be blocky
 - **Anything shaped like a person** (players, people, most mobs, human bosses) keeps the plain Roblox body, only taller, wider or smaller. No modelled hands or bodies. Simple clothes are drawn on as shirt and trousers pictures; the hat, hair, mask, armour pieces, cloak and weapon are modelled. Few pieces, each one clear. "I want my game to still feel like a Roblox game."
 - Beasts, dragons, constructs and strange things get a full model of their own.
