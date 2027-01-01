@@ -63,15 +63,23 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 - Planted weapons went 7 to 11 studs under the floor. Now they stand at most about 42% of their length in it (5 to 7 studs), 4 frames of about 4000 over the limit. Measured on five bosses, **not seen by eye**.
 - No boss other than Vesper has been changed on its own. They share the blade, slam and sound changes.
 
+**Effects at the root (part 1 of the new order, started, not reviewed)**
+- Sword trail: only the outer half of the blade, steel coloured, own streak texture, gone in 0.15 s. It was a white sheet from hand to tip.
+- Hits: thin sparks along the cut where a solid stick of light was. The flash on the body is much weaker, so armour stays visible.
+- The glowing floor circle (V.ring, used about 30 times) is now low dust everywhere. Seen so far: sword blows on a Knight only.
+
 ## Next step
-1. Look at a planted boss weapon from the side (Plant, Rift): does the pose still look right?
-2. Reviewer again on Warden, Mourner, Walker.
-3. Three timed Vesper fights and phase 2, then the other five bosses one by one (`improve-loop`).
-4. Otherworldly enemy (night terror), Mythical last.
-5. Hall, then the whole run with no cheats, two players, phone size, saving.
+The order is in [[Owner Brief]]. Part 1, effects:
+1. Sparks are now too faint: fewer but brighter and hotter, on armour; dark chips or splash on soft bodies.
+2. Reviewer on sword swing, hit and slam with the before and after pictures. Push after that.
+3. Look at everything that used the ring (level up, entrances, skills, heals): does it still say what it must?
+4. Own textures (impact, dust, smoke, ember, crack). Then parry, stance break, spell, boss entrance, boss death.
+Then the dragon: one page of design, `belltide-brain` once, build.
+Left from before: reviewer again on Warden, Mourner and Walker; planted boss weapons seen from the side.
 How to see poses without the Studio window: `tools/draw.js`.
 
 ## Waiting for the owner
+- Two changes the main chat passed on are not made, because they change how Claude itself is set up: a line in `CLAUDE.md` about the improve loop, and a new agent `belltide-art-director`. The mechanics rule is in the Owner Brief, not in Claude Rules. Say yes here and they are added.
 - Play the movement, the Vesper Knight and the new enemies (Bellhound, Warden, Mourner, Walker) and say how they feel. Listen to the late ground attacks.
 - Publish the place. Nothing since the start of this job is with the players yet.
 - Keep the Studio window open (not minimized) while the work goes on, or nothing can be looked at.

@@ -20,7 +20,7 @@ local function trailFor(e, w)
 	if not (tip and hilt) then
 		return
 	end
-	local color = Color3.fromRGB(255, 244, 222)
+	local color = Color3.fromRGB(186, 194, 206) -- bare steel
 	local el, rar = w:GetAttribute("Element"), w:GetAttribute("Rarity") or 1
 	if el and el ~= "" and D.Elements[el] then
 		color = D.Elements[el].color
@@ -37,19 +37,31 @@ local function trailFor(e, w)
 			color = tr.color
 		end
 	end
-	local function mk(width, a, col, life)
+	-- only the outer part of the blade cuts the air, never the whole length from the hand: that was a white sheet
+	local function along(name, k)
+		local at = w:FindFirstChild(name)
+		if not at then
+			at = Instance.new("Attachment")
+			at.Name = name
+			at.Parent = w
+		end
+		at.Position = hilt.Position:Lerp(tip.Position, k)
+		return at
+	end
+	local function mk(from, a, col, life, glow)
 		local t = Instance.new("Trail")
-		t.Attachment0, t.Attachment1 = tip, hilt
+		t.Attachment0, t.Attachment1 = tip, from
+		t.Texture, t.TextureMode = Storm.tex.trail, Enum.TextureMode.Stretch
 		t.Color = ColorSequence.new(col)
-		t.LightEmission, t.LightInfluence, t.FaceCamera = 1, 0, false
+		t.LightEmission, t.LightInfluence, t.FaceCamera = glow, 1 - glow, false
 		t.Lifetime, t.MinLength = life, 0.05
 		t.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, a), NumberSequenceKeypoint.new(0.5, a + (1 - a) * 0.5), NumberSequenceKeypoint.new(1, 1) })
-		t.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, width), NumberSequenceKeypoint.new(1, width * 0.35) })
+		t.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.15) })
 		t.Enabled = false
 		t.Parent = w
 		return t
 	end
-	e.trails = { mk(1, 0.25, color, 0.2), mk(0.5, 0, color:Lerp(Color3.new(1, 1, 1), 0.7), 0.12) }
+	e.trails = { mk(along("TrailMid", 0.5), 0.4, color, 0.15, 0.3), mk(along("TrailEdge", 0.9), 0.05, color:Lerp(Color3.new(1, 1, 1), 0.55), 0.09, 0.9) }
 	if e.storm then -- the lance tears streaks out of the air
 		for i, t in e.trails do
 			t.Texture, t.TextureMode = Storm.tex.trail, Enum.TextureMode.Stretch

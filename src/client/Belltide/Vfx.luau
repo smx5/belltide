@@ -219,10 +219,14 @@ function V.cancel(owner)
 end
 
 function V.ring(pos, r0, r1, dur, color, thick)
-	local p, f, s = disc(pos, r0, color, 0, thick or 16)
-	tween(p, dur, { Size = Vector3.new(r1 * 2, 0.05, r1 * 2) }, Enum.EasingStyle.Quart)
-	tween(s, dur, { Transparency = 1, Thickness = 2 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	Debris:AddItem(p, dur)
+	-- was a glowing circle on the floor for thirty unrelated things. Now the ground answers: low dust pushed outward
+	local n = math.clamp(math.floor(r1 * 0.8), 4, 9)
+	local grey = Color3.fromRGB(128, 122, 120):Lerp(color or WHITE, 0.18)
+	for i = 1, n do
+		local a = i / n * 6.283 + math.random() * 0.5
+		local d = Vector3.new(math.cos(a), 0, math.sin(a))
+		V.emit("dust", floor(pos + d * r1 * (0.45 + math.random() * 0.4)) + Vector3.new(0, 0.3, 0), 2, grey, math.clamp(r1 / 10, 0.3, 1.3))
+	end
 end
 
 function V.cracks(pos, radius, color)
@@ -399,6 +403,7 @@ local SHAPE = { -- stretch, how it slows, how it falls
 	needle = { 2.4, 7, -20 }, arc = { 1.2, 4, -60 }, line = { 3, 8, -8 }, ring = { 0, 6, -10 }, cone = { 1.8, 5, -50 }, slab = { 0.9, 4, -80 }, burst = { 0, 5, -95 }, motes = { 0, 6, 9 },
 }
 local shed = { i = 0 }
+local STEEL = Color3.fromRGB(255, 214, 158) -- steel struck hot
 function V.spray(pos, dir, spec, color, shape, scale)
 	shed.i = shed.i % 16 + 1
 	local s = shed[shed.i]
@@ -431,15 +436,14 @@ end
 function V.hit(pos, dir, color, kind, fam, cut)
 	local heavy = kind ~= "light"
 	local shape, big = if fam then fam.shape else "arc", if fam then fam.spray[4] else 0.8
-	V.emit("flash", pos, 1, color, (if heavy then 1 else 0.6) * (0.6 + 0.5 * big))
+	V.emit("flash", pos, 1, STEEL:Lerp(color, 0.25), (if heavy then 0.5 else 0.3) * (0.6 + 0.5 * big))
 	V.emit("spark", pos, math.floor((if heavy then 16 else 8) * (0.5 + 0.6 * big)), color:Lerp(WHITE, 0.3), if heavy then 1.1 else 0.75)
 	local function streak(axis, len, thick, t)
 		if axis.Magnitude < 0.01 then
 			return
 		end
-		local s = part(Vector3.new(thick, thick, len), CFrame.lookAlong(pos, axis.Unit), WHITE, Enum.Material.Neon, 0)
-		tween(s, t, { Size = Vector3.new(0.02, 0.02, len * 1.6), Transparency = 1 })
-		Debris:AddItem(s, t + 0.01)
+		-- many thin sparks thrown along the cut, never one solid stick of light
+		V.spray(pos, axis.Unit, { 3 + len * 1.1, 9, 0.7 + len * 0.13, 0.12 + thick * 0.7 }, STEEL, "line", 1)
 	end
 	local up = Vector3.yAxis
 	local side = Vector3.new(-dir.Z, 0, dir.X)
@@ -467,7 +471,7 @@ end
 
 function V.flash(model, color, t)
 	local h = Instance.new("Highlight")
-	h.FillColor, h.FillTransparency, h.OutlineTransparency = color or WHITE, 0.25, 1
+	h.FillColor, h.FillTransparency, h.OutlineTransparency = color or WHITE, 0.68, 1 -- a flinch of light; the body stays readable
 	h.DepthMode = Enum.HighlightDepthMode.Occluded
 	h.Adornee = model
 	h.Parent = bin
@@ -829,11 +833,9 @@ function V.burst(pos, el, scale)
 end
 
 function V.slash(cf, size, color) -- crescent afterimage for big cuts
-	for i = -5, 5 do
-		local a = math.rad(i * 13)
-		local s = part(Vector3.new(size * 0.24, 0.12, 0.7 - math.abs(i) * 0.09), cf * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -size), color:Lerp(WHITE, 0.4), Enum.Material.Neon, 0.1)
-		tween(s, 0.28, { Transparency = 1, CFrame = s.CFrame * CFrame.new(0, 0, -2.5) })
-		Debris:AddItem(s, 0.28)
+	for i = -2, 2 do -- thin sparks running along the cut, not a row of glowing bricks
+		local at = cf * CFrame.Angles(0, math.rad(i * 30), 0) * CFrame.new(0, 0, -size)
+		V.spray(at.Position, -at.RightVector, { 7, 10, 1.3, 0.3 }, color:Lerp(STEEL, 0.4), "line", 1)
 	end
 end
 
