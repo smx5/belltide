@@ -2119,7 +2119,7 @@ end
 -- how this player likes the game shown and heard
 function Act.option(p, id)
 	for _, o in D.Options do
-		if o.id == id then
+		if o.id == id and p.loaded then
 			p.profile[id] = (p.profile[id] + 1) % #o.values
 			Ctx.Run.publish(p)
 			Ctx.Run.saveSoon(p)

@@ -51,7 +51,7 @@ Players.PlayerRemoving:Connect(function(plr)
 	local p = Ctx.Players[plr]
 	if p then
 		Run.left(p)
-		p.pending = false
+		p.pending, p.leaving = false, true
 		task.spawn(Run.save, p)
 		Ctx.Players[plr] = nil
 		p.alive = false

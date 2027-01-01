@@ -131,7 +131,7 @@ All four heroes have the new kit. Old ones: `D.NewKit` in `Data.luau`. What they
 3. First area of the island to rework, our proposal: **Harrow** (`island-3-harrow.jpg`). It is small, players land near it and the Keep stands behind it. Weak today: black empty meadow, box houses in a ring, one house without a roof, no street. Build nothing before the yes.
 4. Husk: hood, cape and opening fixed, art director YES. Not into the game before the owner's yes.
 5. The manager chat sends an ordered build list for the release. No new systems before it comes.
-6. Later: weapon that fills the camera in the slam, faults in saving and cheating.
+6. Saves and test zone: done and reviewed (see [[Known Issues]] 10 to 12). Not tried on a real server. Later: weapon that fills the camera in the slam.
 
 Leave alone: sword swing, hits and the flinch (the owner is happy for now). The mist ring: way better than the glass walls, but no new one until the owner has chosen between ideas. No new abilities for now. The review board is fed from here: before each part read the owner's unanswered reviews once.
 Read first: the top of [[Owner Brief]], and "No sheet, no model" in the `blender-models` skill. No Bellhound, Tocsin, Warden, Mourner or Walker models.

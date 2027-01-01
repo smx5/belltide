@@ -2,7 +2,9 @@
 local RS = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
 local Ctx = require(script.Parent.Ctx)
+local Saves = require(script.Parent.Saves)
 local D = Ctx.D
 local now = Ctx.now
 local Hero, Foes, World = Ctx.Hero, Ctx.Foes_, Ctx.World
@@ -29,15 +31,8 @@ do
 	local ok, s = pcall(DataStoreService.GetDataStore, DataStoreService, "BelltideProfiles_v2")
 	store = if ok and game.PlaceId > 0 then s else nil
 end
-local function retry(fn)
-	for i = 1, 4 do
-		local ok, r = pcall(fn)
-		if ok then
-			return true, r
-		end
-		task.wait(1.5 ^ i)
-	end
-	return false, nil
+local function key(p)
+	return "u" .. p.plr.UserId
 end
 local function known(id)
 	for _, l in { D.Keeps, D.Dyes, D.Auras, D.Trails } do
@@ -68,16 +63,21 @@ end
 function Run.load(p)
 	local prof
 	if store then
-		local ok, r = retry(function()
-			return store:GetAsync("u" .. p.plr.UserId)
+		p.visit = HttpService:GenerateGUID(false)
+		local ok, r = Saves.claim(store, key(p), p.visit, function()
+			Ctx.fxTo(p.plr, "note", "Your last visit is still being written down. One moment", D.Colors.sea)
 		end)
+		if p.leaving then
+			Saves.release(store, key(p), p.visit)
+			return
+		end
 		p.canSave = ok -- never overwrite a profile we failed to read
 		prof = r
 		if not ok then
 			Ctx.fxTo(p.plr, "note", "Your saved progress could not be read, so this visit will not be kept. Leave and come back to try again", D.Colors.sea)
 		end
 	end
-	p.base = table.clone(p.profile)
+	p.base = {}
 	if type(prof) == "table" then
 		for k in p.profile do
 			local v = prof[k]
@@ -111,7 +111,18 @@ function Run.load(p)
 		D.dye(p.char, p.hero, p.dye)
 	end
 end
--- writes only what changed since the last save, so two servers can never erase each other's progress
+local function pack(p)
+	local whole = { keep = p.keep, dye = p.dye, aura = p.aura, trail = p.trail, daily = p.daily and table.clone(p.daily) }
+	if p.chimes and p.hung then -- a part that did not start this time leaves what it saved before
+		whole.chimes, whole.hung = table.clone(p.chimes), table.clone(p.hung)
+	end
+	return {
+		visit = p.visit, leaving = p.leaving, stamp = HttpService:GenerateGUID(false),
+		now = table.clone(p.profile), base = p.base, least = { best = true }, most = { tide = true },
+		sets = { owned = table.clone(p.owned), receipts = table.clone(p.receipts or {}) }, whole = whole,
+	}
+end
+local writing = 0
 function Run.save(p)
 	Run.publish(p)
 	if not store or not p.canSave or not p.loaded or p.saving then -- never write over a save that has not been read
@@ -119,45 +130,26 @@ function Run.save(p)
 		return
 	end
 	p.saving = true
+	writing += 1
 	repeat
 		p.again = false
-		local cur, own, keep, dye, aura, trail, daily = table.clone(p.profile), table.clone(p.owned), p.keep, p.dye, p.aura, p.trail, p.daily
-		local chimes, hung = p.chimes and table.clone(p.chimes), p.hung and table.clone(p.hung)
-		local ok = retry(function()
-			store:UpdateAsync("u" .. p.plr.UserId, function(old)
-				old = if type(old) == "table" then old else {}
-				for k, v in cur do
-					local was = if type(old[k]) == "number" then old[k] else 0
-					if k == "best" then
-						old[k] = if was == 0 then v elseif v == 0 then was else math.min(was, v)
-					elseif k == "tide" then
-						old[k] = math.max(was, v)
-					else
-						old[k] = math.max(0, was + v - (p.base[k] or 0))
-					end
-				end
-				old.owned = if type(old.owned) == "table" then old.owned else {}
-				for id in own do
-					old.owned[id] = true
-				end
-				old.keep, old.dye, old.aura, old.trail = keep, dye, aura, trail
-				if daily then -- a part that did not start this time has nothing to say about what it saved before
-					old.daily = daily
-				end
-				if chimes and hung then
-					old.chimes, old.hung = chimes, hung
-				end
-				old.receipts = p.receipts
-				return old
-			end)
+		p.saved = Saves.send(store, key(p), p, function()
+			return pack(p)
 		end)
-		p.saved = ok
-		if ok then
-			p.base = cur
-		end
 	until not p.again
+	writing -= 1
 	p.saving = false
 end
+task.spawn(function() -- also keeps the claim on each profile fresh, see Saves.hold
+	while true do
+		task.wait(60)
+		for _, p in Ctx.Players do
+			if p.loaded then
+				task.spawn(Run.save, p)
+			end
+		end
+	end
+end)
 function Run.saveSoon(p)
 	if p.pending then
 		return
@@ -171,16 +163,12 @@ function Run.saveSoon(p)
 	end)
 end
 game:BindToClose(function()
-	local n = 0
 	for _, p in Ctx.Players do
-		n += 1
-		task.spawn(function()
-			Run.save(p)
-			n -= 1
-		end)
+		p.leaving = true
+		task.spawn(Run.save, p)
 	end
 	local t = now()
-	while n > 0 and now() - t < 25 do
+	while writing > 0 and now() - t < 25 do
 		task.wait(0.1)
 	end
 end)

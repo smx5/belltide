@@ -82,7 +82,9 @@ for _, q in Z.weapons do
 end
 for i, b in bays do
 	plate(b.fight.Position, 2.7, function(p)
-		if Zone.wake(i) then
+		if b.group == "boss" and not p.plr:GetAttribute("Dev") then
+			Ctx.fxTo(p.plr, "note", "The great ones only wake here for testers")
+		elseif Zone.wake(i) then
 			Ctx.fxTo(p.plr, "plate", "wake", b.name)
 		end
 	end)

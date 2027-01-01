@@ -13,15 +13,15 @@ Worst first. Evidence in [[Audit v7]].
 7. **The ring effect is used for too many things** (level up, entrances), so it means nothing. Gone from enemy slams and the perfect dodge since 2026-12-31.
 8. **Sea theme** across data, code and art. See [[Creature Rules]].
 9. **Hall:** glowing cube lamps, unreadable title text, dark mass with no outline, 12 beds in the saved place (all but one removed when the game starts).
-10. **Cheating:** movement is trusted from the player's side with loose checks.
-11. **Saves:** no session lock seen. Two servers could overwrite each other.
-12. **Test zone** lets any player call up bosses.
+10. **Cheating by movement:** the server checks speed (about 1.5 times a sprint), leaps and hovering every second. Walking through walls and standing in a boss's blind spot are not checked. Tighter speed limits would punish players with a bad connection.
+11. (fixed 2027-01-01: each visit claims its profile, a second server waits for the first, a retried save counts once, autosave every minute. Tested with a pretend store only: Studio has no access to the real one. Before release: leave and rejoin once on a real server. One rare double remains: a last save that arrived but was answered with an error, while the next server saves within about 7 s. Keeping the last few stamps would close it.)
+12. (fixed 2027-01-01: boss plates in the test zone only answer testers, `D.Testers` and the owner)
 13. **Very large files:** Hud and Client are over 2,000 lines each.
 14. (fixed 2027-01-01: waking inside the Keep's floor; several levels lost for one death)
 15. **Revive bars** have never been tried with two players.
 - Ranger's dash (Thornmark) shows a sword cut and swing sound even with a bow in the hand.
 - Bell maul: its dull mouth was set on the model in the place. `Tailor` still makes it glow if the weapon is ever built again.
-- Hall entrance: the ivy on the garden arch is a row of green boulders. It is part of the arch's own model, so it needs a new arch from Blender: flat leaves, hanging strands, dark olive, a quarter of the stone.
+- The display with the two Gale Widows (`Workspace.Showcase`) stands on the path to the Hall. The camera goes through it when you walk back from the gate.
 - Glowing pillars are still used by other effects (`V.pillar`: arrivals, `V.boom` with style ult or arrive, Wild, Dream, Entrance). Rejected on the boss slam, so they should go everywhere, one sample first.
 - Falling stars (`V.comet`) come down with a hard pale beam behind them.
 
