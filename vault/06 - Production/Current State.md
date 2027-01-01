@@ -75,11 +75,14 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 - **No sheet, no model:** see the `blender-models` skill. New creatures wait for their sheets from the main chat.
 
 ## Next step
-1. Start a run once: does it start, and does the book of enemies open?
-2. Effects: look at the stronger sparks (changed, not seen yet) and the slam, reviewer, then the rest in the [[Owner Brief]].
-3. First model job: put the enemies and bosses now in the game beside `reference-local/sheets/` (regular enemies, night bosses), list where each falls short, fix the worst first. Send the main chat one picture of sheet and model together. It enters the game only after the owner's yes.
-4. Boss fights: three timed Vesper fights, phase 2, planted weapons seen from the side.
-5. Mechanics: one shared roll, then the character kits, one at a time.
+Read first: the top of [[Owner Brief]], and "No sheet, no model" and "What is one piece and what is separate" in the `blender-models` skill. Tool: `tools/model_check.py`. No Bellhound, Tocsin, Warden, Mourner or Walker models.
+0. Start a run once: does it start, and does the book of enemies open? (Not played since the last three enemies were switched off.)
+1. Effects: swing, hit, slam, until `belltide-art-director` passes them from pictures in Play. The stronger sparks have not been seen yet.
+2. Light and atmosphere of the island at night and of the Hall. Before and after pictures from the same spots.
+3. Enemies and bosses now in the game beside `reference-local/sheets/`. The worst one only, picture beside the sheet to the main chat for the owner's yes.
+4. Boss weakness, harder revives, tolls that can be picked up again, then the character kits.
+If usage allows: `belltide-researcher` on how professionals build stylised low-poly characters (one mesh or several, seams, baked shade, trim textures), from artists' own breakdowns; add what is new to the skill, short, with sources.
+Still open from before: three timed Vesper fights, phase 2, planted boss weapons seen from the side.
 Push after review.
 
 ## Waiting for the owner
