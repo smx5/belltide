@@ -401,7 +401,7 @@ local function bear(self: any, dt: number, out: any, pos: Vector3, blow: boolean
 			least = -0.3 * g.k -- the edge bites, and stays in sight
 			if y < least then
 				local way = if point(40).Z < point(-40).Z then 1 else -1 -- up and ahead, never back between the legs
-				local early = self.t <= (self.clip.clip.wind or 0) + 0.02 -- drawn back it may hang behind the body
+				local early = not self.clip.clip.hits or self.t <= (self.clip.clip.wind or 0) + 0.02 -- drawn back it may hang behind the body
 				if early and abs(self.wrist) > 3 then
 					way = if self.wrist > 0 then 1 else -1 -- the side it has already chosen
 				end
@@ -426,7 +426,7 @@ local function bear(self: any, dt: number, out: any, pos: Vector3, blow: boolean
 					end
 				end
 				want = at
-				self.wrist = if early then self.wrist + clamp(at - self.wrist, -420 * dt, 420 * dt) else at
+				self.wrist = if early then self.wrist + clamp(at - self.wrist, -900 * dt, 900 * dt) else at
 			end
 		elseif y < least or abs(self.wrist) > 0.5 then
 			local best, at = -9, 0
@@ -1088,7 +1088,7 @@ function Rig.step(self: any, dt: number)
 	self.outPos = pos
 	if self.near and (src == base or cur and cur.clip.upper) and self.air < 0.5 then
 		bear(self, dt, out, pos)
-	elseif self.near and cur and cur.clip.trail and not cur.clip.bury and self.air < 0.5 then
+	elseif self.near and cur and not cur.clip.bury and not cur.clip.ground and self.name ~= "Death" and (self.air < 0.5 or cur.clip.hits and self.t > cur.clip.hits[1] - 0.05) then
 		bear(self, dt, out, pos, true)
 	end
 	-- feet stay level with the ground while planted

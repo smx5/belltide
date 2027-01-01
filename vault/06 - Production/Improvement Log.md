@@ -1,0 +1,16 @@
+# Improvement Log
+Newest first. One line for each round of the `improve-loop` skill. Nothing goes in without proof.
+
+| Date | Area | Weakest thing | What we tried | Before, after | Kept? |
+|---|---|---|---|---|---|
+| 2026-12-31 | Sword and hit feel | every blow from above went 3 to 6 studs through the floor, the weapon vanished as it hit | the wrist now keeps the blade on the ground (`bear` in `Rig`) | sword 14 live blows: lowest was -3.4, now -0.3. Vesper Knight: whole blow under the floor, now 3 to 15 frames between moves | yes, owner has not played it |
+| 2026-12-31 | Vesper slam pose | the sword pointed at the player instead of far behind | arm angles found by trying 256 and measuring | pictures in `Pictures/` | yes, owner has not seen it |
+| 2026-12-31 | Sword swings | a ring on the ground and a fake neon slash | removed both, the blade's own trail stays | ring count on a swing: now 0, real slams still 2 | yes |
+| 2026-12-31 | Class movement | four classes moved the same | own walk, roll, backstep, server times matched | over 200 dodges, no snapping back | yes, owner has not played it |
+
+## How we work
+| Date | What went wrong | What changed |
+|---|---|---|
+| 2026-12-31 | Studio was minimized, so nothing could be looked at and a wrong pose was called done | `tools/draw.js` draws the real poses from numbers, without the Studio window |
+| 2026-12-31 | Lessons from earlier chats never reached the builder | collected into one page in the Reference Library |
+| 2026-12-31 | The builder built for a while with no research | one question is researched before or beside each area |

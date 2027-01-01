@@ -203,7 +203,7 @@ function Rigs.start()
 				e.rig.lookYaw += (y - e.rig.lookYaw) * math.min(1, step * 4)
 				e.rig.lookPitch += (p - e.rig.lookPitch) * math.min(1, step * 4)
 			end
-			e.rig.near = d < 70
+			e.rig.near = d < 70 or m == me or m:GetAttribute("Boss") == true or m:GetAttribute("Elite") == true and d < 150
 			e.rig.fine = d < 60 and (m:GetAttribute("Hero") ~= nil or m:GetAttribute("Boss") ~= nil or e.rig.blow ~= nil)
 			e.rig:step(step)
 			local r = e.rig

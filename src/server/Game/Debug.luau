@@ -796,7 +796,7 @@ function Do.clear(p)
 end
 function Do.move(p, kind) -- make the nearest boss use one attack now
 	for _, e in Ctx.Foes do
-		if e.def.boss then
+		if e.def.boss or e.def.elite then
 			if kind == "half" then
 				e.hp = math.min(e.hp, e.max * 0.53)
 			else

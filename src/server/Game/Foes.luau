@@ -1118,7 +1118,7 @@ local function think(e, living)
 		if dist > 34 then
 			speed *= if e.def.boss then 1.7 else 1.35
 		end
-	elseif dist < want * (if e.def.keep or held or prowl then 0.6 else 0.35) then
+	elseif dist < want * (if prowl then 0.85 elseif e.def.keep or held then 0.6 else 0.35) then
 		move, speed = -dir + side * (if prowl then 0.9 else 0.4), speed * (if prowl then 0.8 else 0.6)
 	else
 		move, speed = side, speed * (if prowl then 0.55 else 0.4)

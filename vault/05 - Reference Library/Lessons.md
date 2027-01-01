@@ -1,0 +1,84 @@
+# Lessons from Earlier Chats
+
+## Studio and tools
+- `execute_luau` has its own module cache, so `require` gives a second copy of game modules (even a second HUD); test through a temporary Script or BindableFunction in the game VM, then delete it.
+- The tool thread may be unable to require game modules or fire remotes; read module source, or drive actions through a temporary Script/LocalScript listening to an attribute. (check first)
+- Instances created around a Play session can vanish on Stop while script edits survive; re-verify they exist, and never hard-index UI paths from long scripts.
+- Replacing everything between two anchors can silently delete thousands of characters and still compile; print the exact range first, prefer single-anchor edits, compare length afterwards.
+- A huge client script can hit Luau's 200-local limit, with a misleading error and the whole HUD gone; put new features in their own module or script.
+- One failing model in an unguarded spawn loop stops all later spawns; wrap each spawn in `pcall`.
+- A `require` that fails every frame floods Output and lags Studio; cache the failure.
+- Studio's id changes after a restart or reconnect, and unsaved work can be lost; recheck the target place and redo backups.
+- A long Studio session or a hanging plugin causes lag and dropped connections; keep tests short and check the Studio log for the plugin name. (check first)
+- Synthetic mouse Y differs from screenshot Y by the 58 px top bar. (check first)
+- In `IgnoreGuiInset` ScreenGuis, `AbsolutePosition` and `Position` use different origins; convert before mixing them.
+- Runtime BillboardGuis failed to render in one place; screen-project a ScreenGui label instead. (check first)
+- Never add an unverified asset id; a shadow image that failed to load drew a grey slab. Check `IsLoaded`.
+- Game-wide UI polish scripts can restyle or grey new panels, and a second UIScale is ignored; provide an opt-out attribute.
+- Touch never sends `MouseLeave`; reset hover state on button release.
+- Back up into ServerStorage, with a dated name, before rebuilding or restyling anything.
+- Do not rerun a builder script over hand edits; it replaces whole folders.
+
+## Animation and movement
+- A second system writing CFrames fights the animator; give each model one owner for all its parts.
+- Procedural animators that sweep every BasePart absorb added cosmetics as limbs; match parts by name, or skip a dedicated cosmetics folder.
+- Animating only after detail clones are copied shows nothing; move the source parts before the copy step.
+- Walk cycles tied to time make feet skate; tie step phase to distance travelled.
+- Characters are client-owned, so server pushes and pulls do nothing reliable; apply them through a client effect, by CFrame nudge if grounded.
+- The server sees client movement late and smooths teleports; rewind timed hazards and judge position triggers only after a plausible speed window.
+- Review poses by freezing them with debug attributes, with anticipation and follow-through; screen capture can time out while things move.
+- Temporary animation ids work only in Studio; upload them before release.
+- Large carried weapons can make the running character shake; test the run with the biggest weapon.
+
+## Combat, hits and effects
+- Layer effects: wind-up, travel, impact flash with debris and shake, then lingering smoke; a single mesh looks cheap.
+- Layer a few real sound recordings per hit; the owner stresses sound and judges by ear, so offer candidates to audition.
+- Short client effects under a second must be verified by video; code existing is not proof they render.
+- `AlwaysOnTop` BillboardGuis may not appear in Studio captures; verify in real Play. (check first)
+- Play tests found silent audio, covered pools and black characters that simulated suites missed; run a real Play round after each batch.
+- Solo testing hides multiplayer faults (health locked before friends join, what spectators see); test with 2 or more real players before calling combat done.
+- Time attacks from one server payload so damage and visuals agree.
+
+## Models, Blender and creatures
+- Blender imports can arrive rotated 180 degrees, unanchored and grey; set rotation, anchor, colour and material in Studio. (check first)
+- Edits to an inserted package model can revert; copy its MeshParts into a plain Model.
+- Raycasts hit the collision hull, not the visible mesh; use precise fidelity where walking or placement matters.
+- Overlapping faces at the same height flicker; offset by at least 0.1 stud and check for it.
+- Stretching a mesh far from its designed size smears texture; stack natural-sized pieces.
+- Model clothes and hair on the real Roblox body, not on boxes drawn from measurements.
+- Study the reference from front, back, side, top and player height, and fix at least five faults before showing.
+- Glass or translucent overlapping shells show seams and rings; use opaque SmoothPlastic.
+- Generate AI meshes one at a time in Edit mode; parallel jobs failed. (check first)
+- Upload tools may read only from an approved folder. (check first)
+
+## Light, look and speed
+- Edit-mode captures may omit local lights; judge lighting in Play.
+- Captures without a camera position showed lamp light only after the camera stood still a few seconds. (check first)
+- A strong coloured ambient turns browns olive, greys navy and greens teal; push colours warm and check under the final lighting.
+- Check the saved `ClockTime`; one place was stuck at night all day.
+- Neon can wash violet to pink; use Glass for coloured crystals.
+- Sky clouds can become black blobs at night; swap to a cloudless night sky.
+- Small rooms feel smaller in third person; build doors, halls and landmarks oversized.
+- Scattered buildings and code-scattered paths read as chaos; set layout first (axis, street edge, facing, landmark at the end), then floor, then decoration.
+- Part counts grow fast and phone speed stayed unmeasured; measure on a phone early.
+
+## What the owner likes and dislikes
+- Likes: chunky low-poly Roblox style, few big shapes, moving cloth, animation and effects.
+- Dislikes: many tiny parts that read as smooth, stacked boxes passing as armour or bosses, floating pieces, holes and flicker.
+- Dislikes: painted textures that make props look like another engine; shape plus Roblox material and colour was preferred.
+- Dislikes: invisible barriers; block only with things players can see.
+- Dislikes: extra HUD clutter, forced camera takeovers and shakes in the first minutes.
+- Likes: organic, connected layouts with few useless objects.
+- Wants new versions built beside the old, and nothing removed or swapped without asking.
+- Wants to see a picture or sample of a new look before it spreads across the map. (check first)
+- Wants short plain messages.
+
+## Ways of working that failed
+- Building whole areas before the owner saw one sample led to repeated rejection.
+- Treating another AI's approval as the owner's approval steered areas the owner then rejected.
+- Reporting passing tests as progress while things looked like prototypes lost trust.
+- Calling work finished without a hostile visual review let obvious flaws reach the owner.
+- Large helper swarms hit the usage limit within minutes and finished little; use few helpers with short fresh briefs and separate files.
+- Repeating a failing animation or effect wastes usage; after about two tries, change approach or propose an asset pack for the owner to decide on.
+- Running every test suite after each small change wasted time; run what covers the change, all of it at the end.
+- Long polish loops on decoration delayed the game; mechanics, combat and feel come first.

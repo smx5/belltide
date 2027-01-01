@@ -292,7 +292,7 @@ D.Enemies = {
 	Bellhound = { name = "Bellhound", hp = 290, dmg = 44, speed = 21, poise = 34, tolls = 26, scale = 1.05, color = rgb(255, 150, 62), prowl = 17, attacks = {
 		a { clip = "Bite", kind = "melee", range = 7.5, reach = 8, arc = 80, hold = 0.14, cd = 1.9, w = 2 },
 		a { clip = "Rend", kind = "melee", range = 6, reach = 7.5, arc = 150, hold = 0.2, cd = 2.6, dmg = 1.15 },
-		a { clip = "LeapSlam", kind = "leap", range = 34, min = 13, radius = 5.5, hold = 0.18, cd = 4.2, dmg = 1.25, heavy = true, w = 2, fx = "dust" } } },
+		a { clip = "LeapSlam", kind = "leap", range = 34, min = 8.5, radius = 5.5, hold = 0.18, cd = 3.4, dmg = 1.25, heavy = true, w = 4, fx = "dust" } } },
 
 	Thief = { name = "Toll Thief", outfit = "Husk", stance = "husk", hp = 300, dmg = 0, speed = 25, poise = 1e6, tolls = 200, scale = 0.8, flee = true, glow = rgb(255, 214, 90), attacks = {} },
 

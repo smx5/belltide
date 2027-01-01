@@ -40,11 +40,21 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 - New slam pose (`GreatFall`), stone impact without rings (`cleave`), longer openings, second half always opens with the planted sword, one new quick sweep up close.
 - **Nobody has looked at the new pose or impact yet**: the Studio window was minimized. Fight length not timed.
 
+**Sword and hit feel (item 3, started)**
+- Blades stay above the floor in every downward blow, for players and foes. 113 blows checked by numbers, sword and Vesper Knight checked in Play.
+- A roll pressed during the cut waits for it: 7 of 7 came out, at 0.35 s for the sword.
+
+**First beast (item 4, started)**
+- **Bellhound**: four legs, own skeleton and movement (`Shared.Beast`). Circles, bites, rends, leaps from a deep crouch. Hunts in packs of 2 and 3: wanderers, camps, Golden Grove, Old March Wall.
+- **Tocsin, Mother of the Pack**: field boss. Bite and rend, leap, a howl that calls two hounds.
+- In Play: staggered and killed with the sword, five at once cost no frame time, no script errors. Seen only as drawn poses, not in the game itself. Not fought in a real run yet.
+
 ## Next step
-1. When Studio shows a picture: stills of all Vesper wind-ups, the `cleave` impact, the sprint stop, sword trails.
-2. Test the roll that waits for the blade. Time three Vesper fights.
-3. Item 3 (sword feel): numbers in `Weight` are already detailed per weapon; what is missing is a look at trails and sparks.
-4. Item 4: first beast. Two-legged animation code cannot move it, it needs its own small one.
+1. Read the reviewer on the hound and the blades, fix the one weakest thing.
+2. Fight a pack and Tocsin in a real run. Time three Vesper fights.
+3. Hit feel still open: look at trails and sparks when Studio shows a picture; ring on the perfect dodge (Known Issue 7); sound for late ground attacks (Known Issue 6).
+4. Next enemy: the shield knight (Humanoid), then the long-armed mourner (Undead).
+How to see poses without the Studio window: `tools/draw.js`.
 
 ## Waiting for the owner
 - Sign in `gh` so the project can go on GitHub.
