@@ -111,7 +111,7 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 - Ranger's miss costs 5 s (measured), Bastion's Millstone: moved 0.0 and pulled the foes (measured).
 - Not seen by anybody yet: the looks of hook, mark and whirl. Nobody has tested with two players.
 
-## Character kits (2027-01-01, saved as version 70, not published)
+## Character kits (2027-01-01, saved as version 71, not published)
 All four heroes have the new kit. Old ones: `D.NewKit` in `Data.luau`. What they do follows [[Nightreign Mechanics - Combat]], every number is our guess.
 - **Blade, Last Toll:** a blast from the open hand, untouchable meanwhile. Same foe: 180 on a tap, 317 held for 1.2 s. In the air he hangs, then is thrown up again (11 studs).
 - **Bastion, Bellfall:** leaps and comes down, raises the fallen near him, 6 s of ground where nothing hurts. Measured: two blows stopped, no wound until after it ended.

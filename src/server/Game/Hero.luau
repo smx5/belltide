@@ -280,7 +280,7 @@ function Hero.spawn(p, cf, hall)
 	pcall(root.SetNetworkOwner, root, plr)
 	p.char, p.hum, p.root = m, hum, root
 	p.alive, p.downed, p.hall, p.test = true, false, hall == true, hall == "test"
-	p.falls, p.lastStand = 0, false
+	p.falls, p.lastStand, p.planted = 0, false, false
 	Hero.carry(p, {})
 	if hall then
 		Hero.lose(p)
@@ -423,7 +423,7 @@ end
 
 function Hero.down(p)
 	p.token += 1
-	p.hp, p.downed, p.downHP = 0, true, 1
+	p.hp, p.downed, p.downHP, p.planted = 0, true, 1, false
 	p.stats.downs += 1
 	p.falls, p.fallAt = math.min(D.Falls.most, (p.falls or 0) + 1), now()
 	p.fellTonight = true

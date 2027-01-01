@@ -640,11 +640,14 @@ local function roll()
 	local stands = D.NewKit.Bastion and me:GetAttribute("Hero") == "Bastion"
 	if stands and guarding and not A.planted then
 		A.planted = true
-		act.rollAt = t + 0.25
+		A.setAt = t + 0.25
 		send("plant")
 		Rigs.play(char, "Brace", 1, 0)
 		Fx.plant(root)
 		return false
+	end
+	if t < (A.setAt or 0) then
+		return true
 	end
 	A.pay(D.Stamina.roll)
 	local way = A.Moves.Styles[char:GetAttribute("Style") or ""] -- a dodge of its own, see Shared.Moves
@@ -737,14 +740,16 @@ end
 
 local function guard(on)
 	wantGuard = on
-	if not on then
-		A.planted = false
+	if on then
+		return
 	end
-	if not on and guarding then
-		guarding = false
+	if guarding or A.planted then
 		send("guard", false)
+	end
+	if guarding then
 		Rigs.stop(char, 0.12)
 	end
+	guarding, A.planted = false, false
 end
 
 ------------------------------------------------------------------- interact
