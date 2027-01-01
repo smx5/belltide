@@ -1,5 +1,5 @@
 # Roadmap
-**The job right now:** [[Owner Brief]]. It sets the order; the list below is the older one.
+**The order of work until the release:** [[Release Plan]]. What the owner wants: [[Owner Brief]]. The list below is the older one.
 
 **Next job, with exact lines:** [[Next Build Plan]]
 
