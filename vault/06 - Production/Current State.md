@@ -60,11 +60,11 @@ Place "Beltide V7" in Roblox Studio. 76 scripts, about 33,000 lines. Details wit
 
 **All six bosses, one sweep (item 5, only measured)**
 - Every attack of every boss was called once in the test zone and played, no script errors. Warnings are 0.86 to 1.50 s; follow-up blows in a chain 0.46 to 0.79 s.
-- Weapons still go 7 to 11 studs under the floor in the moves that plant or drag them: Regent (briar), Bellringer (chains, ring, line), Vesper (ring, melee, leap), Prior (nearly all), Leviathan (ring, line, melee, leap). Not looked at by eye yet.
+- Planted weapons went 7 to 11 studs under the floor. Now they stand at most about 42% of their length in it (5 to 7 studs), 4 frames of about 4000 over the limit. Measured on five bosses, **not seen by eye**.
 - No boss other than Vesper has been changed on its own. They share the blade, slam and sound changes.
 
 ## Next step
-1. Look at the planted weapons (clips Plant, Rift, Sow, Haul): a third of the blade in the ground is enough.
+1. Look at a planted boss weapon from the side (Plant, Rift): does the pose still look right?
 2. Reviewer again on Warden, Mourner, Walker.
 3. Three timed Vesper fights and phase 2, then the other five bosses one by one (`improve-loop`).
 4. Otherworldly enemy (night terror), Mythical last.
@@ -73,5 +73,6 @@ How to see poses without the Studio window: `tools/draw.js`.
 
 ## Waiting for the owner
 - Sign in `gh` so the project can go on GitHub.
-- Play the movement and the Vesper Knight and say how they feel.
+- Play the movement, the Vesper Knight and the new enemies (Bellhound, Warden, Mourner, Walker) and say how they feel. Listen to the late ground attacks.
+- Publish the place. Nothing since the start of this job is with the players yet.
 - Keep the Studio window open (not minimized) while the work goes on, or nothing can be looked at.

@@ -423,6 +423,9 @@ function bearOne(self: any, dt: number, out: any, pos: Vector3, blow: boolean?, 
 			-- the edge bites, and stays in sight. Once it has landed a long blade stands deeper in the ground, or it would lie there flat
 			local hits = self.clip.clip.hits
 			least = -(if hits and self.t >= hits[1] - 0.04 then max(0.3, 0.12 * (self.tipAt :: any).Magnitude / g.k) else 0.3) * g.k
+			if self.clip.clip.bury then
+				least = -0.42 * (self.tipAt :: any).Magnitude -- planted: it stands in the ground, but most of it stays in sight
+			end
 			if y < least then
 				local way = if point(40).Z < point(-40).Z then 1 else -1 -- up and ahead, never back between the legs
 				local early = not self.clip.clip.hits or self.t <= (self.clip.clip.wind or 0) + 0.02 -- drawn back it may hang behind the body
@@ -1132,7 +1135,7 @@ function Rig.step(self: any, dt: number)
 	self.outPos = pos
 	if self.near and (src == base or cur and cur.clip.upper) and self.air < 0.5 then
 		bear(self, dt, out, pos)
-	elseif self.near and cur and not cur.clip.bury and not cur.clip.ground and self.name ~= "Death" and (self.air < 0.5 or cur.clip.hits and self.t > cur.clip.hits[1] - 0.05) then
+	elseif self.near and cur and not cur.clip.ground and self.name ~= "Death" and (self.air < 0.5 or cur.clip.hits and self.t > cur.clip.hits[1] - 0.05) then
 		bear(self, dt, out, pos, true)
 	end
 	-- feet stay level with the ground while planted
