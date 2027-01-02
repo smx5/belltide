@@ -8,6 +8,7 @@ from stonework import *
 args = sys.argv[sys.argv.index("--") + 1:]; out = args[0]; os.makedirs(out, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True); random.seed(33)
 V = Vector; A, B, FOOT, RISE = 10.33, 10, 5.5, 9.5; TOP, BAY = 33, 20
+MOUTH, HIGH = 13, 16 # half width and height of the hearth
 small = Arch(4, 6.2, 5.6, 1.2)
 
 def crown(t): return FOOT + RISE * math.sqrt(max(0, 1 - t * t))
@@ -70,7 +71,7 @@ def rack(): # shelves along the wall, 9 wide, full of other people's dreams
             x += 2 * r + R(.08, .3)
     return g
 def glassy(c, n, k): random.seed(k); return mix(lin("4a3626"), lin("281c13"), R(.1, .6)) if k in PLAIN else mix(lin(random.choice(GLASS)), lin("12161a"), R(.1, .5))
-LINE = [(0, 0, 4.2, .62), (2.4, .7, 6.1, .5), (-2, 1.3, 5.2, .55), (.9, -2.3, 7.4, .46), (-1.7, -1.6, 3.4, .5), (3.1, -1.8, 4.7, .56), (-3.4, -.4, 7.9, .44)] # x, y, length of the cord, half width of each hanging bottle
+LINE = [(0, 0, 1.4, .62), (2.4, .7, 2.6, .5), (-2, 1.3, 2.0, .55), (.9, -2.3, 3.4, .46), (-1.7, -1.6, .9, .5), (3.1, -1.8, 1.7, .56), (-3.4, -.4, 3.7, .44)] # x, y, length of the cord, half width of each hanging bottle
 def hangers(): # cords, necks and wax. Hangs from 0
     g = Pile(); g.block(-3.8, 3.8, -.16, .16, -.5, -.2, .03); g.block(-.16, .16, -2.8, 1.8, -.75, -.45, .03)
     for x, y, l, r in LINE: g.block(x - .05, x + .05, y - .05, y + .05, -l, -.4, 0); g.lathe(((r * .42, -l - .5), (r * .5, -l - .45), (r * .5, -l), (r * .2, -l + .15)), 6, at=(x, y))
@@ -78,10 +79,14 @@ def hangers(): # cords, necks and wax. Hangs from 0
 def dreams(full=False): # the glass, or what shines in it: tall bottles and round flasks in turn, filled to about two thirds
     g = Pile()
     for i, (x, y, l, r) in enumerate(LINE):
-        if full: shape = ((.66, 3.45), (.74, 3.35), (.7, 1.9 + .3 * (i % 3)), (.1, 1.88 + .3 * (i % 3))) if i % 2 == 0 else ((.42, 2.75), (.88, 2.42), (1, 1.95), (.95, 1.75), (.1, 1.72))
+        if full: shape = [(.66, 3.45)] + [(.74 - .01 * q, 3.35 - q * (1.45 - .3 * (i % 3)) / 3) for q in range(4)] + [(.1, 1.88 + .3 * (i % 3))] if i % 2 == 0 else ((.42, 2.75), (.7, 2.6), (.9, 2.35), (1, 2.05), (.95, 1.75), (.1, 1.72))
         else: shape = ((.78, 3.6), (.86, 3.45), (.8, 1.5), (.36, .8), (.34, 0)) if i % 2 == 0 else ((.5, 2.9), (1, 2.5), (1.15, 1.9), (.9, 1.3), (.34, .8), (.34, 0))
         g.lathe([(r * w, -l - .5 - r * d) for w, d in shape], 8, at=(x, y))
     return g
+def liquid(col): # dark at the bottom of each bottle, lighter where the light falls in
+    def paint(c, n, k): x, y, l, r = min(LINE, key=lambda q: (q[0] - c.x) ** 2 + (q[1] - c.y) ** 2); random.seed(k); return mix(mix(lin(col), lin("0c0e12"), .72), mix(lin(col), (1, 1, 1, 1), .12), max(0, min(1, (3.45 + (c.z + l + .5) / r) / 1.7)) + R(-.05, .05))
+    return paint
+LIQUIDS = dict(Green="468c73", Amber="be8232", Violet="695091", Blue="3c6e96")
 def barrel(g, x, y, h, r): g.lathe(((r * .82, 0), (r * .97, h * .25), (r, h * .5), (r * .97, h * .75), (r * .82, h)), 10, at=(x, y)); [g.lathe(((r * k, h * z), (r * k, h * z + .22)), 10, at=(x, y)) for k, z in ((.99, .2), (.99, .72))]
 def wares(): # crates, sacks and a barrel, pushed against a wall
     g = Pile()
@@ -124,21 +129,41 @@ def hall_broken(): # the wall has come down here, and the outside comes in
         z += h
     return g
 def hearth(): # the whole end of the hall: a fireplace a horse could stand in, and its chimney up to the ceiling
-    g = Wall(); mouth = lambda z: 8.5 if z < 11.8 else 0; g.rows(-29, 29, .1, 0, TOP, mouth)
+    g = Wall(); g.rows(-29, 29, .1, 0, TOP, lambda z: MOUTH + .2 if z < HIGH - .2 else 0)
     for sd in (-1, 1):
-        for i, (z0, z1, w, d) in enumerate(((0, 1.4, 4.4, 6.4), (1.4, 4.4, 3.6, 5.6), (4.4, 7.2, 3.5, 5.6), (7.2, 9.8, 3.6, 5.6), (9.8, 12, 4.4, 6.6))): a, b = sorted((sd * 8.3, sd * (8.3 + w))); g.block(a, b, -d, 1, z0 + .03, z1 - .03, .05)
-        a, b = sorted((sd * 9.2, sd * 10.9)); g.block(a, b, -6.1, -5.4, 2, 9.2, .04)
-    cut = [-13.4, -8.2, -2.4, 2.4, 8.2, 13.4]
-    for i, (a, b) in enumerate(zip(cut, cut[1:])): o = .7 if i == 2 else 0; g.block(a + .04, b - .04, -7 - o, 1, 12 - o, 15.4, .05)
-    g.block(-14.4, 14.4, -7.9, 1, 15.4, 16.5, .06); z = 16.5
+        for z0, z1, w, d in ((0, 1.6, 4.4, 6.4), (1.6, 5.4, 3.6, 5.6), (5.4, 9.2, 3.5, 5.6), (9.2, 13, 3.6, 5.6), (13, HIGH, 4.4, 6.6)): a, b = sorted((sd * MOUTH, sd * (MOUTH + w))); g.block(a, b, -d, 1, z0 + .03, z1 - .03, .05)
+        a, b = sorted((sd * (MOUTH + .9), sd * (MOUTH + 2.6))); g.block(a, b, -6.1, -5.4, 2.4, 12.2, .04)
+    cut = [-18, -11.6, -7.4, -2.6, 2.6, 7.4, 11.6, 18]
+    for i, (a, b) in enumerate(zip(cut, cut[1:])): o = .7 if i == 3 else 0; g.block(a + .04, b - .04, -7 - o, 1, HIGH - o, HIGH + 3.4, .05)
+    low = HIGH + 4.5; g.block(-19, 19, -7.9, 1, HIGH + 3.4, low, .06); z = low
     while z < TOP - .1:
-        h = min(R(2, 2.8), TOP - z); k = lambda q: (q - 16.5) / (TOP - 16.5); w, d = (lambda q: 11.5 - 5 * k(q) ** .7), (lambda q: 6 - 2.6 * k(q) ** .7); n = 4 if int(z) % 2 else 3; cut = [-1] + [-1 + 2 * (i + R(-.15, .15)) / n for i in range(1, n)] + [1]
+        h = min(R(2, 2.8), TOP - z); h = TOP - z if TOP - z - h < 1 else h; k = lambda q: (q - low) / (TOP - low); w, d = (lambda q: 15.5 - 6.5 * k(q) ** .7), (lambda q: 6 - 2.6 * k(q) ** .7); n = 4 if int(z) % 2 else 3; cut = [-1] + [-1 + 2 * (i + R(-.15, .15)) / n for i in range(1, n)] + [1]
         for a, b in zip(cut, cut[1:]): o = R(-.08, .08); g.hexa([(x * w(q), y, q) for q in (z + .03, z + h - .03) for x, y in ((a + .003, -d(q) + o), (b - .003, -d(q) + o), (b - .003, 1), (a + .003, 1))])
         z += h
-    g.block(-4.2, 4.2, -5.9, -5.2, 19, 24.5, .08) # a shield nobody can read any more
-    for sd in (-1, 1): g.block(*sorted((sd * 8.5, sd * 9.4)), 0, 7, 0, 12, .05)
-    g.block(-9.4, 9.4, 6.4, 7.2, 0, 12, .05); g.block(-9.4, 9.4, 0, 7.2, 11.8, 12.6, .05); g.block(-9, 9, -8.6, 7, -1, .35, .08)
+    g.block(-4.2, 4.2, -6.2, -5.2, 23, 28.5, .08) # a shield nobody can read any more
+    g.block(-MOUTH, MOUTH, -8.6, 0, -1, .35, .08)
     return g
+def soot(): # inside of the hearth, in courses, so the black has an edge to fade along
+    g = Pile()
+    for r in range(8):
+        z0, z1 = r * 2, r * 2 + 2; n = 7 if r % 2 else 6; cut = [-MOUTH - .4 + (2 * MOUTH + .8) * i / n for i in range(n + 1)]
+        for a, b in zip(cut, cut[1:]): g.block(a + .04, b - .04, 6.3 + R(-.1, .1), 7.2, z0 + .03, z1 - .03, .05)
+        for sd in (-1, 1):
+            for a, b in ((0, 3.3), (3.3, 6.4)): g.block(*sorted((sd * (MOUTH + R(-.06, .06)), sd * (MOUTH + 1))), a + .04, b - .04, z0 + .03, z1 - .03, .05)
+    g.block(-MOUTH - .8, MOUTH + .8, 0, 7.2, HIGH - .2, HIGH + .6, .05); g.block(-MOUTH, MOUTH, 0, 6.6, -1, .3, .05)
+    return g
+def sooty(c, n, k): random.seed(k); far = min(1, math.hypot(c.x / 14, max(0, c.z - 3) / 19) * (1.25 if c.y < 3.2 else .95)); return mix(lin("0d0b0a"), mix(STONE[0], lin("2c2a2c"), .6), max(0, far - .5) * .7 + R(0, .05))
+def log(g, a, b, r, n=8): # a round log from a to b, a little thinner at the far end
+    a, b = V(a), V(b); d = (b - a).normalized(); u = d.cross(V((0, 0, 1))).normalized(); w = d.cross(u); k = len(g.v)
+    for p, q in ((a, r), (a.lerp(b, .5), r * 1.06), (b, r * .86)): g.v += [tuple(p + (u * math.cos(t) + w * math.sin(t)) * q * (1 + .06 * math.sin(3 * i))) for i in range(n) for t in (i * 2 * math.pi / n,)]
+    for s in (0, n): g.f += [(k + s + i, k + s + (i + 1) % n, k + s + n + (i + 1) % n, k + s + n + i) for i in range(n)]
+    g.f += [tuple(k + i for i in reversed(range(n))), tuple(k + 2 * n + i for i in range(n))]
+def logs(): # whole trunks on two iron dogs, in a bed of ash
+    g = Pile(); g.lathe(((7.6, 0), (6.6, .3), (4, .7), (.1, .9)), 9, at=(0, 3.1))
+    log(g, (-7.4, 1.6, 1.7), (7, 2, 1.8), 1.05); log(g, (-6.4, 4.3, 1.7), (7.6, 4, 1.7), 1.15); log(g, (-5.6, 3.2, 3.4), (5.4, 2.6, 3.6), .95); log(g, (-3.6, 5.4, 1.2), (3.4, .6, 5.1), .7)
+    for x in (-4.6, 4.6): g.block(x - .25, x + .25, -.4, 5.8, .5, .95, .05); g.block(x - .3, x + .3, -.7, -.2, .1, 3.2, .05)
+    return g
+def charred(c, n, k): random.seed(k); return mix(lin("15110f"), lin("3a322c") if c.z > .8 else lin("56504a"), R(.1, .7))
 def hall_end(): # the end towards Tobb, with a small door on the left
     g = Wall(); small.stones(g, -15, 0, 3, 5); small.jamb(g, -15, 0, 3, 0); g.rows(-29, 0, .1, 0, TOP, lambda z: small.reach(z, 1), mid=-15); g.rows(0, 29, .1, 0, TOP); return g
 def ceiling(torn): # boards on beams between two arches, 20 along x, 58 along y
@@ -175,8 +200,8 @@ def kettle(): # the cook's pot on its legs
 def iron(c, n, k): random.seed(k); return mix(lin("2c2d2f"), lin("4a3a2e"), R(0, .5))
 def casks(): g = Pile(); [barrel(g, x, y, h, r) for x, y, h, r in ((-2.4, -1.8, 4, 1.6), (1, -2, 4.2, 1.7), (-.6, -4.6, 3, 1.3))]; return g
 
-gear = [S("Groin", groin(), vault), S("CellarRib", cellar_rib(), vault), S("CellarPost", cellar_post()), S("CellarWall", cellar_wall()), S("CellarDoor", cellar_door()), S("Cart", cart(), oak), S("Canopy", canopy(), dyed(.2)), S("Rack", rack(), glassy), S("Hangers", hangers(), oak), S("Dreams", dreams(), glassy), S("Liquid", dreams(True), glassy), S("Wares", wares(), crate),
-    S("GreatArch", great_arch()), S("HallWall", hall_wall()), S("HallDoor", hall_door()), S("HallWindow", hall_window()), S("HallBroken", hall_broken()), S("Hearth", hearth()), S("HallEnd", hall_end()), S("Ceiling", ceiling(False), oak), S("CeilingTorn", ceiling(True), oak), S("HallFloor", flags_(20, 58), flag),
+gear = [S("Groin", groin(), vault), S("CellarRib", cellar_rib(), vault), S("CellarPost", cellar_post()), S("CellarWall", cellar_wall()), S("CellarDoor", cellar_door()), S("Cart", cart(), oak), S("Canopy", canopy(), dyed(.2)), S("Rack", rack(), glassy), S("Hangers", hangers(), oak), S("Dreams", dreams(), glassy), *[S("Liquid" + n, dreams(True), liquid(c)) for n, c in LIQUIDS.items()], S("Wares", wares(), crate),
+    S("GreatArch", great_arch()), S("HallWall", hall_wall()), S("HallDoor", hall_door()), S("HallWindow", hall_window()), S("HallBroken", hall_broken()), S("Hearth", hearth()), S("Soot", soot(), sooty), S("Logs", logs(), charred), S("HallEnd", hall_end()), S("Ceiling", ceiling(False), oak), S("CeilingTorn", ceiling(True), oak), S("HallFloor", flags_(20, 58), flag),
     S("LongTable", long_table(), oak), S("LongBench", long_bench(), oak), S("WheelLamp", wheel_lamp(), oak), S("Kettle", kettle(), iron), S("Casks", casks(), crate)]
 WALLS = ("CellarWall", "CellarDoor", "HallWall", "HallDoor", "HallWindow", "HallBroken", "Hearth", "HallEnd")
 finish(gear, WALLS + ("Canopy",))
@@ -187,7 +212,7 @@ if "bake" in args: bake(gear, os.path.join(out, "hearth.glb"), .6)
 for i in range(5):
     x = -40 + 20 * i; put("HallDoor" if i == 1 else "HallWall", x, 29); put("HallBroken" if i == 1 else "HallWindow" if i % 2 == 0 else "HallWall", x, -29, 0, 180); put("CeilingTorn" if i == 1 else "Ceiling", x, 0); put("HallFloor", x, -29)
     if i < 4: put("GreatArch", x + 10, 0, 0, 90)
-put("Hearth", -50, 0, 0, 90); put("HallEnd", 50, 0, 0, -90); put("LongTable", -14, 0); put("LongTable", 16, 1, 0, 3); put("WheelLamp", 0, 0, TOP - 1); put("WheelLamp", 31, 0, TOP - 1); put("Kettle", -36, 10); put("Casks", 30, 28)
+[put(n, -50, 0, 0, 90) for n in ("Hearth", "Soot", "Logs")]; put("HallEnd", 50, 0, 0, -90); put("LongTable", -14, 0); put("LongTable", 16, 1, 0, 3); put("WheelLamp", 0, 0, TOP - 1); put("WheelLamp", 31, 0, TOP - 1); put("Kettle", -36, 10); put("Casks", 30, 28)
 for x in (-20, -6, 10, 24): put("LongBench", x, 4.6); put("LongBench", x + 1, -4.6, 0, 4)
 for i in range(3):
     for j in range(2): x, y = 120 + (i - 1) * 2 * A, (j - .5) * 20; put("Groin", x, y); put("CellarDoor" if (i, j) == (1, 1) else "CellarWall", x, 20 if j else -20, 0, 0 if j else 180); put("CellarRib", x, 0)
@@ -197,7 +222,7 @@ for i in range(4):
         if 0 < i < 3: put("CellarRib", 120 + (i - 1.5) * 2 * A, y, 0, 90)
 for y in (-10, 10): put("CellarDoor" if y < 0 else "CellarWall", 89, y, 0, 90); put("CellarWall", 151, y, 0, -90)
 put("Cart", 128, -8, 0, 0); put("Canopy", 128, -8); put("Rack", 124, -19.6, 0, 180); put("Rack", 136, -19.6, 0, 180); put("Wares", 146, 18); put("Casks", 97, -18, 0, 180)
-for x, y in ((120, 6), (111, 12), (131, 13), (104, -4), (140, 3), (122, -3)): put("Hangers", x, y, 14.6); put("Liquid", x, y, 14.6)
+for x, y in ((120, 6), (111, 12), (131, 13), (104, -4), (140, 3), (122, -3)): put("Hangers", x, y, 14.6); put("Dreams", x, y, 14.6)
 solid("floor", ((120, 0, -.5), (62, 40, 1), "3a342c"))
 shoot(gear, os.path.join(out, "hearth_"), ((20, 7, 2.5), (1, 2, 5), "26305c"), ((60000, (-25, -48, 40), (.72, .85, 1), 3), (9000, (-46, 0, 6), (1, .55, .24), 1), (3500, (0, 0, 24), (1, .66, .36), 1), (3500, (31, 0, 24), (1, .66, .36), 1), (1500, (128, -9, 8), (1, .7, .4), .4), (900, (111, 8, 8), (.4, .9, .8), .4), (900, (136, 9, 8), (.75, .5, 1), .4)),
     (("a", (44, 12, 8), (-30, -2, 12)), ("b", (-30, 16, 7), (20, -14, 14)), ("c", (118, 17, 6), (128, -14, 6)), ("d", (94, 6, 6), (146, -4, 7))), .25)

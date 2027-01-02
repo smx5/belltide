@@ -113,12 +113,15 @@ for name, q in { -- the library, tools/models/hub_library.py
 	Truss = { 0, -0.014, 35.128 }, Roof = { 0, 9, 40.071 }, RoofTorn = { 0, 9, 40.01 }, EastWall = { 0, 0.932, 23 }, WestWall = { 0, 0.98, 23 }, Boards = { 0, 16.5, -0.281 },
 	Stair = { -0.148, 11.844, 9.354 }, Desk = { 0, 0.002, 2.406 }, Stacks = { 0.483, -0.441, 2.288 }, Spill = { -0.259, -2.452, 2.013 }, Ladder = { 0, 1.7, 6.5 },
 	Groin = { 0, 0, 11.19 }, CellarRib = { 0, -0.001, 10.38 }, CellarPost = { 0, 0, 2.9 }, CellarWall = { 0, 1.145, 7.7 }, CellarDoor = { 0, 0.935, 7.7 }, Cart = { 0, -0.644, 5.795 }, Canopy = { 0, -0.325, 8.928 }, Rack = { 0.049, -0.851, 4.951 },
-	Hangers = { 0.003, -0.503, -4.297 }, Dreams = { -0.017, -0.528, -6.942 }, Liquid = { -0.033, -0.526, -7.454 }, Wares = { 0.608, -2.298, 2.35 }, GreatArch = { -0.002, 0.009, 16.795 }, HallWall = { 0, 1.122, 16.5 }, HallDoor = { 0, 0.931, 16.5 }, HallWindow = { 0, 0.93, 16.5 }, HallBroken = { 0, 1.524, 16.505 },
-	Hearth = { 0, -0.721, 15.985 }, HallEnd = { 0, 0.935, 16.5 }, Ceiling = { 0, 0.026, 32.544 }, CeilingTorn = { 0.001, 2.211, 32.545 }, HallFloor = { 0, 29.001, -1.063 }, LongTable = { 0.065, -0.012, 1.87 }, LongBench = { -0.002, -0.004, 1.05 }, WheelLamp = { 0, 0, -4.65 },
+	Hangers = { 0.003, -0.503, -2.197 }, Dreams = { -0.017, -0.528, -3.592 }, Liquid = { -0.033, -0.526, -4.104 }, Wares = { 0.608, -2.298, 2.35 }, GreatArch = { -0.002, 0.009, 16.795 }, HallWall = { 0, 1.122, 16.5 }, HallDoor = { 0, 0.931, 16.5 }, HallWindow = { 0, 0.93, 16.5 }, HallBroken = { 0, 1.524, 16.505 },
+	Hearth = { 0, -3.13, 15.985 }, Soot = { 0.002, 3.602, 7.8 }, Logs = { 0.096, 3.1, 2.811 }, HallEnd = { 0, 0.935, 16.5 }, Ceiling = { 0, 0.026, 32.544 }, CeilingTorn = { 0.001, 2.211, 32.545 }, HallFloor = { 0, 29.001, -1.063 }, LongTable = { 0.065, -0.012, 1.87 }, LongBench = { -0.002, -0.004, 1.05 }, WheelLamp = { 0, 0, -4.65 },
 	Kettle = { 0.293, 0, 2.15 }, Casks = { -0.65, -3.057, 2.1 },
 	Painting = { 0, 0.825, 4.3 }, Tides = { 0, 0, -5.813 }, Rug = { 0, 15, 0.088 }, Bend = { 0.277, 5.917, 14.452 },
 } do
 	MID[name] = q
+end
+for _, dye in { "Green", "Amber", "Violet", "Blue" } do
+	MID["Liquid" .. dye] = MID.Liquid
 end
 for name, q in { -- the cliff, tools/models/hub_cliff.py
 	GoldTree = { -6.701, -6.359, 32.932 }, GoldLeavesW = { -31.331, -4.65, 47.951 }, GoldLeavesE = { 23.652, -8.856, 51.186 }, GoldFall = { 0.122, 0.6, 0.094 }, TreeRing = { -0.004, -7.729, -0.283 },
@@ -136,7 +139,7 @@ for _, name in { "Case", "CaseWorn", "CaseHigh", "Deck", "Rail", "Post", "Pilast
 	LOOK[name] = M.Wood
 end
 LOOK.Stacks, LOOK.Spill, LOOK.Rug = M.Fabric, M.Fabric, M.Fabric
-for name, look in { Cart = M.Wood, Canopy = M.Fabric, Hangers = M.Wood, Dreams = M.Glass, Liquid = M.Neon, Wares = M.Wood, Casks = M.Wood, Ceiling = M.Wood, CeilingTorn = M.Wood, LongTable = M.Wood, LongBench = M.Wood, WheelLamp = M.Wood, Kettle = M.Metal, Rack = M.Wood } do
+for name, look in { Cart = M.Wood, Canopy = M.Fabric, Hangers = M.Wood, Dreams = M.SmoothPlastic, Logs = M.Wood, Wares = M.Wood, Casks = M.Wood, Ceiling = M.Wood, CeilingTorn = M.Wood, LongTable = M.Wood, LongBench = M.Wood, WheelLamp = M.Wood, Kettle = M.Metal, Rack = M.Wood } do
 	LOOK[name] = look
 end
 local THIN = { Canopy = true, Rug = true, Painting = true, Case = true, CaseWorn = true, CaseHigh = true, Ivy = true, Crown = true, Banner = true, Drape = true, TreeLeaves = true, LongCarpet = true, Weed = true, GoldLeavesW = true, GoldLeavesE = true, GoldFall = true } -- one skin, seen from both sides
@@ -501,7 +504,18 @@ local function narrow(cf, n, drop) -- a low passage from a small door, n lengths
 	part(V3(12, 1, long), cf * CF(0, 16.5, -long / 2), NIGHT, "Dark")
 end
 -- Tobb's cellar: three bays by two, he lives under everybody's bottled dreams
-local DREAMS = { Color3.fromRGB(64, 160, 138), Color3.fromRGB(206, 128, 58), Color3.fromRGB(126, 92, 190), Color3.fromRGB(70, 118, 186) }
+local DREAMS = { { "Green", Color3.fromRGB(70, 140, 115) }, { "Amber", Color3.fromRGB(190, 130, 50) }, { "Violet", Color3.fromRGB(105, 80, 145) }, { "Blue", Color3.fromRGB(60, 110, 150) } }
+local BOTTLES = { { 0, 0, 1.4, 0.62 }, { 2.4, 0.7, 2.6, 0.5 }, { -2, 1.3, 2, 0.55 }, { 0.9, -2.3, 3.4, 0.46 }, { -1.7, -1.6, 0.9, 0.5 }, { 3.1, -1.8, 1.7, 0.56 }, { -3.4, -0.4, 3.7, 0.44 } } -- LINE in hub_hearth.py
+local function spark(at, color) -- the one bright thing in a dream, slowly drifting
+	local p = part(V3(0.3, 0.3, 0.3), CF(at), color, "Spark")
+	p.Transparency, p.CanCollide, p.CanQuery, p.CastShadow = 1, false, false, false
+	local e = Instance.new("ParticleEmitter")
+	e.Texture, e.Color, e.Rate = "rbxasset://textures/particles/sparkles_main.dds", ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.6)), 0.45
+	e.Size, e.Lifetime, e.Speed, e.SpreadAngle = NumberSequence.new(0.34), NumberRange.new(4, 5), NumberRange.new(0.05, 0.1), Vector2.new(180, 180)
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0), NumberSequenceKeypoint.new(0.7, 0), NumberSequenceKeypoint.new(1, 1) })
+	e.LightInfluence, e.LightEmission, e.Brightness, e.ZOffset = 0, 1, 2, 0.6
+	e.Parent = p
+end
 local function cellar()
 	folder("Cellar")
 	local function at(x, z, y, turn)
@@ -564,12 +578,17 @@ local function cellar()
 		local cf = at(q[1], q[2], if q[4] < 0.8 then 13.9 else 14.9, q[3])
 		piece("Hangers", cf, q[4])
 		local glass = piece("Dreams", cf, q[4])
-		glass.TextureID, glass.Color, glass.Transparency, glass.CastShadow = "", Color3.fromRGB(120, 146, 142), 0.6, false
+		glass.TextureID, glass.Color, glass.Transparency, glass.CastShadow = "", Color3.fromRGB(120, 146, 142), 0.74, false
 		if q[4] > 0.8 then -- some are empty by now
-			local glow = piece("Liquid", cf, q[4])
-			glow.TextureID, glow.Color, glow.Transparency = "", DREAMS[i % #DREAMS + 1], 0
-			local p = (cf * CF(0, -7, 0)).Position
-			light(p.X, p.Y, p.Z, 16, 0.7, glow.Color:Lerp(Color3.new(1, 1, 1), 0.45))
+			local name, color = table.unpack(DREAMS[i % #DREAMS + 1])
+			piece("Liquid" .. name, cf, q[4]).Transparency = 0.25
+			for k, b in BOTTLES do
+				if k % 2 == 1 then
+					spark((cf * CF(V3(b[1], -b[3] - 0.5 - b[4] * 2.5, -b[2]) * q[4])).Position, color)
+				end
+			end
+			local p = (cf * CF(0, -6, 0)).Position
+			light(p.X, p.Y, p.Z, 15, 0.7, color:Lerp(Color3.new(1, 1, 1), 0.3))
 		end
 	end
 	local lamp = at(8, 6, 7.4).Position
@@ -612,7 +631,12 @@ local function dining()
 			part(V3(20, 36, 1), at(x, 32.5, 17), NIGHT, "Dark")
 		end
 	end
-	piece("Hearth", at(-50, 0, 0, 90))
+	for _, name in { "Hearth", "Soot", "Logs" } do
+		piece(name, at(-50, 0, 0, 90))
+	end
+	for sd = -1, 1, 2 do
+		unseen(V3(7, 16, 4.6), at(-46.8, 15.2 * sd, 8))
+	end
 	piece("HallEnd", at(50, 0, 0, -90))
 	part(V3(1, 36, 60), at(-57.8, 0, 17), NIGHT, "Dark")
 	part(V3(1, 36, 39), at(53, 10.5, 17), NIGHT, "Dark")
@@ -641,7 +665,7 @@ local function dining()
 	for _, q in { { -19, 0.6, 20 }, { -7, -0.7, 130 }, { 12, 1, 60 }, { 24, 0.2, 200 } } do
 		piece("Tableware", at(q[1], q[2], 3.78, q[3]))
 	end
-	for _, q in { { -14, 0.2, 3.78, 4 }, { 17, 0.6, 3.78, 3 }, { -45.5, 12.6, 0, 5 }, { -45.5, -12.8, 0, 4 }, { 46, 8, 0, 4 } } do
+	for _, q in { { -14, 0.2, 3.78, 4 }, { 17, 0.6, 3.78, 3 }, { -44.6, 11.4, 0, 5 }, { -44.6, -11.6, 0, 4 }, { 46, 8, 0, 4 } } do
 		candles(at(q[1], q[2], q[3]).Position, q[4])
 	end
 	for _, x in { 0, 31 } do
@@ -658,10 +682,12 @@ local function dining()
 	end
 	ray(38, -16, 9, 32, 0.7, amber)
 	ray(20, -24, 14, 30, 0.5, SKY)
-	piece("Beams", at(-53.4, 0, -0.1, 90), 0.42)
-	fire(at(-53.2, 0, 0.6).Position, 6, 52, 2.2)
-	piece("Kettle", at(-38, 15))
-	unseen(V3(5, 4.3, 5), at(-38, 15, 2.1))
+	for _, q in { { -5.4, 3.4 }, { -2.8, 4.8 }, { 0, 5.4 }, { 2.9, 4.6 }, { 5.5, 3.6 } } do -- one wide, low fire
+		fire(at(-53.2, q[1], 1.6).Position, q[2], 24, 1).PointLight.Enabled = q[1] == 0
+	end
+	ray(-42, 0, 5, 42, 1.7, amber)
+	piece("Kettle", at(-35, 16.5))
+	unseen(V3(5, 4.3, 5), at(-35, 16.5, 2.1))
 	piece("Casks", at(-30, -27.6, 0, 0))
 	piece("Casks", at(33, 27.6, 0, 180), 1.1)
 	unseen(V3(7, 4.4, 6), at(33, 24.6, 2.2))
