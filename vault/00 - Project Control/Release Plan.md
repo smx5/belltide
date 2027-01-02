@@ -110,6 +110,13 @@ Does not wait for the end. These go first whenever Studio pictures are not possi
 - [ ] Day, evening and night version of the island music, so the hour is heard.
 - [ ] Blows, steps and boss signs: two or three candidates each, **owner** picks by ear.
 
+### 7b. All other screens
+Ordered by the owner on 2027-01-02: "a nice polished UI like these AAA games for the rest of the UIs in the game", as good as the ability and flask HUD, which they like and which sets the style. It is the last thing that gets built, just before the last check.
+- [ ] One screen finished first and shown on the board. The rest follows its style after the **owner** says yes.
+- [ ] Start screens, character choice, bag and equipment, map, shop, talking, settings, team, results after a run, messages and banners.
+- [ ] One set of fonts, colours, frames, icons, sounds and movements for all of them. Our own art.
+- [ ] Readable and usable with mouse, gamepad and thumb on a phone.
+
 ### 8. The last check
 - [ ] A whole run at normal difficulty, alone.
 - [ ] A whole run with two or three people. **Owner** and friends.
@@ -119,7 +126,7 @@ Does not wait for the end. These go first whenever Studio pictures are not possi
 - [ ] **Owner publishes.**
 
 ## When to open it
-The release needs part 1, part 2, three raids, the powers, the first three bosses of part 4, part 6 and part 8. What is left comes as updates: players get something new every time.
+The release needs part 1, part 2, three raids, the powers, the first three bosses of part 4, part 6, part 7b and part 8. What is left comes as updates: players get something new every time.
 
 ## After the release
 More guardians and finals, a harder form of each final, a fifth and sixth character, two weapons at once, outfits, a second island.
