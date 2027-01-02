@@ -580,6 +580,12 @@ D.Hall = { origin = Vector3.new(0, 60, 5200), spawn = Vector3.new(0, 0, 36), yar
 D.Hub = { -- the new hall, see vault New Hub
 	walk = true, -- Play in Studio starts there. Players never see it, false brings today's Hall back
 	origin = Vector3.new(1600, 60, 5200),
+	tree = Vector3.new(0, 9, -262), -- where a run starts
+	stations = { -- where you can touch a thing, several places if it is big
+		Table = { Vector3.new(5, 3, 14), Vector3.new(14, 3, -4), Vector3.new(-13, 3, -7) },
+		Altar = { Vector3.new(-32.8, 3, 8.8) },
+		Tree = { Vector3.new(0, 12, -235), Vector3.new(-20, 12, -243), Vector3.new(20, 12, -243) },
+	},
 	heroes = { Blade = { pos = Vector3.new(22.9, 0, -30.3), yaw = 150 }, Bastion = { pos = Vector3.new(34.2, 0, -27.7), yaw = 126 }, Ranger = { pos = Vector3.new(41.4, 0, -17.6), yaw = 118 }, Oracle = { pos = Vector3.new(37.0, 0, -8.5), yaw = 96 } },
 }
 D.Enemies.Dummy = { name = "Straw Sparring Dummy", stance = "none", dummy = true, hp = 9999, dmg = 0, speed = 0, poise = 90, tolls = 0, scale = 1, attacks = {} }
@@ -704,6 +710,7 @@ D.Stations = {
 	Leave = { label = "Return to the hall", info = "", act = { "leave" }, test = true, pos = Vector3.new(30, 3, 170) },
 	Call = { label = "Call a foe", info = "Any enemy or boss in the game, as often as you like", open = "call", test = true, pos = Vector3.new(24, 3, 4) },
 	Table = { label = "The Round Table", info = "Ring the small bell and fall asleep", open = "table", pos = Vector3.new(0, 3, 0) },
+	Tree = { label = "The Golden Tree", info = "Stand under it with the others. The leaves take you to the island", act = { "gather" }, hub = true },
 	Mirror = { label = "The Mirror", info = "Dye your colours", open = "satchel", pos = Vector3.new(75.4, 4, 0) },
 	Altar = { label = "The Small Bell", info = "Hang three chimes on it. They go into the dream with you", open = "chimes", pos = Vector3.new(0, 5, -47) },
 }

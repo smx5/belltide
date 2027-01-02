@@ -11,6 +11,7 @@ local Audio = require(script.Parent:WaitForChild("Audio"))
 local Vfx = require(script.Parent:WaitForChild("Vfx"))
 local Rigs = require(script.Parent:WaitForChild("Rigs"))
 local Hud = require(script.Parent:WaitForChild("Hud"))
+local Leaves = require(script.Parent:WaitForChild("Leaves"))
 local me = Players.LocalPlayer
 local V3, rgb = Vector3.new, Color3.fromRGB
 local M = {}
@@ -45,6 +46,9 @@ line.BackgroundTransparency, line.TextTransparency, line.Font = 1, 1, Enum.Font.
 line.TextSize, line.TextColor3 = 34, rgb(238, 228, 208)
 line.AnchorPoint, line.Position, line.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.9, 0.2)
 line.ZIndex, line.TextWrapped, line.Parent = 5, true, gui
+local veil = Instance.new("Frame") -- what you see when the leaves are all round you
+veil.BorderSizePixel, veil.BackgroundColor3, veil.BackgroundTransparency = 0, rgb(58, 36, 14), 1
+veil.Size, veil.ZIndex, veil.Parent = UDim2.fromScale(1, 1), 4, gui
 local blur = Instance.new("BlurEffect")
 blur.Name, blur.Size, blur.Enabled, blur.Parent = "Drowsy", 0, false, Lighting
 local function shut(k, t) -- 0 open, 1 closed
@@ -65,19 +69,44 @@ end
 
 local turn = 0
 M.asleep = false
-function M.sleep(char, long)
+local function under()
 	turn += 1
 	local mine = turn
 	M.asleep = true
 	Hud.closeAll()
 	Hud.modal = "sleep"
-	Rigs.play(char, "LieDown", 1, 0, 0.2)
 	Audio.play("bell", nil, 0.62, 1.2)
 	task.delay(12, function() -- whatever happens, nobody is left in the dark
 		if turn == mine and M.asleep then
 			M.open()
 		end
 	end)
+end
+local function tell(long)
+	if long then
+		say("When the Great Bell fell silent, the whole world fell asleep.", 1.9)
+		task.wait(2.4)
+		say("Walk into their dream. Ring the bell. Wake them.", 1.9)
+	else
+		say(({ "Deeper.", "Listen for the bell.", "Somebody is waiting to wake up.", "Sleep comes in like a tide." })[math.random(4)], 1.1)
+	end
+end
+function M.gather(at, long, far) -- under the tree: the leaves close round you
+	under()
+	if far then
+		shut(1, 0.3)
+		task.wait(0.8)
+		shut(0, 0.5)
+	end
+	Leaves.close(at, 2.8)
+	task.wait(1.9)
+	tween(veil, 0.8, { BackgroundTransparency = 0 })
+	task.wait(0.9)
+	tell(long)
+end
+function M.sleep(char, long)
+	under()
+	Rigs.play(char, "LieDown", 1, 0, 0.2)
 	blur.Enabled, blur.Size = true, 0
 	tween(blur, 1.4, { Size = 22 })
 	shut(0.45, 0.7)
@@ -87,13 +116,7 @@ function M.sleep(char, long)
 	shut(1, 0.8)
 	task.wait(0.9)
 	Audio.play("bell", nil, 0.5, 1)
-	if long then
-		say("When the Great Bell fell silent, the whole world fell asleep.", 1.9)
-		task.wait(2.4)
-		say("Walk into their dream. Ring the bell. Wake them.", 1.9)
-	else
-		say(({ "Deeper.", "Listen for the bell.", "Somebody is waiting to wake up.", "Sleep comes in like a tide." })[math.random(4)], 1.1)
-	end
+	tell(long)
 end
 function M.open()
 	M.asleep = false
@@ -101,6 +124,7 @@ function M.open()
 		Hud.modal = nil
 	end
 	shut(0, 0.8)
+	tween(veil, 1.1, { BackgroundTransparency = 1 })
 	tween(blur, 1, { Size = 0 })
 	task.delay(1.05, function()
 		if not M.asleep then
@@ -138,22 +162,28 @@ function M.swing(bell, top, amp, secs)
 	end)
 end
 
-function M.wake(char, long)
+function M.wake(char, long, leaves)
 	local t0 = os.clock()
 	while not Rigs.live[char] and os.clock() - t0 < 3 do
 		task.wait()
 	end
-	Rigs.play(char, "Wake", if long then 0.8 else 1, 0)
+	if not leaves then
+		Rigs.play(char, "Wake", if long then 0.8 else 1, 0)
+	end
 	local dream = workspace:FindFirstChild("Dream")
 	task.wait(0.25)
 	if dream then
 		M.swing(dream.Bell, 28, 0.3, 11)
 		Audio.play("bell", dream.Bell:FindFirstChildWhichIsA("BasePart"), 0.7, 1.5)
 	end
-	shut(0.62, 0.5)
-	task.wait(0.5)
-	shut(0.9, 0.25)
-	task.wait(0.3)
+	if leaves then
+		Leaves.apart(char:GetPivot().Position, 2.4)
+	else
+		shut(0.62, 0.5)
+		task.wait(0.5)
+		shut(0.9, 0.25)
+		task.wait(0.3)
+	end
 	M.open()
 	task.wait(1.1)
 	Hud.banner("THE LONG SLEEP", "Run to the edge, and leap", D.Colors.gold, 2.6)
@@ -690,6 +720,9 @@ function M.start()
 		local hall = workspace:WaitForChild("Hall")
 		hall:WaitForChild("Beds")
 		hall:WaitForChild("Folk")
+		if workspace:FindFirstChild("HubRooms") then
+			Leaves.fall(D.Hub.origin + D.Hub.tree, 44, 52, 34)
+		end
 		while true do
 			if me:GetAttribute("Hall") then
 				beds()

@@ -2257,17 +2257,27 @@ function Fx.begin()
 		Hud.startHints()
 	end
 end
-function Fx.sleep(long)
+local function letGo()
 	setLock(nil)
 	if guarding then
 		guard(false)
 	end
+end
+function Fx.sleep(long)
+	letGo()
 	Dream.sleep(char, long)
 end
-function Fx.wake(long)
+function Fx.gather(at, long, far)
+	letGo()
+	task.delay(if far then 0.5 else 0, function()
+		yaw, pitch = math.atan2(-at.LookVector.X, -at.LookVector.Z), 0.12
+	end)
+	Dream.gather(at.Position, long, far)
+end
+function Fx.wake(long, leaves)
 	Dream.begin()
 	pitch = -0.1
-	Dream.wake(me.Character, long)
+	Dream.wake(me.Character, long, leaves)
 end
 Fx.leap, Fx.landed = Dream.leap, Dream.landed
 Fx.climb = A.Climb.other

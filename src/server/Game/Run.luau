@@ -756,16 +756,22 @@ function Run.expedition()
 	end
 	set("TideLevel", Run.tide)
 	Run.beaten = {}
-	-- they lie down in the hall, the bell tolls, and they wake above the island
-	local first = false
+	-- in the old hall they lie down, in the new one the leaves close round them, and they wake above the island
+	local first, leaves = false, false
 	for _, p in ready do
 		first = first or p.profile.runs == 0
 	end
-	for _, p in ready do
-		Ctx.fxTo(p.plr, "sleep", first)
+	for i, p in ready do
+		local at, far = Ctx.Hall.gather(p, i, #ready)
+		if at then
+			leaves = true
+			Ctx.fxTo(p.plr, "gather", at, first, far)
+		else
+			Ctx.fxTo(p.plr, "sleep", first)
+		end
 	end
 	local sky = bridge(land)
-	task.wait(if first then 6.4 else 3.6)
+	task.wait((if first then 6.4 else 3.6) + (if leaves then 1.2 else 0))
 	local shore = Ctx.terrain(land[2], land[3])
 	for i, p in ready do
 		if not p.plr.Parent then
@@ -780,7 +786,7 @@ function Run.expedition()
 		setOut(p)
 		Hero.dreaming(p, shore)
 		Ctx.fxTo(p.plr, "begin")
-		Ctx.fxTo(p.plr, "wake", first)
+		Ctx.fxTo(p.plr, "wake", first, leaves)
 	end
 
 	local reached, won = "DAY I", false

@@ -106,21 +106,32 @@ for name, q in { -- the throne room, tools/models/hub_throne.py
 } do
 	MID[name] = q
 end
+for name, q in { -- the cliff, tools/models/hub_cliff.py
+	GoldTree = { -6.701, -6.359, 32.932 }, GoldLeavesW = { -31.331, -4.65, 47.951 }, GoldLeavesE = { 23.652, -8.856, 51.186 }, GoldFall = { 0.122, 0.6, 0.094 }, TreeRing = { -0.004, -7.729, -0.283 },
+	Marker = { 0.009, 0, 1.679 }, Parapet = { 1.462, -1.923, 2.213 }, Buttress = { 0, 5.681, 22.582 }, Crag = { 0.637, -0.92, 2.118 },
+} do
+	MID[name] = q
+end
 local LOOK = {
+	GoldTree = M.Wood, GoldLeavesW = M.Fabric, GoldLeavesE = M.Fabric, GoldFall = M.Fabric,
 	Ivy = M.Fabric, Crown = M.Fabric, Sward = M.Fabric, Fern = M.Fabric, Weed = M.Fabric, Bush = M.Fabric, Banner = M.Fabric, Drape = M.Fabric,
 	TreeLeaves = M.Fabric, LongCarpet = M.Fabric, Tree = M.Wood, Grip = M.Wood, AisleRoof = M.Wood,
 	Roots = M.Wood, Creepers = M.Wood, Doors = M.Wood, Beams = M.Wood, Planks = M.Wood, Chair = M.Wood,
 }
-local THIN = { Ivy = true, Crown = true, Banner = true, Drape = true, TreeLeaves = true, LongCarpet = true, Weed = true } -- one skin, seen from both sides
+local THIN = { Ivy = true, Crown = true, Banner = true, Drape = true, TreeLeaves = true, LongCarpet = true, Weed = true, GoldLeavesW = true, GoldLeavesE = true, GoldFall = true } -- one skin, seen from both sides
 local SHADE = {} -- only what stands free throws a shadow, walls and plants would cost twice
 for _, name in { "Table", "Beams", "Roots", "Pier", "Web", "WebTorn", "Banner", "Chair", "Figure", "FigureBroken", "SmallBell" } do
 	SHADE[name] = true
 end
-for _, name in { "Arcade", "ArcadeTorn", "Column", "Vault", "VaultTorn", "EndWall", "Throne", "Grip", "Tree", "TreeLeaves", "FallenColumn", "Bench" } do
+for _, name in { "Arcade", "ArcadeTorn", "Column", "Vault", "VaultTorn", "EndWall", "Throne", "Grip", "Tree", "TreeLeaves", "FallenColumn", "Bench", "GoldTree", "GoldLeavesW", "GoldLeavesE", "Marker", "Parapet", "Buttress", "Crag" } do
 	SHADE[name] = true
 end
 local function piece(name, cf, scale)
-	local m = (script.Parent.RoundKit:FindFirstChild(name) or script.Parent.ThroneKit:FindFirstChild(name)):Clone()
+	local m
+	for _, kit in { "RoundKit", "ThroneKit", "CliffKit" } do
+		m = m or script.Parent[kit]:FindFirstChild(name)
+	end
+	m = m:Clone()
 	local q = MID[name]
 	m.Anchored, m.CanCollide, m.CanTouch, m.Material = true, false, false, LOOK[name] or M.Concrete
 	m.CastShadow, m.DoubleSided = SHADE[name] == true, THIN[name] == true
@@ -453,10 +464,53 @@ local function north()
 		unseen(V3(2, 60, 150), CF(68 * k, 34, -244))
 	end
 	unseen(V3(136, 60, 2), CF(0, 34, -318))
-	local tree = workspace.Hall.Props.GoldB:Clone()
-	tree:ScaleTo(tree:GetScale() * 1.5)
-	tree:PivotTo(CF(G.origin) * CF(0, 9, -262))
-	tree.Parent = bin
+	local tree = CF(HUB.tree)
+	for _, name in { "GoldTree", "GoldLeavesW", "GoldLeavesE", "GoldFall", "TreeRing" } do
+		piece(name, tree)
+	end
+	unseen(V3(9, 30, 9), tree * CF(0, 15, 0))
+	for i = 0, 5 do
+		unseen(V3(3, 4, 12), tree * CFrame.Angles(0, R(i * 60), 0) * CF(0, 0.4, 9))
+	end
+	for i = -1.5, 1.5 do -- a bowl of fire for each of the team
+		local at = tree * CFrame.Angles(0, R(i * 26), 0) * CF(0, 0, 30)
+		piece("Marker", at)
+		unseen(V3(3, 6, 3), at * CF(0, 1, 0))
+		fire(at.Position + V3(0, 3.8, 0), 1.1, 16, 0.7)
+	end
+	light(HUB.tree.X, HUB.tree.Y + 30, HUB.tree.Z + 14, 60, 1.1, Color3.fromRGB(255, 212, 146))
+	local function stand(name, x, z, turn, scale)
+		piece(name, CF(x, 9, z) * CFrame.Angles(0, R(turn), 0), scale)
+	end
+	for _, q in { { -50, -313, 12 }, { -18, -319, -4 }, { 36, -317, -10 }, { 64, -284, -84 }, { -65, -272, 86 }, { 66, -232, -94 }, { -64, -226, 96 } } do
+		stand("Parapet", q[1], q[2], q[3])
+	end
+	for _, q in { { 10, -320, 0, 1 }, { -36, -319, 40, 1.2 }, { 62, -306, 120, 1.3 }, { -64, -298, 70, 1.1 }, { 65, -256, 200, 1 }, { -65, -248, 250, 0.9 } } do
+		stand("Crag", q[1], q[2], q[3], q[4])
+	end
+	for _, x in { -46, -28, 29, 46 } do
+		piece("Buttress", CF(x, 5, -172))
+	end
+	for _, q in { { -24, -186, 30 }, { 27, -188, 200 }, { 48, -196, 110 } } do
+		stand("Rubble", q[1], q[2], q[3], 1.2)
+	end
+	local rng = Random.new(31)
+	local function grow(x, z, k)
+		if math.abs(x) > 9 or z < -200 then
+			local wild = { "Bush", "Weed", "Weed", "Sward", "Sward", "Fern" }
+			stand(wild[rng:NextInteger(1, #wild)], x, z, rng:NextNumber(0, 360), rng:NextNumber(0.9, 1.5) * (k or 1))
+		end
+	end
+	for x = -62, 62, 5 do
+		grow(x + rng:NextNumber(-2, 2), rng:NextNumber(-190, -184), 1.2)
+		grow(x + rng:NextNumber(-2, 2), rng:NextNumber(-316, -308))
+	end
+	for z = -304, -196, 6 do
+		for k = -1, 1, 2 do
+			grow(k * rng:NextNumber(54, 64), z + rng:NextNumber(-2, 2))
+		end
+	end
+	mist(V3(0, 4, -350), V3(260, 20, 40), 14)
 end
 
 ------------------------------------------------------------------- the island

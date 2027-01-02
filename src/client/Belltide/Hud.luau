@@ -1959,12 +1959,15 @@ local function taleGoal()
 end
 local function hallGoal(ph)
 	local runs = me:GetAttribute("P_runs") or 0
+	local tree = workspace.Hall:FindFirstChild("Folk") and workspace.Hall.Folk:FindFirstChild("Tree")
 	if me:GetAttribute("Ready") then
 		setGoal("The bell is ringing. The dream begins in a moment")
 	elseif ph == "day" or ph == "final" then
 		setGoal("Join the others at the Round Table, or wait for their dream to end")
 	elseif runs > 0 and taleGoal() then
 		return
+	elseif tree then
+		setGoal("Go out to the golden tree. The leaves take you to the island", "The Golden Tree", if runs < 2 then tree.Position + Vector3.new(0, 3, 0) else nil)
 	else
 		setGoal(if runs < 2 and os.clock() % 16 > 10 then "Want another character? Speak with the four in the vestry, to the east" else "Go to the Round Table and ring the small bell to begin", "The Round Table", if runs < 2 then D.Hall.origin + D.Stations.Table.pos + Vector3.new(0, 3, 0) else nil)
 	end

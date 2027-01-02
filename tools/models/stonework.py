@@ -231,8 +231,11 @@ def bake(gear, path, deep=.4): # colour and shade into one picture each, then al
     bpy.ops.object.select_all(action="DESELECT")
     for o in gear: o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, use_selection=True, export_vertex_color="NONE", export_image_format="JPEG", export_image_quality=92)
-
-
+def bend(P, n=3): # a soft line through the points
+    P = [Vector(p) for p in P]; Q = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]; o = []
+    for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]):
+        for k in range(n): u = k / n; o.append(.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3) + Vector((R(-.14, .14), R(-.14, .14), R(-.1, .1))))
+    return o + [P[-1]]
 def solid(n, v, m=None):
     bpy.ops.mesh.primitive_cube_add(size=1, location=v[0]); o = bpy.context.object; o.scale = v[1]; mt = bpy.data.materials.new(n); mt.use_nodes = True; mt.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*lin(v[2]), 1); mt.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 1; o.data.materials.append(mt); return o
 def lamp(kind, loc, e, col, size, at=(0, 0, 8)):

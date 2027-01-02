@@ -7,11 +7,11 @@ local inHub = D.Hub.walk and game:GetService("RunService"):IsStudio() and game:G
 local Hall = {}
 Ctx.Hall = Hall
 
-local function station(id, pos, label, info)
+local function station(id, pos, label, info, from)
 	local p = Instance.new("Part")
 	p.Name = id
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency = true, false, false, false, 1
-	p.Size, p.Position = Vector3.new(1, 1, 1), (if D.Stations[id] and D.Stations[id].test then D.Test else O) + pos
+	p.Size, p.Position = Vector3.new(1, 1, 1), (if D.Stations[id] and D.Stations[id].test then D.Test else from or O) + pos
 	p:SetAttribute("Kind", "hall")
 	p:SetAttribute("Label", label)
 	p:SetAttribute("Info", info)
@@ -55,18 +55,28 @@ function Hall.start()
 	f.Parent = workspace:WaitForChild("Hall")
 	Hall.folder = f
 	for id, d in D.Folk do
+		if inHub and D.Hub.heroes[id] then
+			continue
+		end
 		local root = person(id, d, O + d.pos, d.yaw, f)
 		station(id, d.pos + root.CFrame.LookVector * 1.5 + Vector3.new(0, 3, 0), "Speak with " .. d.name, d.title)
 	end
 	if inHub then
 		game:GetService("ServerStorage").HubRooms.Parent = workspace
 	end
-	local hub = workspace:FindFirstChild("HubRooms")
-	for id, q in if hub then D.Hub.heroes else {} do
-		person(id, D.Folk[id], D.Hub.origin + q.pos, q.yaw, hub)
+	for id, q in if inHub then D.Hub.heroes else {} do
+		local d = D.Folk[id]
+		local root = person(id, d, D.Hub.origin + q.pos, q.yaw, f)
+		station(id, q.pos + root.CFrame.LookVector * 1.5 + Vector3.new(0, 3, 0), "Speak with " .. d.name, d.title, D.Hub.origin)
 	end
 	for id, s in D.Stations do
-		station(id, s.pos, s.label, s.info)
+		local places = inHub and D.Hub.stations[id]
+		for _, pos in places or {} do
+			station(id, pos, s.label, s.info, D.Hub.origin)
+		end
+		if not places and not s.hub then
+			station(id, s.pos, s.label, s.info)
+		end
 	end
 	-- the garden: old beds become stone benches with their lanterns, all but one
 	local beds = workspace.Hall.Beds
@@ -110,6 +120,37 @@ function Hall.inYard(p)
 	return p.root ~= nil and p.root.Position.Z > O.Z + D.Hall.yardZ
 end
 
+function Hall.home()
+	if inHub then
+		return CFrame.lookAt(D.Hub.origin + Vector3.new(13, 0.4, 36), D.Hub.origin + Vector3.new(-3, 0.4, -30))
+	end
+	return CFrame.new(O + D.Hall.spawn)
+end
+
+-- the i-th of n comes to the tree, if they are not there yet. Gives where they stand, and whether they were far
+function Hall.gather(p, i, n)
+	if not inHub or not p.root then
+		return nil
+	end
+	local tree, here = D.Hub.origin + D.Hub.tree, p.root.Position
+	local far = (here - tree).Magnitude > 50
+	if far then
+		local a = math.rad((i - (n + 1) / 2) * 16)
+		here = tree + Vector3.new(math.sin(a) * 31, 3.5, math.cos(a) * 31)
+	end
+	local at = CFrame.lookAt(here, Vector3.new(tree.X, here.Y, tree.Z))
+	if far then
+		p.grace = Ctx.now() + 3
+		task.delay(0.45, function()
+			if p.root then
+				p.char:PivotTo(at)
+				p.safePos = at.Position
+			end
+		end)
+	end
+	return at, far
+end
+
 function Hall.arrive(p)
 	if not p.plr.Parent then
 		return
@@ -120,7 +161,7 @@ function Hall.arrive(p)
 		cf = CFrame.new(O + Vector3.new(math.random(-20, 20) / 10, 0.4, 91 + math.random(-2, 2)))
 	end
 	if inHub then
-		cf = CFrame.lookAt(D.Hub.origin + Vector3.new(13, 0.4, 36), D.Hub.origin + Vector3.new(-3, 0.4, -30))
+		cf = Hall.home()
 	end
 	local woke = p.woke
 	p.woke = nil

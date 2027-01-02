@@ -2132,6 +2132,13 @@ function Act.unready(p)
 		p.plr:SetAttribute("Ready", false)
 	end
 end
+function Act.gather(p) -- a second touch steps back
+	if p.hall and p.ready then
+		Act.unready(p)
+	else
+		Ctx.Run.ready(p, p.hero)
+	end
+end
 function Act.vote(p, id)
 	p.vote = if type(id) == "string" and table.find(D.Finals, id) then id else nil
 	p.plr:SetAttribute("Vote", p.vote or "")
@@ -2303,7 +2310,7 @@ function Hero.step(dt)
 					p.char:PivotTo(CFrame.new(Ctx.floor(pos) + Vector3.new(0, 4, 0)))
 					p.root.AssemblyLinearVelocity = Vector3.zero
 				elseif p.hall and pos.Y < D.Hall.origin.Y - 53.5 then
-					local home = CFrame.new(D.Hall.origin + D.Hall.spawn)
+					local home = Ctx.Hall.home()
 					p.grace = t + 3
 					p.char:PivotTo(home + Vector3.new(0, 4, 0))
 					p.safePos = home.Position
