@@ -599,12 +599,12 @@ local function cellar()
 				end
 			end
 			local p = (cf * CF(0, -6, 0)).Position
-			light(p.X, p.Y, p.Z, 19, 1, color:Lerp(Color3.new(1, 1, 1), 0.35))
+			light(p.X, p.Y - 2, p.Z, 19, 1, color:Lerp(Color3.new(1, 1, 1), 0.2))
 			light(p.X, p.Y + 4.5, p.Z, 10, 0.8, color)
 		end
 	end
-	local lamp = at(8, 6, 7.4).Position
-	light(lamp.X, lamp.Y, lamp.Z, 26, 1.5, Color3.fromRGB(255, 182, 108))
+	local lamp = at(8, 5.4, 5).Position
+	light(lamp.X, lamp.Y, lamp.Z, 20, 1.2, Color3.fromRGB(255, 182, 108))
 	candles(at(3.4, 5.4, 3.65).Position, 3)
 	candles(at(-25, 15, 0).Position, 4)
 	narrow(CF(-122, 0, 97.4) * CFrame.Angles(0, math.pi, 0), 4, 2)
@@ -1139,7 +1139,7 @@ local function land()
 						local x, z = X0 + i * 4 - 2, Z0 + k * 4 - 2
 						local f = math.clamp((cols[k] - y) / 4 + 0.5, 0, 1)
 						local sea = y > -68 and y < -56
-						mats[i][j][k] = if f > 0 then (if not stone[k] and cols[k] > (if Z0 < -160 then 5 else -30) and cols[k] - y < 6 then (if glade(x, z) < 0 then M.LeafyGrass elseif bare(x, z) then M.Ground else M.Grass) else M.Slate) elseif sea then M.Water else M.Air
+						mats[i][j][k] = if f > 0 then (if not stone[k] and cols[k] > (if Z0 < -160 then 5 else -30) and cols[k] - y < 6 then (if glade(x, z) < 0 then M.LeafyGrass elseif bare(x, z) then M.Mud else M.Grass) else M.Slate) elseif sea then M.Water else M.Air
 						occ[i][j][k] = if f > 0 then f elseif sea then 1 else 0
 					end
 				end
