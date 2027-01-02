@@ -11,3 +11,4 @@ vault/.trash/
 recordings/
 
 reference-local/
+__pycache__/

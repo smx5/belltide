@@ -86,3 +86,6 @@
 - **Water, mist and other ragged walls: draw one picture and put it on a ring of curved Beams.** A ring of parts read first as castle battlements and then as a bathtub. The picture gives uneven crests, and 12 ribbons cost less than 80 moving parts. Load the picture ahead, or the first cast is a white wall.
 - A model from Blender that turns black in Roblox: the file carried vertex colours, and Roblox multiplies them over the texture. Export with `export_vertex_color="NONE"`.
 - A weak table with parts as keys forgets them: Roblox drops the entry while the part still stands. Use a normal table and remove destroyed parts.
+- **Stone walls: most of the wall is plain.** Bricks show in patches and round the arches, about 40%. When every stone has a dark joint the eye finds no rest.
+- Big stone places: build a kit of bays in Blender (`tools/models/stonework.py` has the stones, arches, leaves and the baking) and repeat it round the room. A new mesh is invisible in Studio until it has loaded, so wait before judging.
+- Light for a dark room: set the shade so black stays just readable, one warm fire, one cold light from the opening, and the way out as the brightest place.

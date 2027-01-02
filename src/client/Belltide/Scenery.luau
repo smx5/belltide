@@ -26,6 +26,7 @@ end
 local LOOK = {
 	-- inside: one fire, a few candles, and the dark between them. The numbers were matched to a picture, see tools/hubcheck.py
 	nave = { t = 18.7, b = 1.1, amb = rgb(38, 42, 54), out = rgb(70, 76, 104), e = 0.25, air = rgb(96, 100, 128), decay = rgb(60, 56, 84), den = 0.2, haze = 0.8, tint = rgb(255, 250, 244), sat = -0.04, con = 0.1, cl = rgb(150, 150, 184), cov = 0.62 },
+	hub = { t = 9.4, b = 0.9, amb = rgb(39, 49, 53), out = rgb(104, 118, 122), e = 0.24, air = rgb(146, 162, 160), decay = rgb(78, 92, 92), den = 0.36, haze = 2.2, tint = rgb(244, 252, 248), sat = -0.16, con = 0.14, cl = rgb(186, 194, 194), cov = 0.9 },
 	hall = { t = 18.7, b = 1.5, amb = rgb(60, 60, 86), out = rgb(120, 118, 158), e = 0.06, air = rgb(92, 84, 116), decay = rgb(64, 50, 86), den = 0.3, haze = 1.7, tint = rgb(248, 242, 255), sat = -0.1, con = 0.13, cl = rgb(150, 132, 160), cov = 0.62 },
 	lobby = { t = 17.72, b = 2.4, amb = rgb(74, 70, 104), out = rgb(112, 104, 140), e = 0.1, air = rgb(190, 170, 196), decay = rgb(120, 90, 130), den = 0.34, haze = 2.2, tint = rgb(255, 240, 236), sat = 0, con = 0.06, cl = rgb(200, 180, 206), cov = 0.7 },
 	proving = { t = 15.9, b = 2.6, amb = rgb(96, 98, 118), out = rgb(140, 140, 158), e = 0.05, air = rgb(176, 184, 204), decay = rgb(120, 126, 160), den = 0.22, haze = 1.3, tint = rgb(250, 248, 246), sat = -0.04, con = 0.08, cl = rgb(190, 192, 206), cov = 0.7 },
@@ -151,6 +152,9 @@ local function wanted()
 	if inHall() then
 		local q = workspace.CurrentCamera.Focus.Position - D.Hall.origin -- where you are, not where the view hangs behind you
 		local x, z = math.abs(q.X), math.abs(q.Z)
+		if x > 1000 then
+			return "hub"
+		end
 		return if q.Y < 58 and (x * x + z * z < 57 * 57 or x < 84 and z < 24 or x < 11 and q.Z < 0 and z < 68) then "nave" else "hall"
 	elseif plr:GetAttribute("Test") then
 		return "proving"
@@ -258,7 +262,7 @@ local function light(dt)
 		end
 	end
 	Lighting.ClockTime, Lighting.Brightness = cur.t, cur.b
-	Lighting.EnvironmentDiffuseScale = if wanted() == "nave" then 0.03 else 0.12 -- the sky does not light a room
+	Lighting.EnvironmentDiffuseScale = if wanted() == "nave" or wanted() == "hub" then 0.03 else 0.12 -- the sky does not light a room
 	Lighting.Ambient, Lighting.OutdoorAmbient, Lighting.ExposureCompensation = cur.amb, cur.out, cur.e
 	atmo.Color, atmo.Decay, atmo.Density, atmo.Haze = cur.air, cur.decay, cur.den + wet * 0.12, cur.haze
 	seaAcc += dt

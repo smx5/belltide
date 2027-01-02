@@ -1,4 +1,4 @@
--- Edit-time builder of the new hub, see vault New Hub. Rooms still stand as plain measures here: each is replaced by the real one. Not used at runtime.
+-- Edit-time builder of the new hub, see vault New Hub. The round hall and the view to the north are real, "measures" gives the other rooms as plain sizes. Not used at runtime.
 -- All places are in studs from the round table: x east, z south, y up from its floor.
 local G = {}
 G.origin = Vector3.new(1600, 60, 5200)
@@ -26,6 +26,7 @@ local function light(x, y, z, range, bright, color)
 	p.Transparency, p.CanCollide, p.CanQuery = 1, false, false
 	local l = Instance.new("PointLight")
 	l.Range, l.Brightness, l.Color, l.Parent = range or 50, bright or 1.2, color or Color3.fromRGB(255, 214, 170), p
+	return p
 end
 local function folder(name)
 	bin = Instance.new("Folder")
@@ -166,12 +167,12 @@ local function ways_()
 	way("Way to the dressing room", V3(150, -7, -100), V3(150, -3, -78), 12, { h = 11, roof = true })
 	way("Dressing room to corridor", V3(150, -3, -32), V3(150, 0, -7), 12, { h = 12, roof = true })
 	way("Way to the quiet room", V3(207, 0, 17), V3(207, -3, 33), 12, { h = 12, roof = true })
-	way("Way to the tower", V3(37, 0, 37), V3(76, 0, 92), 11, { h = 3 })
+	way("Way to the tower", V3(28, 0, 48), V3(76, 0, 92), 11, { h = 3 })
 	way("Way to the library", V3(-45, 0, 27), V3(-75, 0, 54), 14, r)
 	way("Library to Tobb", V3(-120, 0, 108), V3(-120, -2, 123), 10, { h = 11, roof = true })
 	way("Tobb to dining hall", V3(-151, -2, 150), V3(-168, -2, 150), 10, { h = 9, roof = true, deep = 2 }) -- the secret passage runs below
 	way("Dining hall to garden", V3(-235, -2, 139), V3(-235, -4, 114), 12, { h = 4 })
-	way("Way to the chapel", V3(-53, 0, -10), V3(-100, 3, -10), 14, { h = 17, roof = true })
+	way("Way to the chapel", V3(-53, 0, -2), V3(-100, 3, -10), 14, { h = 17, roof = true })
 	way("Chapel to garden, upper", V3(-200, 3, -5), V3(-231, 3, -5), 12, { h = 0.1 })
 	way("Chapel to garden, steps", V3(-225, 3, 1), V3(-225, -4, 10.5), 12)
 	way("Way to the lower hall", V3(0, 0, 53), V3(0, -12, 92), 18, { h = 15, roof = true })
@@ -186,34 +187,185 @@ local function ways_()
 	way("Ledge to sea cave", V3(90, -44, 285), V3(112, -44, 285), 12)
 end
 
-local DOORS = { { 0, -56, 16, 18 }, { 56, 5, 24, 17 }, { 39, 39, 14, 14 }, { 0, 56, 18, 15 }, { -48, 29, 15, 16 }, { -55, -10, 15, 17 } } -- in the round wall: x, z, width, height
+-- the round hall: twelve sides from RoundKit, made by tools/models/hub_round.py
+local R, SKY, NIGHT = math.rad, Color3.fromRGB(190, 212, 230), Color3.fromRGB(12, 15, 18)
+local MORTAR = Color3.fromRGB(44, 48, 54)
+local DOORS, TORN = { [0] = true, [90] = true, [150] = true, [180] = true, [240] = true, [270] = true }, { [0] = true, [300] = true, [330] = true }
+local MID = { -- middle of each piece in Blender, which says where its origin is
+	Door = { -0.004, 2.617, 17.353 }, Blind = { 0.003, 2.621, 17.344 }, Gallery = { 0, 0.732, 48.106 }, Pier = { 0, -56.534, 30.35 }, Rib = { 0.003, -38.496, 72.386 },
+	RibCut = { -0.008, -55.118, 67.36 }, Web = { 0, -37.855, 72.975 }, WebTorn = { 0, -52.761, 69.593 }, Floor = { 28.75, 28.703, -0.357 }, Table = { -0.124, 0.004, 1.78 },
+	Roots = { -29.117, 29.777, 54.174 }, Ivy = { 0.027, -0.95, 16.985 }, Crown = { -26.158, 30.171, 101.214 }, Beams = { 0.495, 0.052, 4.592 }, Walk = { 0, 7.25, 15.452 },
+	WalkFloor = { 0.001, 7.251, -1.075 }, Steps = { 0, 14.497, 0.803 }, Breach = { 0, -2.731, 25.52 }, Slabs = { 0.001, 37.998, -1.062 }, Tuft = { -0.102, 0.195, 1.543 },
+	Carpet = { -0.006, 30, 0.18 }, Bush = { -0.01, -0.287, 1.707 },
+}
+local LOOK = { Ivy = M.Fabric, Crown = M.Fabric, Tuft = M.Fabric, Bush = M.Fabric, Carpet = M.Fabric, Roots = M.Wood, Beams = M.Wood }
+local function piece(name, cf, scale)
+	local m = script.Parent.RoundKit:FindFirstChild(name):Clone()
+	local q = MID[name]
+	m.Anchored, m.CanCollide, m.CanTouch, m.Material = true, false, false, LOOK[name] or M.Concrete
+	m.DoubleSided = LOOK[name] == M.Fabric
+	m.CFrame = CF(G.origin) * cf * CFrame.Angles(0, math.pi, 0) * CF(V3(-q[1], q[3], q[2]) * (scale or 1))
+	m.Size *= scale or 1
+	m.Parent = bin
+	return m
+end
+local function unseen(size, cf)
+	local p = part(size, cf, WALL, "Solid")
+	p.Transparency, p.CastShadow = 1, false
+end
+local function polar(a, r, y)
+	return V3(math.sin(R(a)) * r, y, -math.cos(R(a)) * r)
+end
+local function fire(at, size, range, bright)
+	local p = light(at.X, at.Y + size * 0.6, at.Z, range, bright, Color3.fromRGB(255, 168, 92))
+	local f = Instance.new("Attachment")
+	f.Name, f.Parent, f.WorldPosition = "Flame", p, G.origin + at
+	f:SetAttribute("Size", size)
+	f:SetAttribute("Tint", Color3.fromRGB(255, 168, 84))
+	f:AddTag("Fire")
+	return p
+end
+local function candles(at, n) -- a few stumps of wax, the tallest one burns
+	for i = 1, n do
+		local a, h = i * 2.4, 0.5 + (n - i) * 0.28
+		disc(at.X + math.cos(a) * 0.32 * (i - 1), at.Y, at.Z + math.sin(a) * 0.32 * (i - 1), 0.2, h, Color3.fromRGB(206, 194, 164), "Candle").CanCollide = false
+		if i < 4 then
+			local f = fire(at + V3(math.cos(a) * 0.32 * (i - 1), h, math.sin(a) * 0.32 * (i - 1)), 0.5, 16, 0.5)
+			f.PointLight.Enabled = i == 1
+		end
+	end
+end
+local function shaft(from, to, w0, w1, clear)
+	local p = part(V3(0.2, 0.2, 0.2), CF(from), SKY, "Shaft")
+	p.Transparency, p.CanCollide = 1, false
+	local a, b, m = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
+	a.Parent, b.Parent = p, p
+	b.WorldPosition = G.origin + to
+	m.Attachment0, m.Attachment1, m.FaceCamera, m.Width0, m.Width1 = a, b, true, w0, w1
+	m.Texture, m.TextureMode, m.TextureSpeed = "rbxassetid://135507118763183", Enum.TextureMode.Stretch, 0
+	m.Color, m.LightEmission, m.LightInfluence = ColorSequence.new(SKY), 0.6, 0
+	m.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, clear), NumberSequenceKeypoint.new(0.7, clear + 0.06), NumberSequenceKeypoint.new(1, 1) })
+	m.Parent = p
+end
+local function mist(at, size, rate)
+	local p = part(size, CF(at), SKY, "Mist")
+	p.Transparency, p.CanCollide, p.CanQuery, p.CastShadow = 1, false, false, false
+	local e = Instance.new("ParticleEmitter")
+	e.Texture, e.Color, e.Rate = "rbxasset://textures/particles/smoke_main.dds", ColorSequence.new(Color3.fromRGB(150, 170, 168)), rate
+	e.Size, e.Lifetime, e.Speed, e.SpreadAngle = NumberSequence.new(14, 24), NumberRange.new(9, 14), NumberRange.new(0.3, 1), Vector2.new(180, 20)
+	e.Rotation, e.RotSpeed, e.Shape = NumberRange.new(0, 360), NumberRange.new(-5, 5), Enum.ParticleEmitterShape.Box
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, 0.93), NumberSequenceKeypoint.new(0.7, 0.94), NumberSequenceKeypoint.new(1, 1) })
+	e.LightInfluence, e.LightEmission = 0.6, 0.1
+	e.Parent = p
+end
+local function basket(at)
+	local m = script.Parent.HallKit.FireBasket:Clone()
+	m:PivotTo(CF(G.origin + at))
+	m.Parent = bin
+	fire(at + V3(0, 5.6, 0), 2.6, 26, 1.3)
+end
 local function round()
 	folder("Round hall")
-	disc(0, -2, 0, 57, 2, FLOOR, "Floor")
-	local n, r, h = 72, 56, 36
-	local wide = 2 * r * math.tan(math.pi / n) + 0.4
-	for i = 1, n do
-		local cf = CFrame.Angles(0, 2 * math.pi * i / n, 0) * CF(0, 0, -r)
-		local lo = -DEEP
-		for _, d in DOORS do
-			if (V3(d[1], 0, d[2]).Unit * r - cf.Position).Magnitude < d[3] / 2 then
-				lo = d[4]
+	local earth = disc(0, -2.1, 0, 60, 2, Color3.fromRGB(44, 46, 32), "Earth")
+	earth.Material = M.Ground
+	unseen(V3(112, 2, 112), CF(0, -1.05, 0))
+	for i = 0, 3 do
+		piece("Floor", CFrame.Angles(0, R(i * 90), 0))
+	end
+	for a = 0, 330, 30 do
+		local side = CFrame.Angles(0, R(-a), 0)
+		local bay, corner, across = side * CF(0, 0, -56), CFrame.Angles(0, R(180 - a - 15), 0), CFrame.Angles(0, R(180 - a), 0)
+		piece(if DOORS[a] then "Door" else "Blind", bay)
+		piece("Gallery", bay)
+		piece("Pier", corner)
+		piece(if a == 300 or a == 330 then "RibCut" else "Rib", corner)
+		piece(if TORN[a] then "WebTorn" else "Web", across)
+		if a == 30 or a == 120 or a == 210 or a == 300 or a == 330 then
+			piece("Ivy", bay)
+		end
+		local foot = if DOORS[a] then 36 else 0 -- behind the walls it is dark
+		part(V3(38, 64 - foot, 1), bay * CF(0, foot + (64 - foot) / 2, -10), NIGHT, "Dark")
+		for k = -1, 1, 2 do -- mortar, so no light comes through the joints
+			part(V3(5.6, 35, 4), bay * CF(k * 13.2, 17.5, -3.6), MORTAR, "Mortar")
+			if DOORS[a] then
+				part(V3(1, 34, 36), bay * CF(k * 10.3, 17, -20), MORTAR, "Mortar")
+				part(V3(11, 1, 30), bay * CF(k * 5, 30.4, -22) * CFrame.Angles(0, 0, R(-k * 52)), MORTAR, "Mortar")
 			end
 		end
-		part(V3(wide, h - lo, THICK), cf * CF(0, (h + lo) / 2, 0), WALL, "Wall")
-		if i % 3 == 0 and not (i > 24 and i < 44) then -- part of the roof has fallen in
-			part(V3(wide * 3, 1.5, 30), CFrame.Angles(0, 2 * math.pi * (i - 1) / n, 0) * CF(0, h + 9, -r + 13) * CFrame.Angles(-0.66, 0, 0), ROOF, "Roof")
+		if DOORS[a] then
+			part(V3(6, 2, 30), bay * CF(0, 31.2, -22), MORTAR, "Mortar")
+			for k = -1, 1, 2 do
+				unseen(V3(7.6, 36, 36), bay * CF(k * 11.9, 18, -18))
+			end
+			for k = 0, 1 do
+				piece("Walk", bay * CF(0, 0, -7 - 14.5 * k))
+				if a ~= 0 then
+					piece("WalkFloor", bay * CF(0, 0, -7 - 14.5 * k))
+				end
+			end
+			if a ~= 0 then -- the room behind it is not built yet
+				part(V3(18, 34, 1), bay * CF(0, 17, -36), NIGHT, "Dark")
+				unseen(V3(17, 2, 30), bay * CF(0, -1, -21))
+			end
+		else
+			unseen(V3(30.2, 36, 6), bay * CF(0, 18, -3.2))
 		end
+		unseen(V3(6, 36, 5), corner * CF(0, 18, 55.5))
 	end
-	disc(0, 0, 0, 9, 3, THING, "Table")
-	box(-38, 0, -24, 5, 9, 5, THING, "Small bell")
-	for i = 0, 3 do
-		local a = math.rad(50 + i * 12)
-		box(math.sin(a) * 44, 0, -math.cos(a) * 44, 3, 7, 3, THING, "Character")
+	for _, name in { "Table", "Beams", "Roots", "Crown" } do
+		piece(name, CF())
 	end
-	light(0, 14, 0, 60, 2)
-	light(-36, 12, -22, 34, 1.4)
-	light(36, 12, -22, 34, 1.4)
+	for _, q in { { 8, 53 }, { 352, 53 }, { 345, 45 }, { 322, 39 }, { 300, 46 }, { 290, 52 }, { 52, 53 }, { 20, 16 }, { 205, 17 }, { 100, 16 }, { 110, 52 }, { 128, 52 }, { 170, 50 }, { 218, 52 }, { 315, 30 }, { 335, 34 }, { 15, 25 }, { 62, 28 }, { 95, 36 }, { 142, 30 }, { 188, 22 }, { 232, 31 }, { 262, 24 }, { 280, 38 } } do
+		piece("Tuft", CF(polar(q[1], q[2], -0.1)) * CFrame.Angles(0, q[1], 0), 0.8 + q[1] % 7 / 12)
+	end
+	part(V3(4, 27, 27), CF(0, 2, 0) * CFrame.Angles(0, 0, math.pi / 2), WALL, "Solid", Enum.PartType.Cylinder).Transparency = 1
+	unseen(V3(13, 14, 7), CF(polar(317, 50, 7)) * CFrame.Angles(0, R(-317), 0))
+	fire(V3(0, 2.6, 0), 9, 56, 2.4)
+	for _, q in { { 40, 46, 6 }, { 43, 49, 4 }, { 78, 47, 5 }, { 64, 50, 7 }, { 303, 41, 5 }, { 296, 47, 4 }, { 206, 49, 6 }, { 135, 50, 5 }, { 30, 11, 3 }, { 245, 10.6, 4 } } do
+		candles(polar(q[1], q[2], if q[2] < 12 then 4 else 0), q[3])
+	end
+	basket(V3(-12.5, 0, -49))
+	basket(V3(12.5, 0, -49))
+	mist(V3(0, 5, 0), V3(90, 8, 90), 9)
+	mist(V3(0, 50, 0), V3(80, 20, 80), 5)
+	light(0, 46, 0, 90, 0.4, SKY)
+	shaft(polar(322, 36, 74), V3(2, 0, 2), 16, 40, 0.8)
+	shaft(polar(322, 30, 74), V3(10, 0, -6), 6, 14, 0.78)
+	local moon = part(V3(1, 1, 1), CFrame.lookAt(polar(322, 34, 58), V3(3, 0, 3)), SKY, "Moon")
+	moon.Transparency, moon.CanCollide = 1, false
+	local s = Instance.new("SpotLight")
+	s.Range, s.Angle, s.Brightness, s.Color, s.Shadows, s.Face, s.Parent = 120, 62, 5, SKY, true, Enum.NormalId.Front, moon
+end
+
+-- what you see of the throne room and the cliff from the round hall
+local function north()
+	folder("North")
+	piece("Steps", CF(0, 0, -63))
+	piece("Slabs", CF(0, 5, -92))
+	piece("Carpet", CF(0, 5, -92))
+	piece("Breach", CF(0, 5, -168))
+	for i = 0, 4 do
+		unseen(V3(17, 2, 6.2), CF(0, 1.25 * math.min(4, i) - 1, -66.1 - 6.2 * i))
+	end
+	unseen(V3(70, 2, 84), CF(0, 4, -134))
+	for k = -1, 1, 2 do
+		part(V3(1, 50, 78), CF(32 * k, 29, -131), NIGHT, "Dark")
+	end
+	part(V3(65, 1, 60), CF(0, 54, -121), NIGHT, "Dark")
+	for _, q in { { -13, -177, 1.7 }, { 14, -178, 1.9 }, { -9, -190, 1.3 }, { 12, -196, 1.5 }, { -17, -164, 1 }, { 18, -163, 1.1 } } do
+		piece("Bush", CF(q[1], if q[2] > -168 then 5 else 7.5, q[2]) * CFrame.Angles(0, q[1], 0), q[3])
+	end
+	for i = 0, 17 do
+		piece("Tuft", CF((i * 7.3) % 26 - 13, if i < 7 then 5 else 7.5, if i < 7 then -158 - i else -172 - i * 1.3) * CFrame.Angles(0, i, 0), 1.1 + i % 3 * 0.3)
+	end
+	light(0, 24, -184, 110, 3, SKY)
+	light(0, 14, -98, 44, 1.2, SKY)
+	shaft(V3(6, 44, -176), V3(-2, 4, -100), 14, 26, 0.74)
+	mist(V3(0, 9, -140), V3(40, 8, 60), 6)
+	local tree = workspace.Hall.Props.GoldB:Clone()
+	tree:ScaleTo(tree:GetScale() * 1.5)
+	tree:PivotTo(CF(G.origin) * CF(0, 9, -262))
+	tree.Parent = bin
 end
 
 local function things()
@@ -402,11 +554,15 @@ function G.build(what)
 	root.Name = "HubRooms"
 	root:SetAttribute("Arrive", CF(G.origin + V3(0, -8, 236)))
 	round()
-	for _, r in ROOMS do
-		room(r)
+	if what == "measures" then -- the rooms that are not built yet, as plain sizes
+		for _, r in ROOMS do
+			room(r)
+		end
+		things()
+		ways_()
+	else
+		north()
 	end
-	ways_()
-	things()
 	root.Parent = script.Parent
 	if what ~= "noland" then
 		land()
