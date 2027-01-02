@@ -101,3 +101,6 @@
 - To walk a route by script in Play: hold W with the keyboard tool and turn the camera towards the next point. `MoveTo` does nothing, our own movement moves the body.
 - **Pictures, rugs and banners: a few big flat shapes laid over each other** (`flats` in `hub_library.py`), never a grid of small squares. A grid looks like pixel art.
 - The colour of a mesh with its own picture does not change it in Roblox. To make one darker, change the picture, the light or the way it faces.
+- **Something that glows inside glass is two meshes:** a clear shell of Glass and a smaller Neon core. One neon mesh turns into a white lamp when bright and a flat sticker when dark.
+- Terrain grass grows through floors. Under our own floors the ground must be slate, grass only outside.
+- Moving the player by script in Play needs the debug switch "fast" pressed twice first, or the check against cheating puts them back.

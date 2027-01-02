@@ -23,8 +23,8 @@ Studs from the round table, x east, z south. Centre, then width by depth. A firs
 | East corridor | 145, 5 | 178 x 24 | Windows to the sea, the four stories along the wall |
 | Quiet room | 200, 58 | 86 x 50 | Water table |
 | Library | -122, 64 | 92 x 66 | Two floors, help, people and foes, bounties |
-| Tobb | -120, 143 | 62 x 40 | Shop |
-| Dining hall | -218, 168 | 100 x 58 | Cook, long table, fireplace |
+| Tobb | -122, 146 | 62 x 40 | Shop |
+| Dining hall | -218, 171 | 100 x 58 | Cook, long table, fireplace |
 | Garden | -245, 62 | 92 x 104 | Graves, pond, gravekeeper |
 | Chapel | -150, -20 | 100 x 58 | Closed until the first final boss is beaten. Side door to the garden |
 | Lower hall | 0, 125 | 104 x 66 | Down a stair, half buried. Memory wall: last runs, one trophy for each boss |
@@ -92,9 +92,12 @@ They want to see how the end result will look before the rest is built. So: one 
 | Throne room | `hub_throne.py` | the gold tree seen through the torn wall | yes |
 | North cliff | `hub_cliff.py`, `leaf.py` | gold tree, a run starts under it, the island across the water | yes |
 | Library | `hub_library.py` | three hanging rings, round window | yes, both floors |
+| Tobb's cellar | `hub_hearth.py` | everybody's dreams in bottles under a low vault | yes |
+| Dining hall | `hub_hearth.py` | a hearth as wide as a house at the end of one endless table | yes, not round the kettle on the south side |
 
 - The nine changes of the round hall are made: cracked and dirty floor, plants only at the walls, blue light and cloth in the upper arches, wet streaks, orange passage, worn figures and broken niches, blue and gold banners, table with chairs, soft light on the characters.
 - Start of a run: touch the tree, leaves close round the team, amber, wake above the island. Ready at the table takes you to the tree. A second touch steps back.
-- Library: open books on both tables show the page about the great foes. The stair in the east leads to a gallery on all sides but the north-east door. The bookcase in the south-west corner is where the secret passage will begin. Doors to Tobb and to the lower hall are closed until those rooms are built.
+- Library: open books on both tables show the page about the great foes. The stair in the east leads to a gallery on all sides but the north-east door. The bookcase in the south-west corner is where the secret passage will begin. The door to the lower hall, and the one from the dining hall to the garden, stay closed until those are built. Ilvane stands in the library, Tobb at his cart, Pell at the hearth. Ysolt and her board still need a place in the library.
+- Winning the third time shows Rowan waking in the old Hall. In the new hub that scene is left out until the garden has its place for the bed.
 - Quiet music in the hub: `D.Hub.music`, three tracks to choose from (`hub1` to `hub3` in `Audio`). The owner decides by ear.
 - To look at it: Play in Studio starts in the new hub while `D.Hub.walk` is true. Players never see it. With false the old Hall comes back, tried.

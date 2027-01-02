@@ -55,7 +55,7 @@ function Hall.start()
 	f.Parent = workspace:WaitForChild("Hall")
 	Hall.folder = f
 	for id, d in D.Folk do
-		if inHub and D.Hub.heroes[id] then
+		if inHub and D.Hub.folk[id] then
 			continue
 		end
 		local root = person(id, d, O + d.pos, d.yaw, f)
@@ -64,7 +64,7 @@ function Hall.start()
 	if inHub then
 		game:GetService("ServerStorage").HubRooms.Parent = workspace
 	end
-	for id, q in if inHub then D.Hub.heroes else {} do
+	for id, q in if inHub then D.Hub.folk else {} do
 		local d = D.Folk[id]
 		local root = person(id, d, D.Hub.origin + q.pos, q.yaw, f)
 		station(id, q.pos + root.CFrame.LookVector * 1.5 + Vector3.new(0, 3, 0), "Speak with " .. d.name, d.title, D.Hub.origin)
@@ -163,7 +163,7 @@ function Hall.arrive(p)
 	if inHub then
 		cf = Hall.home()
 	end
-	local woke = p.woke
+	local woke = if inHub then nil else p.woke -- the beds are only in the old Hall
 	p.woke = nil
 	if woke then -- beside the tree, looking at whoever has just opened their eyes
 		local at = O + Vector3.new(0, 0.6, -74)

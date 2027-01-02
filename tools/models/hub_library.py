@@ -41,7 +41,6 @@ def shelf(c, n, k):
     random.seed(k)
     if k in PLAIN: return mix(lin("4d3523"), lin("241912"), R(.1, .5) + (.2 if n.z > .6 else 0))
     return mix(lin(random.choice(("5a2420", "4a1f22", "2f3d2c", "27343f", "6a5230", "503a24", "6d6250", "3a2a20", "74592c"))), lin("1a1510"), R(.38, .75))
-def oak(c, n, k): random.seed(k); return mix(mix(lin("4a3424"), lin("2a1e16"), R(0, .6)), lin("5a5040"), R(0, .25))
 
 def deck(): # the floor of the gallery, out to y = -8
     g = Pile()
@@ -155,13 +154,6 @@ def ladder(): # leans back 3.4 over 13
     for x in (-1.1, 1.1): g.hexa([(x + p, q + y, z) for z, y in ((0, 0), (13, 3.4)) for p, q in ((-.16, -.2), (.16, -.2), (.16, .2), (-.16, .2))])
     for i in range(8): z = 1 + i * 1.55; g.block(-1.1, 1.1, z * 3.4 / 13 - .1, z * 3.4 / 13 + .1, z, z + .22, .01)
     return g
-DYE = {} # point number: colour of the flat shape it belongs to
-def flats(g, shapes, lift): # shapes of one colour laid over each other, the last one in front
-    DYE.clear()
-    for col, pts in shapes: n = len(g.v); DYE.update({n + i: col for i in range(len(pts))}); g.v += [lift(x, y, n) for x, y in pts]; g.f.append(tuple(range(n, n + len(pts))))
-def dyed(wear):
-    def paint(c, n, k): random.seed(k); return mix(lin(DYE[k]), lin("2a2320"), wear + R(0, .08)) if k in DYE else mix(lin("7a5c2c"), lin("35291a"), R(.2, .6))
-    return paint
 def painting(): # the gold tree over a dark sea, in a heavy frame. Leans back 1.6 over 8.6
     g = Pile(); lean = lambda z: z * .186
     for a, b, c, d in ((-3.5, 3.5, 0, .6), (-3.5, 3.5, 8, 8.6), (-3.5, -2.9, .6, 8), (2.9, 3.5, .6, 8)): g.hexa([(x, lean(z) + y, z) for y in (-.25, .3) for x, z in ((a, c), (b, c), (b, d), (a, d))])
@@ -203,7 +195,6 @@ for o in gear: stain(o, ("Bare", "Doorway", "Window", "Over", "EastWall", "WestW
 if "bake" in args: bake(gear, os.path.join(out, "library.glb"), .6)
 
 # pictures: the room put together, x from west to east, y to the north
-def put(n, x, y, z=0, turn=0, k=1): c = bpy.data.objects[n].copy(); c.location, c.rotation_euler.z = (x, y, z), math.radians(turn); c.scale = (k, k, k); bpy.context.scene.collection.objects.link(c); return c
 for i in range(5):
     x = -36 + 18 * i
     for sd in (1, -1):
@@ -221,11 +212,5 @@ for k in (-18, 0, 18): put("Deck", -45, k, -.06, 90)
 for k in range(6): put("Rail", -37, -20.8 + 8.33 * k, 0, 90)
 c = put("CaseWorn", -18, 31.5); c.rotation_euler.x = math.radians(27)
 put("Spill", -18, 24); put("Desk", 2, 9, 0, 6); put("Desk", 4, -10, 0, -4); put("Rug", -20, 0, 0, -90); put("Stacks", 14, 14); put("Stacks", -10, -17, 0, 90, .8); put("Ladder", 20, 29); put("Painting", 30, -30.5, 0, 180); put("Painting", 23.5, -30, 0, 165, .7); put("Tides", 0, 0, 40)
-for o in gear: o.hide_render = True
-solid("man", ((18, 1, 2.5), (1, 2, 5), "26305c"))
-lamp("POINT", (-75, 0, 48), 500000, (.72, .85, 1), 3); lamp("POINT", (-18, 16, 62), 60000, (.75, .87, 1), 3); lamp("POINT", (2, 9, 7), 2600, (1, .6, .28), .5); lamp("POINT", (4, -10, 7), 2600, (1, .6, .28), .5); lamp("POINT", (28, -24, 6), 1800, (1, .55, .24), .5); lamp("POINT", (30, 20, 24), 3000, (1, .66, .36), 2)
-sc = bpy.context.scene; sc.render.engine = "CYCLES"; w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.3, .38, .46, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .35
-sc.view_settings.view_transform = "Standard"; sc.view_settings.exposure = .8; sc.cycles.samples = 24; sc.cycles.use_denoising = True; sc.render.resolution_x, sc.render.resolution_y = 1000, 560
-cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens = 18
-for n, loc, at in (("a", (38, 20, 7), (-30, -4, 17)), ("b", (-40, -20, 21), (30, 6, 10)), ("c", (10, -4, 6), (-16, 30, 10)), ("d", (6, 8, 7), (44, -14, 12))):
-    cam.location = loc; cam.rotation_euler = (V(at) - V(loc)).to_track_quat("-Z", "Y").to_euler(); sc.render.filepath = os.path.join(out, "library_" + n + ".png"); bpy.ops.render.render(write_still=True)
+shoot(gear, os.path.join(out, "library_"), ((18, 1, 2.5), (1, 2, 5), "26305c"), ((500000, (-75, 0, 48), (.72, .85, 1), 3), (60000, (-18, 16, 62), (.75, .87, 1), 3), (2600, (2, 9, 7), (1, .6, .28), .5), (2600, (4, -10, 7), (1, .6, .28), .5), (1800, (28, -24, 6), (1, .55, .24), .5), (3000, (30, 20, 24), (1, .66, .36), 2)),
+    (("a", (38, 20, 7), (-30, -4, 17)), ("b", (-40, -20, 21), (30, 6, 10)), ("c", (10, -4, 6), (-16, 30, 10)), ("d", (6, 8, 7), (44, -14, 12))))

@@ -197,7 +197,7 @@ local seaAcc = 9
 local haze = {}
 do
 	local N = 60
-	local rows = { { 2850, -30, 50, 0.05 } }
+	local rows = { { 2850, -30, 51.2, 0.05 } }
 	for k = 1, 17 do -- thin enough that no step between two of them can be seen
 		local a = k / 18
 		table.insert(rows, { 2850 + k, 28 + 23 * k, 51 + 23 * k, 0.05 + 0.95 * a * a * (3 - 2 * a) ^ 0.5 / 1 })

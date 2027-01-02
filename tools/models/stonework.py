@@ -244,3 +244,20 @@ def lamp(kind, loc, e, col, size, at=(0, 0, 8)):
     if kind == "SUN": l.data.angle = size
     else: l.data.shadow_soft_size = size
     l.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+def oak(c, n, k): random.seed(k); return mix(mix(lin("4a3424"), lin("2a1e16"), R(0, .6)), lin("5a5040"), R(0, .25))
+DYE = {} # point number: colour of the flat shape it belongs to
+def flats(g, shapes, lift): # shapes of one colour laid over each other, the last one in front
+    DYE.clear()
+    for col, pts in shapes: n = len(g.v); DYE.update({n + i: col for i in range(len(pts))}); g.v += [lift(x, y, n) for x, y in pts]; g.f.append(tuple(range(n, n + len(pts))))
+def dyed(wear):
+    def paint(c, n, k): random.seed(k); return mix(lin(DYE[k]), lin("2a2320"), wear + R(0, .08)) if k in DYE else mix(lin("7a5c2c"), lin("35291a"), R(.2, .6))
+    return paint
+def put(n, x, y, z=0, turn=0, k=1): c = bpy.data.objects[n].copy(); c.location, c.rotation_euler.z = (x, y, z), math.radians(turn); c.scale = (k, k, k); bpy.context.scene.collection.objects.link(c); return c
+def shoot(gear, path, man, lamps, views, sky=.35): # pictures of a room that was put together with put()
+    for o in gear: o.hide_render = True
+    solid("man", man)
+    for e, loc, col, size in lamps: lamp("POINT", loc, e, col, size)
+    sc = bpy.context.scene; sc.render.engine = "CYCLES"; w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (.3, .38, .46, 1); b.inputs[1].default_value = sky
+    sc.view_settings.view_transform = "Standard"; sc.view_settings.exposure = .8; sc.cycles.samples = 24; sc.cycles.use_denoising = True; sc.render.resolution_x, sc.render.resolution_y = 1000, 560
+    cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens = 18
+    for n, loc, at in views: cam.location = loc; cam.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); sc.render.filepath = path + n + ".png"; bpy.ops.render.render(write_still=True)

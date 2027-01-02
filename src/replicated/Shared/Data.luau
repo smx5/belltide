@@ -588,7 +588,8 @@ D.Hub = { -- the new hall, see vault New Hub
 		Foes = { Vector3.new(-118, 3, 54), Vector3.new(-120, 3, 73) },
 		Tree = { Vector3.new(0, 12, -235), Vector3.new(-20, 12, -243), Vector3.new(20, 12, -243) },
 	},
-	heroes = { Blade = { pos = Vector3.new(22.9, 0, -30.3), yaw = 150 }, Bastion = { pos = Vector3.new(34.2, 0, -27.7), yaw = 126 }, Ranger = { pos = Vector3.new(41.4, 0, -17.6), yaw = 118 }, Oracle = { pos = Vector3.new(37.0, 0, -8.5), yaw = 96 } },
+	folk = { Archivist = { pos = Vector3.new(-111, 0, 58), yaw = -60 }, Peddler = { pos = Vector3.new(-125.5, -2, 153), yaw = -12 }, Cook = { pos = Vector3.new(-252, -2, 180), yaw = -70 },
+		Blade = { pos = Vector3.new(22.9, 0, -30.3), yaw = 150 }, Bastion = { pos = Vector3.new(34.2, 0, -27.7), yaw = 126 }, Ranger = { pos = Vector3.new(41.4, 0, -17.6), yaw = 118 }, Oracle = { pos = Vector3.new(37.0, 0, -8.5), yaw = 96 } },
 }
 D.Enemies.Dummy = { name = "Straw Sparring Dummy", stance = "none", dummy = true, hp = 9999, dmg = 0, speed = 0, poise = 90, tolls = 0, scale = 1, attacks = {} }
 -- pos is relative to the hall; yaw 0 looks north, towards the altar

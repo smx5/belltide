@@ -1117,11 +1117,17 @@ function Run.loop()
 				if want and want ~= World.shift then
 					Run.mood(want)
 				end
+				local still = false -- moving the island takes a while, somebody may have stepped back
 				for _, p in Ctx.Players do
-					p.dreamVote, p.boon = nil, nil
-					p.plr:SetAttribute("DreamVote", "")
+					still = still or p.ready
 				end
-				break
+				if still then
+					for _, p in Ctx.Players do
+						p.dreamVote, p.boon = nil, nil
+						p.plr:SetAttribute("DreamVote", "")
+					end
+					break
+				end
 			end
 		end
 		local ok, err = xpcall(Run.expedition, debug.traceback)
