@@ -92,23 +92,35 @@ local MID = { -- middle of each piece in Blender, which says where its origin is
 	Door = { -0.004, 2.617, 17.353 }, Niche = { 0.003, 2.742, 17.344 }, Broken = { 0.008, 0.225, 17.351 }, Gallery = { 0.001, 0.721, 48.107 }, Pier = { 0, -56.534, 30.35 }, Rib = { 0.003, -38.496, 72.386 },
 	RibCut = { -0.008, -55.118, 67.36 }, Web = { 0, -37.855, 72.975 }, WebTorn = { 0, -52.761, 69.593 }, Floor = { 28.75, 28.75, -0.251 }, Table = { 0.196, 0.006, 1.78 },
 	Roots = { -24.699, 29.572, 53.249 }, Ivy = { -0.215, -0.9, 17.18 }, Crown = { -25.961, 28.322, 99.757 }, Beams = { 0.194, -0.122, 4.748 }, Doors = { 0, 0.2, 14.875 },
-	SmallBell = { 0.143, -0.01, 5.976 }, Walk = { 0, 7.25, 15.452 }, WalkFloor = { 0.001, 7.251, -1.075 }, Steps = { 0, 14.497, 0.803 }, Breach = { 0, -2.731, 25.52 },
-	Slabs = { 0.001, 37.998, -1.062 }, Carpet = { -0.003, 30, 0.18 }, Sward = { 0.021, -0.17, 0.894 },
+	SmallBell = { 0.143, -0.01, 5.976 }, Walk = { 0, 7.25, 15.452 }, WalkFloor = { 0.001, 7.251, -1.075 }, Steps = { 0, 14.497, 0.803 }, Sward = { 0.021, -0.17, 0.894 },
 	Fern = { -0.384, -0.007, 0.937 }, Rubble = { -0.113, -2.539, 1.957 }, Banner = { 0.002, -0.002, -11.451 }, Loft = { 0, 8.043, 47.588 }, Bush = { 0.252, 0.226, 1.401 },
-	Weed = { -0.162, -0.076, 2.766 }, Planks = { -0.163, -0.307, 0.105 }, Shards = { -0.673, 0.183, 0.022 }, Chair = { 0.003, -0.117, 4.64 }, Tableware = { 0.035, 0, 0.75 },
-	Figure = { 0.017, -0.17, 8.694 }, FigureBroken = { 0.826, -0.877, 5.986 }, Drape = { 0.003, 0.565, -4.13 }, Creepers = { -0.272, 0.986, -5.957 },
+	Weed = { -0.67, 0.027, 2.578 }, Planks = { -0.163, -0.307, 0.105 }, Shards = { -0.673, 0.183, 0.022 }, Chair = { 0.003, -0.117, 4.64 }, Tableware = { 0.035, 0, 0.75 },
+	Figure = { 0.017, -0.17, 8.694 }, FigureBroken = { 0.826, -0.877, 5.986 }, Drape = { 0.003, -0.689, -6.13 }, Creepers = { -0.287, 0.487, -8.103 },
 }
+for name, q in { -- the throne room, tools/models/hub_throne.py
+	Arcade = { -0.002, 1.394, 39.476 }, ArcadeTorn = { -0.009, 1.376, 36.319 }, Column = { 0.05, 2.073, 23.831 }, Vault = { 0, 8.5, 60.781 }, VaultTorn = { 0, 8.5, 60.781 },
+	VaultRib = { 10.899, 0, 59.923 }, RibStub = { 19.344, 0, 54.057 }, Aisle = { 0.008, 1.467, 16.006 }, AisleTorn = { -0.014, -3.382, 11.4 }, AisleRoof = { 10.5, 8.5, 33.294 },
+	DoorWall = { 0, 0.33, 36.775 }, EndWall = { 0.001, -3.267, 28.344 }, NaveFloor = { 0, 9.5, -0.206 }, BrokenSteps = { 0.002, 12.515, 1.573 }, Throne = { -0.47, -2.197, 12.428 },
+	Grip = { -0.919, -4.246, 10.159 }, Tree = { 5.788, -5.097, 25.545 }, Bench = { 0.008, -0.006, 1.189 }, FallenColumn = { 1.466, -0.023, 1.913 }, LongCarpet = { 0.015, 32, 0.14 },
+	TreeLeaves = { 4.2, -8.994, 39.203 },
+} do
+	MID[name] = q
+end
 local LOOK = {
-	Ivy = M.Fabric, Crown = M.Fabric, Sward = M.Fabric, Fern = M.Fabric, Weed = M.Fabric, Bush = M.Fabric, Banner = M.Fabric, Drape = M.Fabric, Carpet = M.Fabric,
+	Ivy = M.Fabric, Crown = M.Fabric, Sward = M.Fabric, Fern = M.Fabric, Weed = M.Fabric, Bush = M.Fabric, Banner = M.Fabric, Drape = M.Fabric,
+	TreeLeaves = M.Fabric, LongCarpet = M.Fabric, Tree = M.Wood, Grip = M.Wood, AisleRoof = M.Wood,
 	Roots = M.Wood, Creepers = M.Wood, Doors = M.Wood, Beams = M.Wood, Planks = M.Wood, Chair = M.Wood,
 }
-local THIN = { Ivy = true, Crown = true, Banner = true, Drape = true, Carpet = true } -- one skin, seen from both sides
+local THIN = { Ivy = true, Crown = true, Banner = true, Drape = true, TreeLeaves = true, LongCarpet = true, Weed = true } -- one skin, seen from both sides
 local SHADE = {} -- only what stands free throws a shadow, walls and plants would cost twice
-for _, name in { "Table", "Beams", "Roots", "Pier", "Web", "WebTorn", "Breach", "Banner", "Chair", "Figure", "FigureBroken", "SmallBell" } do
+for _, name in { "Table", "Beams", "Roots", "Pier", "Web", "WebTorn", "Banner", "Chair", "Figure", "FigureBroken", "SmallBell" } do
+	SHADE[name] = true
+end
+for _, name in { "Arcade", "ArcadeTorn", "Column", "Vault", "VaultTorn", "EndWall", "Throne", "Grip", "Tree", "TreeLeaves", "FallenColumn", "Bench" } do
 	SHADE[name] = true
 end
 local function piece(name, cf, scale)
-	local m = script.Parent.RoundKit:FindFirstChild(name):Clone()
+	local m = (script.Parent.RoundKit:FindFirstChild(name) or script.Parent.ThroneKit:FindFirstChild(name)):Clone()
 	local q = MID[name]
 	m.Anchored, m.CanCollide, m.CanTouch, m.Material = true, false, false, LOOK[name] or M.Concrete
 	m.CastShadow, m.DoubleSided = SHADE[name] == true, THIN[name] == true
@@ -193,15 +205,15 @@ local function growth() -- thick along the wall, at the columns and where the li
 	local function grow(a, r, kinds)
 		local p = polar(a, r, -0.1)
 		if free(p, a % 360, r) then
-			piece(kinds[rng:NextInteger(1, #kinds)], CF(p) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), rng:NextNumber(0.75, 1.3))
+			piece(kinds[rng:NextInteger(1, #kinds)], CF(p) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), rng:NextNumber(0.95, 1.6))
 		end
 	end
-	for a = 0, 354, 6 do
-		grow(a + rng:NextNumber(-2, 2), rng:NextNumber(51, 53.5), { "Bush", "Weed", "Fern", "Sward" })
+	for a = 0, 356, 4 do
+		grow(a + rng:NextNumber(-2, 2), rng:NextNumber(50, 53), { "Bush", "Bush", "Weed", "Weed", "Fern", "Sward" })
 	end
 	for a = 15, 345, 30 do
 		for k = -1, 1, 2 do
-			grow(a + k * rng:NextNumber(5, 7), rng:NextNumber(49, 51), { "Bush", "Weed", "Weed" })
+			grow(a + k * rng:NextNumber(5, 7), rng:NextNumber(47, 50), { "Bush", "Weed", "Weed" })
 		end
 	end
 	for _ = 1, 26 do
@@ -219,7 +231,7 @@ local function growth() -- thick along the wall, at the columns and where the li
 end
 local function round()
 	folder("Round hall")
-	local earth = disc(0, -2.1, 0, 60, 2, Color3.fromRGB(44, 46, 32), "Earth")
+	local earth = disc(0, -2.1, 0, 78, 2, Color3.fromRGB(34, 34, 26), "Earth")
 	earth.Material = M.Ground
 	unseen(V3(112, 2, 112), CF(0, -1.05, 0))
 	for i = 0, 3 do
@@ -270,7 +282,7 @@ local function round()
 			if a ~= 0 then -- the room behind it is not built yet
 				piece("Doors", bay * CF(0, 0, -34))
 				part(V3(18, 34, 1), bay * CF(0, 17, -36), NIGHT, "Dark")
-				basket((bay * CF(5, 0, -24)).Position, 0.5)
+				basket((bay * CF(5, 0, -24)).Position, 0.32)
 				unseen(V3(17, 2, 30), bay * CF(0, -1, -21))
 			end
 		else
@@ -289,7 +301,7 @@ local function round()
 	for _, q in { 75, 195, 285, 345 } do
 		piece("Banner", CF(polar(q, 52.4, 33.5)) * CFrame.Angles(0, R(-q), 0))
 	end
-	for _, q in { { 5, 17.4 }, { 205, 17.4 }, { 246, 17.6 }, { 290, 17.2 } } do
+	for _, q in { { 205, 17.4 }, { 246, 17.6 }, { 290, 17.2 } } do
 		local cf = CF(polar(q[1], q[2], 0)) * CFrame.Angles(0, R(-q[1] + q[2] * 40 % 30 - 15), 0)
 		piece("Chair", cf, 0.85)
 		unseen(V3(4, 7, 3.6), cf * CF(0, 3.5, 0))
@@ -308,7 +320,7 @@ local function round()
 	unseen(V3(11, 4, 9), CF(polar(255, 40, 2)) * CFrame.Angles(0, R(-255), 0))
 	local amber = Color3.fromRGB(255, 190, 120)
 	light(polar(255, 32, 0).X, 9, polar(255, 32, 0).Z, 28, 0.7, amber)
-	light(polar(50, 36, 0).X, 11, polar(50, 36, 0).Z, 30, 0.35, Color3.fromRGB(226, 214, 196))
+	light(polar(50, 36, 0).X, 11, polar(50, 36, 0).Z, 30, 0.16, Color3.fromRGB(226, 214, 196))
 	candles(polar(249, 35, 0), 5)
 	candles(polar(262, 36, 0), 3)
 	basket(V3(-12.5, 0, -49), 0.9)
@@ -321,39 +333,126 @@ local function round()
 	local moon = part(V3(1, 1, 1), CFrame.lookAt(polar(322, 34, 58), V3(3, 0, 3)), SKY, "Moon")
 	moon.Transparency, moon.CanCollide = 1, false
 	local s = Instance.new("SpotLight")
-	s.Range, s.Angle, s.Brightness, s.Color, s.Shadows, s.Face, s.Parent = 120, 62, 5, SKY, true, Enum.NormalId.Front, moon
+	s.Range, s.Angle, s.Brightness, s.Color, s.Shadows, s.Face, s.Parent = 120, 62, 4, SKY, true, Enum.NormalId.Front, moon
 end
 
--- what you see of the throne room and the cliff from the round hall
+-- a long ruined nave. Places as in Blender: x east, y from the door to the cliff, z up from the floor
+local function throneRoom()
+	folder("Throne room")
+	local function at(x, y, z, turn)
+		return CF(x, 5 + (z or 0), -92 - y) * CFrame.Angles(0, R(turn or 0), 0)
+	end
+	local function put(name, x, y, z, turn, scale)
+		return piece(name, at(x, y, z, turn), scale)
+	end
+	for i = 0, 4 do
+		local y = 4 + 17 * i
+		for sd = -1, 1, 2 do
+			local turn = -90 * sd
+			put("Column", 22 * sd, y, 0, turn)
+			unseen(V3(6, 18, 6), at(24 * sd, y, 9))
+			put(if i > 2 then "RibStub" else "VaultRib", 0, y, 0, if sd > 0 then 0 else 180)
+			if i < 4 then
+				put(if i == 3 or i == 2 and sd > 0 then "ArcadeTorn" else "Arcade", 22 * sd, y + 8.5, 0, turn)
+				put(if i == 3 and sd < 0 or i == 2 and sd > 0 then "AisleTorn" else "Aisle", 46 * sd, y + 8.5, 0, turn)
+			end
+			if i < 3 then
+				put("AisleRoof", 26 * sd, if sd > 0 then y else y + 17, 0, if sd > 0 then 0 else 180)
+				part(V3(1, 32, 17), at(49.5 * sd, y + 8.5, 16), NIGHT, "Dark")
+			end
+		end
+		if i < 2 then
+			put("Vault", 0, y)
+		end
+	end
+	put("VaultTorn", 0, 38)
+	for sd = -1, 1, 2 do -- over the stone ceiling, so no light comes through the joints
+		part(V3(22, 1, 34), at(18.6 * sd, 21, 60.5) * CFrame.Angles(0, 0, R(-62 * sd)), NIGHT, "Dark")
+		part(V3(16, 1, 34), at(7 * sd, 21, 73.5) * CFrame.Angles(0, 0, R(-24 * sd)), NIGHT, "Dark")
+		unseen(V3(4, 60, 84), at(47 * sd, 38, 30))
+		unseen(V3(35, 60, 5), at(29.5 * sd, 78, 30))
+		unseen(V3(10, 7, 11), at(17 * sd, 71, 2))
+		unseen(V3(38, 60, 3), at(28 * sd, -1, 30))
+	end
+	for i = 0, 3 do
+		put("NaveFloor", 0, if i % 2 == 0 then 19 * i else 19 * i + 19, 0, if i % 2 == 0 then 0 else 180)
+		unseen(V3(27, 2, 30 - 4.4 * i), at(0, 65 + 4.4 * i + (30 - 4.4 * i) / 2, i))
+	end
+	unseen(V3(96, 2, 80), at(0, 38, -1))
+	local earth = part(V3(100, 2, 84), at(0, 40, -1.3), Color3.fromRGB(34, 34, 26), "Earth")
+	earth.Material = M.Ground
+	put("DoorWall", 0, 0, 0, 180)
+	put("EndWall", 0, 76)
+	put("BrokenSteps", 0, 64)
+	put("LongCarpet", 0, 1)
+	put("Throne", -15.5, 50, 0, 62, 0.85)
+	put("Grip", -15.5, 50, 0, 62, 0.85)
+	unseen(V3(14, 18, 13), at(-16, 50.5, 9, 62))
+	put("Tree", 0, 74)
+	put("TreeLeaves", 0, 74)
+	put("FallenColumn", 15, 40, 0, 62)
+	unseen(V3(19, 4, 4), at(15.7, 41.3, 2, 62))
+	for _, q in { { -14, 19, 80 }, { 13, 23, 96 }, { -31, 28, 20 } } do
+		put("Bench", q[1], q[2], 0, q[3], 0.8)
+		unseen(V3(6, 2, 2), at(q[1], q[2], 1, q[3]))
+	end
+	for _, q in { { -38, 66, 140 }, { 36, 48, -120 }, { 33, 66, -150 }, { -30, 8, 20 } } do
+		put("Rubble", q[1], q[2], 0, q[3])
+		unseen(V3(9, 4, 6), at(q[1], q[2], 0.5, q[3]))
+	end
+	put("Banner", -21, 21, 33.5, 90)
+	put("Banner", 21, 38, 33.5, -90)
+	for _, q in { { -12, 12 }, { 11, 47 }, { -32, 40 }, { 30, 26 } } do
+		put("Planks", q[1], q[2], 0, q[1] * 9)
+		put("Shards", q[1] * 0.7, q[2] + 7, 0, q[2] * 5)
+	end
+	local rng = Random.new(9)
+	local function grow(x, y, kinds, k)
+		put(kinds[rng:NextInteger(1, #kinds)], x, y, -0.1, rng:NextNumber(0, 360), rng:NextNumber(0.95, 1.5) * (k or 1))
+	end
+	local wild = { "Bush", "Bush", "Weed", "Weed", "Fern", "Sward" }
+	for sd = -1, 1, 2 do
+		for y = 3, 74, 5.5 do -- thicker the nearer the light
+			grow(sd * rng:NextNumber(41, 44), y, wild)
+			if rng:NextNumber() < 0.25 + y / 90 then
+				grow(sd * rng:NextNumber(17, 21), y, wild)
+			end
+		end
+		for _ = 1, 9 do
+			grow(sd * rng:NextNumber(13, 24), rng:NextNumber(58, 74), wild, 1.15)
+		end
+		for y = 80, 92, 4 do
+			grow(sd * rng:NextNumber(12, 16), y, wild, 1.3)
+		end
+	end
+	for _ = 1, 5 do
+		grow(rng:NextNumber(-24, -18), rng:NextNumber(40, 60), wild)
+	end
+	candles(at(-19, 5.5, 0).Position, 4)
+	candles(at(19, 21, 1.3).Position, 3)
+	candles(at(-8.4, 43.5, 0).Position, 5)
+	candles(at(-34, 23, 0).Position, 3)
+	mist(at(0, 40, 4).Position, V3(70, 8, 70), 10)
+	light(0, 30, -192, 90, 1.9, SKY)
+	light(0, 16, -170, 50, 2, Color3.fromRGB(190, 212, 230)) -- the day reaches the throne and the near side of the columns
+	shaft(at(8, 84, 46).Position, at(-4, 26, 0).Position, 18, 34, 0.76)
+	local sky = part(V3(1, 1, 1), CFrame.lookAt(at(10, 122, 58).Position, at(-5, 44, 0).Position), SKY, "Daylight")
+	sky.Transparency, sky.CanCollide = 1, false
+	local s = Instance.new("SpotLight")
+	s.Range, s.Angle, s.Brightness, s.Color, s.Shadows, s.Face, s.Parent = 130, 58, 5, SKY, true, Enum.NormalId.Front, sky
+end
+
+-- the steps up from the round hall, and what stands on the cliff
 local function north()
 	folder("North")
 	piece("Steps", CF(0, 0, -63))
-	piece("Slabs", CF(0, 5, -92))
-	piece("Carpet", CF(0, 5, -92))
-	piece("Breach", CF(0, 5, -168))
 	for i = 0, 4 do
 		unseen(V3(17, 2, 6.2), CF(0, 1.25 * math.min(4, i) - 1, -66.1 - 6.2 * i))
 	end
-	unseen(V3(70, 2, 84), CF(0, 4, -134))
-	for k = -1, 1, 2 do
-		part(V3(1, 50, 78), CF(32 * k, 29, -131), NIGHT, "Dark")
+	for k = -1, 1, 2 do -- nobody walks off the cliff
+		unseen(V3(2, 60, 150), CF(68 * k, 34, -244))
 	end
-	part(V3(65, 1, 60), CF(0, 54, -121), NIGHT, "Dark")
-	for _, q in { { -13, -177, 1.7 }, { 14, -178, 1.9 }, { -9, -190, 1.3 }, { 12, -196, 1.5 }, { -17, -164, 1 }, { 18, -163, 1.1 } } do
-		piece("Bush", CF(q[1], if q[2] > -168 then 5 else 7.5, q[2]) * CFrame.Angles(0, q[1], 0), q[3])
-	end
-	for i = 0, 17 do
-		piece(if i % 3 == 0 then "Weed" else "Sward", CF((i * 7.3) % 26 - 13, if i < 7 then 5 else 7.5, if i < 7 then -158 - i else -172 - i * 1.3) * CFrame.Angles(0, i, 0), 1.1 + i % 3 * 0.3)
-	end
-	for k = -1, 1, 2 do -- as far as you can walk until the cliff is built
-		unseen(V3(26, 60, 4), CF(22 * k, 30, -169))
-		unseen(V3(2, 60, 76), CF(30 * k, 34, -208))
-	end
-	unseen(V3(62, 60, 2), CF(0, 34, -244))
-	light(0, 24, -184, 110, 3, SKY)
-	light(0, 14, -98, 44, 1.2, SKY)
-	shaft(V3(6, 44, -176), V3(-2, 4, -100), 14, 26, 0.74)
-	mist(V3(0, 9, -140), V3(40, 8, 60), 6)
+	unseen(V3(136, 60, 2), CF(0, 34, -318))
 	local tree = workspace.Hall.Props.GoldB:Clone()
 	tree:ScaleTo(tree:GetScale() * 1.5)
 	tree:PivotTo(CF(G.origin) * CF(0, 9, -262))
@@ -387,11 +486,15 @@ local function height(x, z)
 		h = math.min(h, road(z) + 2 + math.max(0, math.abs(x) - 14) * 0.22)
 	end
 	h = pad or h
+	local shelf = math.max(math.abs(x) - 78, math.abs(z + 262) - 78)
+	if shelf < 0 then -- the cliff is open ground, flat enough to walk
+		h = 7 + math.min(1, -shelf / 20) * n(x / 22, z / 22, 9) * 0.9
+	end
 	for _, p in WAYS do
 		local a, b = p[1], p[2]
 		local flat = V3(b.X - a.X, 0, b.Z - a.Z)
 		local t = math.clamp(V3(x - a.X, 0, z - a.Z):Dot(flat) / flat:Dot(flat), 0, 1)
-		if not p[4] and (V3(x, 0, z) - V3(a.X, 0, a.Z) - flat * t).Magnitude < p[3] / 2 + 7 then
+		if not p[4] and shelf >= 0 and (V3(x, 0, z) - V3(a.X, 0, a.Z) - flat * t).Magnitude < p[3] / 2 + 7 then
 			h = math.min(h, a.Y + (b.Y - a.Y) * t - 4)
 		end
 	end
@@ -423,7 +526,7 @@ local function land()
 					for k = 1, 20 do
 						local f = math.clamp((cols[k] - y) / 4 + 0.5, 0, 1)
 						local sea = y > -68 and y < -56
-						mats[i][j][k] = if f > 0 then M.Slate elseif sea then M.Water else M.Air
+						mats[i][j][k] = if f > 0 then (if Z0 < -160 and cols[k] > 5 and cols[k] - y < 6 then M.Grass else M.Slate) elseif sea then M.Water else M.Air
 						occ[i][j][k] = if f > 0 then f elseif sea then 1 else 0
 					end
 				end
@@ -460,6 +563,7 @@ function G.build(what)
 	root.Name = "HubRooms"
 	root:SetAttribute("Arrive", CF(G.origin + V3(0, -8, 236)))
 	round()
+	throneRoom()
 	north()
 	root.Parent = script.Parent
 	if what ~= "noland" then

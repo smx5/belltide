@@ -195,8 +195,8 @@ def finish(gear, keep): # normals, then the lines MID (for Hub.luau) and ROUND (
         if o.name not in keep + ("Bush", "Weed", "Sward", "Fern"): bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode="OBJECT")
         if o.name in ("Weed", "Sward", "Fern", "Crown"): o.data.normals_split_custom_set([(0, 0, 1)] * len(o.data.loops))
         if o.name == "Bush": o.data.normals_split_custom_set([((o.data.vertices[l.vertex_index].co - Vector((0, 0, .8))).normalized() * .7 + Vector((0, 0, 1))).normalized() for l in o.data.loops])
-    print("MID", ", ".join("%s = { %g, %g, %g }" % (o.name, *[round((min(v.co[i] for v in o.data.vertices) + max(v.co[i] for v in o.data.vertices)) / 2, 3) for i in range(3)]) for o in gear))
-    print("ROUND", {o.name: (sum(len(p.vertices) - 2 for p in o.data.polygons), [round(v, 1) for v in o.dimensions]) for o in gear})
+    print("MID", ", ".join("%s = { %g, %g, %g }" % (o.name, *[round((min(v.co[i] for v in o.data.vertices) + max(v.co[i] for v in o.data.vertices)) / 2, 3) for i in range(3)]) for o in gear), flush=True)
+    print("ROUND", {o.name: (sum(len(p.vertices) - 2 for p in o.data.polygons), [round(v, 1) for v in o.dimensions]) for o in gear}, flush=True)
 def stain(o, walls, flags, mossy): # damp and dirt in big soft stains, water down the walls, moss at their foot
     if o.name in walls + flags:
         nt = o.data.materials[0].node_tree; N_ = nt.nodes.new; co, no, ra, mx = N_("ShaderNodeTexCoord"), N_("ShaderNodeTexNoise"), N_("ShaderNodeValToRGB"), N_("ShaderNodeMixRGB"); b = nt.nodes["Principled BSDF"].inputs["Base Color"]; no.inputs["Scale"].default_value, no.inputs["Detail"].default_value = .11, 5; ra.color_ramp.elements[0].position, ra.color_ramp.elements[1].position = .44, .66; ra.color_ramp.elements[1].color = (.72, .72, .72, 1)
@@ -222,10 +222,10 @@ def bake(gear, path, deep=.4): # colour and shade into one picture each, then al
         bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
         bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=.002); bpy.ops.object.mode_set(mode="OBJECT"); pix = []
         for kind in ("AO", "DIFFUSE"):
-            im = bpy.data.images.new(o.name + kind, 1024, 1024); im.colorspace_settings.name = "Non-Color" if kind == "AO" else "sRGB"
+            px = 1024 if max(o.dimensions) > 16 else 512; im = bpy.data.images.new(o.name + kind, px, px); im.colorspace_settings.name = "Non-Color" if kind == "AO" else "sRGB"
             nt = o.material_slots[0].material.node_tree; nd = nt.nodes.new("ShaderNodeTexImage"); nd.image = im; nt.nodes.active = nd
             bpy.ops.object.bake(type=kind, **({"pass_filter": {"COLOR"}} if kind == "DIFFUSE" else {})); pix.append(np.array(im.pixels[:]).reshape(-1, 4))
-        px = pix[1].copy(); px[:, :3] *= deep + (1.05 - deep) * np.clip(pix[0][:, :1], 0, 1); im.pixels = np.clip(px, 0, 1).ravel().tolist(); im.pack()
+        col = pix[1].copy(); col[:, :3] *= deep + (1.05 - deep) * np.clip(pix[0][:, :1], 0, 1); im.pixels = np.clip(col, 0, 1).ravel().tolist(); im.pack()
         m = bpy.data.materials.new(o.name); m.use_nodes = True; nd = m.node_tree.nodes.new("ShaderNodeTexImage"); nd.image = im; p = m.node_tree.nodes["Principled BSDF"]; p.inputs["Roughness"].default_value = .95; m.node_tree.links.new(nd.outputs[0], p.inputs["Base Color"]); o.data.materials[0] = m
     for q in gear: q.hide_render = False
     bpy.ops.object.select_all(action="DESELECT")

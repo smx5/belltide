@@ -3,7 +3,7 @@ local RS = game:GetService("ReplicatedStorage")
 local Ctx = require(script.Parent.Ctx)
 local D = Ctx.D
 local O = D.Hall.origin
-local inHub = D.Hub.walk and game:GetService("RunService"):IsStudio()
+local inHub = D.Hub.walk and game:GetService("RunService"):IsStudio() and game:GetService("ServerStorage"):FindFirstChild("HubRooms") ~= nil
 local Hall = {}
 Ctx.Hall = Hall
 
@@ -58,9 +58,8 @@ function Hall.start()
 		local root = person(id, d, O + d.pos, d.yaw, f)
 		station(id, d.pos + root.CFrame.LookVector * 1.5 + Vector3.new(0, 3, 0), "Speak with " .. d.name, d.title)
 	end
-	local rooms = game:GetService("ServerStorage"):FindFirstChild("HubRooms")
-	if inHub and rooms then
-		rooms.Parent = workspace
+	if inHub then
+		game:GetService("ServerStorage").HubRooms.Parent = workspace
 	end
 	local hub = workspace:FindFirstChild("HubRooms")
 	for id, q in if hub then D.Hub.heroes else {} do
