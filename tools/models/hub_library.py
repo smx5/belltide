@@ -46,6 +46,7 @@ def oak(c, n, k): random.seed(k); return mix(mix(lin("4a3424"), lin("2a1e16"), R
 def deck(): # the floor of the gallery, out to y = -8
     g = Pile()
     for i in range(5): g.block(-H + .03, H - .03, -8 + i * 1.64 + .03, -8 + (i + 1) * 1.64 - .03, 14.55, 15 + R(-.04, .03), .02)
+    g.block(-H, H, -7.9, .2, 14.4, 14.56, 0)
     for x in (-7, -2.4, 2.4, 7): g.block(x - .3, x + .3, -7.8, .2, 13.9, 14.55, .03)
     g.block(-H, H, -8.5, -7.8, 13.6, 14.9, .04); g.block(-H, H, -8.75, -8.5, 14.3, 15.1, .03)
     return g
@@ -85,7 +86,7 @@ def roof(torn): # boards between two trusses, 18 along y
     g = Pile(); n = 11
     for sd in (-1, 1):
         for k in range(n):
-            t0, t1 = k / n + .003, (k + 1) / n - .003; spans = [(0, BAY)]
+            t0, t1 = k / n - .006, (k + 1) / n + .006; spans = [(0, BAY)]
             if torn and sd < 0 and 1 < k < 9: d = 7.5 - abs(k - 5) * 1.3; spans = [(0, 9 - d + R(-1.4, 1)), (9 + d + R(-1, 1.4), BAY)]
             for a, b in spans:
                 if b - a < .6: continue
@@ -154,19 +155,20 @@ def ladder(): # leans back 3.4 over 13
     for x in (-1.1, 1.1): g.hexa([(x + p, q + y, z) for z, y in ((0, 0), (13, 3.4)) for p, q in ((-.16, -.2), (.16, -.2), (.16, .2), (-.16, .2))])
     for i in range(8): z = 1 + i * 1.55; g.block(-1.1, 1.1, z * 3.4 / 13 - .1, z * 3.4 / 13 + .1, z, z + .22, .01)
     return g
-W_, H_ = 20, 25
+DYE = {} # point number: colour of the flat shape it belongs to
+def flats(g, shapes, lift): # shapes of one colour laid over each other, the last one in front
+    DYE.clear()
+    for col, pts in shapes: n = len(g.v); DYE.update({n + i: col for i in range(len(pts))}); g.v += [lift(x, y, n) for x, y in pts]; g.f.append(tuple(range(n, n + len(pts))))
+def dyed(wear):
+    def paint(c, n, k): random.seed(k); return mix(lin(DYE[k]), lin("2a2320"), wear + R(0, .08)) if k in DYE else mix(lin("7a5c2c"), lin("35291a"), R(.2, .6))
+    return paint
 def painting(): # the gold tree over a dark sea, in a heavy frame. Leans back 1.6 over 8.6
-    g = Shelf(); lean = lambda z: z * .186
-    for a, b, c, d in ((-3.5, 3.5, 0, .6), (-3.5, 3.5, 8, 8.6), (-3.5, -2.9, .6, 8), (2.9, 3.5, .6, 8)): g.beam([(x, lean(z) + y, z) for y in (-.25, .3) for x, z in ((a, c), (b, c), (b, d), (a, d))])
-    for i in range(W_):
-        for j in range(H_): x, z = -2.9 + 5.8 * i / W_, .6 + 7.4 * j / H_; u, v = 5.8 / W_, 7.4 / H_; n = len(g.v); g.v += [(a, lean(b) + .05, b) for a, b in ((x, z), (x + u, z), (x + u, z + v), (x, z + v))]; g.f.append((n, n + 1, n + 2, n + 3))
+    g = Pile(); lean = lambda z: z * .186
+    for a, b, c, d in ((-3.5, 3.5, 0, .6), (-3.5, 3.5, 8, 8.6), (-3.5, -2.9, .6, 8), (2.9, 3.5, .6, 8)): g.hexa([(x, lean(z) + y, z) for y in (-.25, .3) for x, z in ((a, c), (b, c), (b, d), (a, d))])
+    first = len(g.v)
+    flats(g, [("59605a", [(-2.9, 2.6), (2.9, 2.6), (2.9, 8), (-2.9, 8)]), ("77735c", [(-2.9, 2.6), (2.9, 2.6), (2.9, 3.5), (.4, 4.1), (-2.9, 3.3)]), ("22343b", [(-2.9, .6), (2.9, .6), (2.9, 2.7), (-2.9, 2.7)]), ("191d1b", [(-2.9, .6), (2.9, .6), (2.9, 1.2), (.9, 2.1), (-.7, 2.2), (-2.9, 1.5)]),
+        ("33271d", [(-.55, 1.9), (.5, 1.9), (.2, 2.9), (.28, 4.6), (-.3, 4.6), (-.18, 2.9)]), ("6e4f20", [(-2.2, 4.4), (-.9, 3.9), (1.2, 4), (2.3, 4.7), (1.9, 5.9), (-1.8, 5.8)]), ("93702e", [(-2, 5.1), (.3, 4.6), (1.9, 5.5), (1.1, 6.8), (-.9, 7), (-1.9, 6.2)]), ("b08a3e", [(-1.2, 6), (.2, 5.5), (.9, 6.2), (.3, 7), (-.7, 6.9)])], lambda x, z, n: (x, lean(z) + .1 - (n - first) * .004, z))
     return g
-def paint_(c, n, k):
-    if k in PLAIN: random.seed(k); return mix(lin("7a5c2c"), lin("35291a"), R(.2, .6))
-    z = c.z + R(-.2, .2); x = c.x + R(-.15, .15)
-    if (x / 2.1) ** 2 + ((z - 5.6) / 1.5) ** 2 < 1: return mix(lin("b98a34"), lin("6b4a1e"), R(0, .8))
-    if abs(x) < .32 + max(0, 2.6 - z) * .5 and 1.9 < z < 5: return lin("3a2c20")
-    return mix(lin("1c2c33"), lin("35484a"), R(0, .8)) if z < 2.2 else mix(lin("4a5450"), lin("7b7a62"), min(1, max(0, (z - 2.2) / 6)) * R(.5, 1))
 def tides(): # three rings with their moons round a small sun: what the keepers used to reckon the nights by. Hangs from 0, centre at -9
     g = Wood(); z0 = -9; g.tube([V((0, 0, 0)), V((.1, 0, -4)), V((0, 0, -9))], .09, .09, 5); g.lathe([(1.15 * math.sin(PI * k / 6) + .01, z0 - 1.15 * math.cos(PI * k / 6)) for k in range(7)], 10)
     for r, tx, ty, m in ((6.4, .32, .1, .9), (4.9, -.3, .42, 3), (3.3, .5, -.5, 5)):
@@ -175,17 +177,12 @@ def tides(): # three rings with their moons round a small sun: what the keepers 
         o = V(at(m, r, 0)); i = len(g.v); q = .62 if r > 6 else .46; S_ = [(math.sin(PI * j / 5), -math.cos(PI * j / 5)) for j in range(6)]; g.v += [tuple(o + V((s_ * math.cos(2 * PI * k / 8), s_ * math.sin(2 * PI * k / 8), c)) * q) for s_, c in S_ for k in range(8)]; g.f += [(i + j * 8 + k, i + j * 8 + (k + 1) % 8, i + (j + 1) * 8 + (k + 1) % 8, i + (j + 1) * 8 + k) for j in range(5) for k in range(8)]
     return g
 def brass(c, n, k): random.seed(k); return mix(lin("8a6c34"), lin("3a3426"), R(.15, .6))
-def rug(): # 14 wide, 30 long along +Y, woven in diamonds, one corner turned over by time
-    g = Pile(); nx, ny = 24, 50
-    for i in range(nx):
-        for j in range(ny):
-            if (j in (0, ny - 1) and random.random() < .4) or (i < 3 and j > ny - 5 and i + ny - j < 5): continue
-            n = len(g.v); g.v += [(-7 + 14 / nx * a, 30 / ny * b, .1 + .035 * math.sin(a * .9 + b * .5)) for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]; g.f.append((n, n + 1, n + 2, n + 3))
+def rug(): # 14 wide, 30 long along +Y: one wide border, one great diamond, a pale strip where everybody walked, one corner torn off
+    g = Pile(); box = lambda x, y: [(-x, 15 - y), (x, 15 - y), (x, 15 + y), (-x, 15 + y)]; dia = lambda x, y: [(0, 15 - y), (x, 15), (0, 15 + y), (-x, 15)]; torn = [(-3.1, 30), (-3.6, 28.4), (-4.9, 28.7), (-5.3, 26.9), (-7, 26.2)]
+    edge = [(-7, 0), (-3.2, .3), (-1, 0), (2.6, .25), (7, 0), (6.8, 9), (7, 17), (6.85, 24), (7, 30), (1, 29.8)]
+    flats(g, [("4b2120", edge + torn), ("2f3d47", [(-6.4, .8), (6.4, .8), (6.4, 29.2), (-2.6, 29.2), (-3, 27.6), (-4.4, 27.9), (-4.9, 26.2), (-6.4, 25.5)]), ("846a3a", box(4.5, 12.4)), ("5c2826", box(4.1, 12)), ("846a3a", dia(3.7, 10.8)), ("2f3d47", dia(3.1, 9)), ("846a3a", dia(1.2, 3.5)),
+        ("6a5148", [(.5, 3.1), (2.5, 3), (2.9, 8.5), (1.6, 7.5)]), ("6a5148", [(.4, 26.9), (2.2, 27), (2.7, 21), (1.3, 22.6)])], lambda x, y, n: (x, y, .06 + n * .0012))
     return g
-def woven(c, n, k):
-    i, j = int((c.x + 7) / 14 * 24), int(c.y / 30 * 50); e = min(i, 23 - i, j, 49 - j); d = (abs((i + .5) % 12 - 6) + abs((j + .5) % 12.5 - 6.25))
-    b = "574a34" if e in (1, 4) else "2b2f3a" if e in (2, 3) else "401a1a" if e == 0 else "5f5036" if 4.1 < d < 5.2 else "27323c" if d < 2.4 else "4a201f"
-    return mix(lin(b), lin("1c1613"), .38 + .25 * math.sin(c.x * .5 + 1) * math.sin(c.y * .23) + R(0, .12))
 TURN = 14
 def round_corner(): # the passage from the round hall bends 30 degrees to the right. Starts at y = 0 like a length of Walk
     g = Pile(); big = Arch(7.5, 18, 12, 2.6); A = math.radians(30)
@@ -199,7 +196,7 @@ def round_corner(): # the passage from the round hall bends 30 degrees to the ri
         for i in range(4): a, b, x0, x1 = A * k / 3, A * (k + 1) / 3, -8.3 + 4.15 * i, -8.3 + 4.15 * (i + 1); o = R(-.1, .05); g.hexa([at(x, t, z) for z in (-2, o) for x, t in ((x0 + .06, a + .004), (x1 - .06, a + .004), (x1 - .06, b - .004), (x0 + .06, b - .004))])
     return g
 
-gear = [S("Case", bookcase(5, .07), shelf), S("CaseWorn", bookcase(5, .3, 0, True), shelf), S("CaseHigh", bookcase(4, .14, 15), shelf), S("Deck", deck(), oak), S("Rail", rail(), oak), S("Post", post(), oak), S("Pilaster", pilaster(), oak), S("Bare", bare()), S("Doorway", doorway()), S("Window", window()), S("Over", over()), S("Truss", truss(), oak), S("Roof", roof(False), oak), S("RoofTorn", roof(True), oak), S("EastWall", east()), S("WestWall", west()), S("Boards", boards(), oak), S("Stair", stair(), oak), S("Desk", desk(), shelf), S("Stacks", stacks(), shelf), S("Spill", spill(), shelf), S("Ladder", ladder(), oak), S("Painting", painting(), paint_), S("Tides", tides(), brass), S("Rug", rug(), woven), S("Bend", round_corner())]
+gear = [S("Case", bookcase(5, .07), shelf), S("CaseWorn", bookcase(5, .3, 0, True), shelf), S("CaseHigh", bookcase(4, .14, 15), shelf), S("Deck", deck(), oak), S("Rail", rail(), oak), S("Post", post(), oak), S("Pilaster", pilaster(), oak), S("Bare", bare()), S("Doorway", doorway()), S("Window", window()), S("Over", over()), S("Truss", truss(), oak), S("Roof", roof(False), oak), S("RoofTorn", roof(True), oak), S("EastWall", east()), S("WestWall", west()), S("Boards", boards(), oak), S("Stair", stair(), oak), S("Desk", desk(), shelf), S("Stacks", stacks(), shelf), S("Spill", spill(), shelf), S("Ladder", ladder(), oak), S("Painting", painting(), dyed(.16)), S("Tides", tides(), brass), S("Rug", rug(), dyed(.3)), S("Bend", round_corner())]
 OPEN = ("Case", "CaseWorn", "CaseHigh", "Bare", "Doorway", "Window", "Over", "EastWall", "WestWall", "Rug", "Painting")
 finish(gear, OPEN)
 for o in gear: stain(o, ("Bare", "Doorway", "Window", "Over", "EastWall", "WestWall", "Bend"), (), ("Bare", "WestWall"))

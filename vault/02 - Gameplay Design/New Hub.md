@@ -22,7 +22,7 @@ Studs from the round table, x east, z south. Centre, then width by depth. A firs
 | Dressing room | 150, -55 | 84 x 46 | Mirror, dyes, tailor |
 | East corridor | 145, 5 | 178 x 24 | Windows to the sea, the four stories along the wall |
 | Quiet room | 200, 58 | 86 x 50 | Water table |
-| Library | -120, 75 | 92 x 66 | Two floors, help, people and foes, bounties |
+| Library | -122, 64 | 92 x 66 | Two floors, help, people and foes, bounties |
 | Tobb | -120, 143 | 62 x 40 | Shop |
 | Dining hall | -218, 168 | 100 x 58 | Cook, long table, fireplace |
 | Garden | -245, 62 | 92 x 104 | Graves, pond, gravekeeper |
@@ -85,17 +85,16 @@ They want to see how the end result will look before the rest is built. So: one 
 
 **Built for this (2027-01-01):** the round hall, 112 across and 84 high, doors 28 high, two floors of arches, a tree through the broken dome, small bell, four characters, and the view to the cliff. The owner's answer, same day: "I agree with you with what still needs fixed… let's fix the things now, then continue." To fix: too clean and bright, spiky grass, flat black upper arches.
 
-## Round hall: the nine changes (2027-01-01)
-From the manager's sheet `reference-local/review/round-hall-what-to-change.png` (private). Sizes are estimates, judge by eye. 1 to 3 first.
-1. **Floor**, mostly the front half: broken wood, cracked tiles, dust, moss in the joints, some slabs sunk or tilted. The walking line stays flat. *Soot and dirt are made, not in the place yet.*
-2. **Plants**: none in the open floor. Leafy bushes, tall weeds, a few pale flowers, thick at the foot of walls and columns and under the hole in the roof. *Softer grass and fern are in, still too much in the open.*
-3. **Upper arches**: back wall in faint blue light about 10 behind the rail, roots or cloth over it. *Back wall, rafters and light are in, some of it is orange. Roots or cloth missing.*
-4. **Walls**: dark wet streaks, moss on the lowest 6 to 8, one or two bays crumbled into a slope of blocks. *Stains and small heaps are in.*
-5. **Left passage**: orange light down to about a third. Candles in groups of three to five at the foot of columns.
-6. **Niches**: a worn figure of our own in two or three, the others broken open, no flat panels.
-7. **Banners** in about every third bay, from the upper floor, faded blue and old gold, uneven ends. *In, but dark red.*
-8. **Table**: rough broken edge, a few heavy chairs, one tipped over.
-9. **Characters**: soft light only. The fire is the brightest thing inside, the way out the brightest behind it.
+## Built so far (2027-01-02)
+| Room | Kit script | Remembered for | Walked |
+|---|---|---|---|
+| Round hall | `hub_round.py` | tree through the broken dome | yes, also phone settings |
+| Throne room | `hub_throne.py` | the gold tree seen through the torn wall | yes |
+| North cliff | `hub_cliff.py`, `leaf.py` | gold tree, a run starts under it, the island across the water | yes |
+| Library | `hub_library.py` | three hanging rings, round window | yes, both floors |
 
-Overall a step darker, blue grey haze between near and far. Then the new picture beside the sheet, 1 to 9 checked by the lead, then the art director. Keep the triangles in mind: about 480,000 now, to be halved.
-Throne room after this (still HD-E): dark nave, worn red carpet, plants on both sides, broken steps up to the torn end wall, daylight behind it.
+- The nine changes of the round hall are made: cracked and dirty floor, plants only at the walls, blue light and cloth in the upper arches, wet streaks, orange passage, worn figures and broken niches, blue and gold banners, table with chairs, soft light on the characters.
+- Start of a run: touch the tree, leaves close round the team, amber, wake above the island. Ready at the table takes you to the tree. A second touch steps back.
+- Library: open books on both tables show the page about the great foes. The stair in the east leads to a gallery on all sides but the north-east door. The bookcase in the south-west corner is where the secret passage will begin. Doors to Tobb and to the lower hall are closed until those rooms are built.
+- Quiet music in the hub: `D.Hub.music`, three tracks to choose from (`hub1` to `hub3` in `Audio`). The owner decides by ear.
+- To look at it: Play in Studio starts in the new hub while `D.Hub.walk` is true. Players never see it. With false the old Hall comes back, tried.

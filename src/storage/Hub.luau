@@ -108,11 +108,11 @@ for name, q in { -- the throne room, tools/models/hub_throne.py
 	MID[name] = q
 end
 for name, q in { -- the library, tools/models/hub_library.py
-	Case = { 0.009, 0.941, 6.993 }, CaseWorn = { 0.02, 0.957, 6.968 }, CaseHigh = { 0.037, 0.939, 20.79 }, Deck = { 0.003, -4.275, 14.348 }, Rail = { 0, -0.001, 17.048 },
+	Case = { 0.009, 0.941, 6.993 }, CaseWorn = { 0.02, 0.957, 6.968 }, CaseHigh = { 0.037, 0.939, 20.79 }, Deck = { -0.002, -4.269, 14.348 }, Rail = { 0, -0.001, 17.048 },
 	Post = { 0, -0.006, 16.047 }, Pilaster = { 0.001, 0.151, 16.203 }, Bare = { 0, 1.14, 7.2 }, Doorway = { 0, 0.936, 7.2 }, Window = { 0, 0.933, 24.4 }, Over = { 0, 0.52, 30.6 },
 	Truss = { 0, -0.014, 35.128 }, Roof = { 0, 9, 40.071 }, RoofTorn = { 0, 9, 40.01 }, EastWall = { 0, 0.932, 23 }, WestWall = { 0, 0.98, 23 }, Boards = { 0, 16.5, -0.281 },
 	Stair = { -0.148, 11.844, 9.354 }, Desk = { 0, 0.002, 2.406 }, Stacks = { 0.483, -0.441, 2.288 }, Spill = { -0.259, -2.452, 2.013 }, Ladder = { 0, 1.7, 6.5 },
-	Painting = { 0, 0.825, 4.3 }, Tides = { 0, 0, -5.813 }, Rug = { 0, 15, 0.1 }, Bend = { 0.277, 5.917, 14.452 },
+	Painting = { 0, 0.825, 4.3 }, Tides = { 0, 0, -5.813 }, Rug = { 0, 15, 0.088 }, Bend = { 0.277, 5.917, 14.452 },
 } do
 	MID[name] = q
 end
@@ -421,8 +421,8 @@ local function throneRoom()
 	unseen(V3(14, 18, 13), at(-16, 50.5, 9, 62))
 	put("Tree", 0, 74)
 	put("TreeLeaves", 0, 74)
-	put("FallenColumn", 15, 40, 0, 62)
-	unseen(V3(19, 4, 4), at(15.7, 41.3, 2, 62))
+	put("FallenColumn", 15, 40, 0, -20)
+	unseen(V3(19, 4, 4), at(16.4, 39.5, 2, -20))
 	for _, q in { { -14, 19, 80 }, { 13, 23, 96 }, { -31, 28, 20 } } do
 		put("Bench", q[1], q[2], 0, q[3], 0.8)
 		unseen(V3(6, 2, 2), at(q[1], q[2], 1, q[3]))
@@ -587,7 +587,7 @@ local function library()
 	put("Ladder", 20, -29)
 	put("Painting", 30, 30.2, 0, 180)
 	put("Painting", 23.5, 29.6, 0, 165, 0.7)
-	put("Tides", 0, 0, 40)
+	put("Tides", 0, 0, 40, 0, 1.7)
 	for _, cf in { at(0, 35.4, 0, 180), at(47.6, 23, 0, -90) } do -- the rooms behind these are not built yet
 		piece("Doors", cf, 0.5)
 		unseen(V3(9, 15, 2), cf * CF(0, 7.5, 0))
@@ -604,11 +604,14 @@ local function library()
 		candles(at(q[1], q[2], q[3]).Position, q[4])
 	end
 	local amber = Color3.fromRGB(255, 182, 108)
-	for _, q in { { 3, -8, 8, 30, 1.1 }, { 4, 9, 8, 30, 1.1 }, { 28, 22, 7, 26, 0.9 }, { -31, 19, 6, 20, 0.6 }, { 30, -22, 19, 24, 0.5 }, { -40, 27, 9, 22, 0.35 }, { 34, -28, 8, 24, 0.45 }, { -28, 28, 20, 24, 0.4 } } do
+	for _, q in { { 3, -8, 8, 30, 1.1 }, { 4, 9, 8, 30, 1.1 }, { 28, 24, 6, 18, 0.7 } } do
 		local p = at(q[1], q[2], q[3]).Position
 		light(p.X, p.Y, p.Z, q[4], q[5], amber)
 	end
-	light(at(-18, -14).X, 26, at(-18, -14).Z, 46, 0.8, SKY)
+	for _, q in { { -18, -14, 26, 46, 0.8 }, { -14, 2, 30, 22, 1.2 }, { -31, 22, 8, 26, 0.6 }, { 32, -24, 10, 30, 0.7 }, { 30, 0, 27, 34, 0.6 }, { -28, 26, 21, 26, 0.6 } } do
+		local p = at(q[1], q[2], q[3]).Position
+		light(p.X, p.Y, p.Z, q[4], q[5], SKY)
+	end
 	shaft(at(-20, -24, 46).Position, at(-15, -18, 0).Position, 10, 22, 0.8)
 	shaft(at(-50, 0, 30).Position, at(2, 2, 2).Position, 16, 30, 0.84)
 	local moon = part(V3(1, 1, 1), CFrame.lookAt(at(-84, -4, 52).Position, at(2, 1, 2).Position), SKY, "Moon")

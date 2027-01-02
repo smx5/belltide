@@ -26,6 +26,8 @@ Worst first. Evidence in [[Audit v7]].
 - The display with the two Gale Widows (`Workspace.Showcase`) stands on the path to the Hall. The camera goes through it when you walk back from the gate.
 - Glowing pillars are still used by other effects (`V.pillar`: arrivals, `V.boom` with style ult or arrive, Wild, Dream, Entrance). Rejected on the boss slam, so they should go everywhere, one sample first.
 - Falling stars (`V.comet`) come down with a hard pale beam behind them.
+- New hub at the lowest phone setting, triangles drawn: round hall 528,000, cliff 375,000, throne room 271,000, library 213,000. Four characters are about 100,000 of that and the far island about 150,000, because the place does not stream. Ferns cost 640 each. To save first: characters, streaming, ferns. Not seen on a real phone.
+- At low graphics settings the haze on the horizon is not drawn (a hard blue line between sea and clouds) and the lantern makes the player's own back much too bright. Both also on the island.
 
 ## Our own mechanics
 Things that are ours and not Nightreign's. The rule is to follow Nightreign, so the owner decides which stay. Source: the verdicts in [[Nightreign Mechanics - Combat]].

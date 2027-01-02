@@ -93,3 +93,11 @@
 - **Grass that turns black:** give every blade a second skin for its back and let all normals point up. Dark, strong green in the picture, because light from above washes it out. Two bends per blade are enough, no shadows.
 - Dirt belongs in the colour that is baked: big soft stains, soot by the fire, earth along the walls. Floors need more of it than walls. Used: `blender-models`, `improve-loop`.
 - Save the pictures in a kit as JPEG: 25 MB became 8, the upload takes 20 at most.
+- **A tear in a wall: no two steps alike.** Take every second row back or let it hang over, change the stone width, leave loose blocks on the edge. Even small random steps read as a staircase.
+- Leaves, books, coins in the air need one real modelled piece. Square parts with a cloth material look like tiles.
+- Terrain comes out about 2 studs higher than the height written into it. Put pads 2 lower.
+- After changing `Data` in Studio, Edit still uses the old one (`require` is kept). Set the value by hand on the required table before building, or reopen the place.
+- Bake one kit at a time. `only=Name` on the command line bakes a single piece again.
+- To walk a route by script in Play: hold W with the keyboard tool and turn the camera towards the next point. `MoveTo` does nothing, our own movement moves the body.
+- **Pictures, rugs and banners: a few big flat shapes laid over each other** (`flats` in `hub_library.py`), never a grid of small squares. A grid looks like pixel art.
+- The colour of a mesh with its own picture does not change it in Roblox. To make one darker, change the picture, the light or the way it faces.
