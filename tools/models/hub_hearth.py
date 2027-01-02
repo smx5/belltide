@@ -84,9 +84,9 @@ def dreams(full=False): # the glass, or what shines in it: tall bottles and roun
         g.lathe([(r * w, -l - .5 - r * d) for w, d in shape], 8, at=(x, y))
     return g
 def liquid(col): # dark at the bottom of each bottle, lighter where the light falls in
-    def paint(c, n, k): x, y, l, r = min(LINE, key=lambda q: (q[0] - c.x) ** 2 + (q[1] - c.y) ** 2); random.seed(k); return mix(mix(lin(col), lin("0c0e12"), .72), mix(lin(col), (1, 1, 1, 1), .12), max(0, min(1, (3.45 + (c.z + l + .5) / r) / 1.7)) + R(-.05, .05))
+    def paint(c, n, k): x, y, l, r = min(LINE, key=lambda q: (q[0] - c.x) ** 2 + (q[1] - c.y) ** 2); random.seed(k); return mix(mix(lin(col), lin("0c0e12"), .3), mix(lin(col), (1, 1, 1, 1), .3), max(0, min(1, (3.45 + (c.z + l + .5) / r) / 1.7)) + R(-.05, .05))
     return paint
-LIQUIDS = dict(Green="468c73", Amber="be8232", Violet="695091", Blue="3c6e96")
+LIQUIDS = dict(Green="4fb08c", Amber="e09a35", Violet="8a5fc4", Blue="3f88c4")
 def barrel(g, x, y, h, r): g.lathe(((r * .82, 0), (r * .97, h * .25), (r, h * .5), (r * .97, h * .75), (r * .82, h)), 10, at=(x, y)); [g.lathe(((r * k, h * z), (r * k, h * z + .22)), 10, at=(x, y)) for k, z in ((.99, .2), (.99, .72))]
 def wares(): # crates, sacks and a barrel, pushed against a wall
     g = Pile()

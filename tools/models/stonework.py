@@ -60,10 +60,10 @@ def stone(c, n, k):
 def green(c, n, k): random.seed(k); return mix(random.choice(LEAF), lin("22301c"), R(0, .4))
 class Leaves:
     def __init__(s): s.v, s.f = [], []
-    def leaf(s, p, n, size, turn):
+    def leaf(s, p, n, size, turn, wide=1):
         n = Vector(n).normalized(); down = Vector((0, 0, -1)); d = (down - n * down.dot(n)); d = d.normalized() if d.length > .1 else Vector((R(-1, 1), R(-1, 1), 0)).normalized()
         w = n.cross(d); d, w = d * math.cos(turn) + w * math.sin(turn), w * math.cos(turn) - d * math.sin(turn); i = len(s.v); q = Vector(p)
-        for a, b, c in ((-.1, 0, .05), (.25, .62, .1), (.62, .34, .26), (1.15, 0, .2), (.62, -.34, .26), (.25, -.62, .1), (.35, 0, .3)): s.v.append(tuple(q + d * a * size + w * b * size + n * c * size))
+        for a, b, c in ((-.1, 0, .05), (.25, .62, .1), (.62, .34, .26), (1.15, 0, .2), (.62, -.34, .26), (.25, -.62, .1), (.35, 0, .3)): s.v.append(tuple(q + d * a * size + w * b * wide * size + n * c * size))
         s.f.extend((i + 6, i + a, i + b) for a, b in ((0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 0)))
     def kite(s, p, n, size, turn, wide=.5): # a leaf for bushes: four triangles
         n = Vector(n).normalized(); d = n.cross(Vector((math.cos(turn), math.sin(turn), .01))).normalized(); w = n.cross(d); i = len(s.v); q = Vector(p)

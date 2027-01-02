@@ -12,7 +12,7 @@ small, ring, blind = Arch(4, 6.2, 5.6, 1.2), Arch(5, 8, 5.02, 1.5), Arch(5, 11, 
 leaves = Leaves()
 def strand(p, l): # one trailing twig of the tree, its leaves hanging
     a, n = R(0, 6.3), max(3, int(l / 1.15))
-    for i in range(n): b = a + i * 2.4; leaves.leaf(V(p) + V((math.sin(i * .5 + a) * .25, math.cos(i * .4 + a) * .25, -i * 1.15)), (math.cos(b), math.sin(b), .35), R(.95, 1.35) * (1.1 - .45 * i / n), R(-.3, .3))
+    for i in range(n): b = a + i * 2.4; leaves.leaf(V(p) + V((math.sin(i * .5 + a) * .25, math.cos(i * .4 + a) * .25, -i * 1.15)), (math.cos(b), math.sin(b), .35), R(1.15, 1.6) * (1.1 - .45 * i / n), R(-.3, .3), .5)
 def pale_tree(): # the trunk leans far over the water, as if it looked for something in it
     g = Wood(); P = bend([(0, 0, -.8), (-1.6, .2, 5), (-.6, .5, 10.5), (4, .8, 15.2), (10.5, .6, 18), (17, 0, 18.8), (22, -.6, 17.6)], 3); g.tube(P, 2.3, .55, 8)
     for i in range(6):
@@ -21,10 +21,10 @@ def pale_tree(): # the trunk leans far over the water, as if it looked for somet
         p = P[min(k, len(P) - 1)]; d = V((math.cos(a), math.sin(a), .55)); Q = bend([p, p + d * l * .45, p + V((d.x, d.y, .28)) * l * .8, p + V((d.x, d.y, .08)) * l], 2); g.tube(Q, .75, .15, 5)
         for j, q in enumerate(Q[2:]):
             for _ in range(3): strand(q + V((R(-1.4, 1.4), R(-1.4, 1.4), R(-.3, .4))), R(3.5, 8.5) + j * .4)
-        for _ in range(26): n = V((R(-1, 1), R(-1, 1), R(.1, 1))).normalized(); leaves.kite(Q[-3] + V((n.x * 3.4, n.y * 3.4, n.z * 1.5)), n + V((0, 0, .5)), R(1.1, 1.7), R(0, 6.3), .42)
+        for _ in range(26): n = V((R(-1, 1), R(-1, 1), R(.1, 1))).normalized(); leaves.kite(Q[-3] + V((n.x * 3.4, n.y * 3.4, n.z * 1.5)), n + V((0, 0, .5)), R(1.1, 1.7), R(0, 6.3), .24)
     for q in P[9:]:
         for _ in range(2): strand(q + V((R(-.8, .8), R(-1, 1), -.3)), R(3, 6.5))
-        for _ in range(12): n = V((R(-1, 1), R(-1, 1), R(.2, 1))).normalized(); leaves.kite(q + V((n.x * 3, n.y * 3, n.z * 2)), n + V((0, 0, .5)), R(1.1, 1.7), R(0, 6.3), .42)
+        for _ in range(12): n = V((R(-1, 1), R(-1, 1), R(.2, 1))).normalized(); leaves.kite(q + V((n.x * 3, n.y * 3, n.z * 2)), n + V((0, 0, .5)), R(1.1, 1.7), R(0, 6.3), .24)
     return g
 def pond_rim(): # worn stones round the water, a few have slid in
     g = Pile(); n = 30
@@ -101,6 +101,21 @@ def garden_wall(door=False): # 23 long, 32 high: the back of the castle, with a 
         while z < z1 - .2: h = min(R(2, 2.8), z1 - z); g.block(8.9, 11.9, -d, .6, z + .03, z + h - .03, .08); z += h
         g.hexa([(x, y, z1 + q) for q, e in ((0, d), (1.2, d - 1)) for x, y in ((8.8, -e - .1), (12, -e - .1), (12, .6), (8.8, .6))])
     return g
+def worn_wall(top): # the same wall with its top fallen in, down to top(x)
+    g = garden_wall(); owner = list(range(len(g.v)))
+    def find(i):
+        while owner[i] != i: owner[i] = owner[owner[i]]; i = owner[i]
+        return i
+    for f in g.f:
+        for i in f[1:]: owner[find(i)] = find(f[0])
+    stones = {}
+    for i, p in enumerate(g.v): stones.setdefault(find(i), []).append(p)
+    gone = {k for k, P in stones.items() if sum(p[2] for p in P) / len(P) > top(sum(p[0] for p in P) / len(P))}
+    g.f = [f for f in g.f if find(f[0]) not in gone]; used = sorted({i for f in g.f for i in f}); new = {i: j for j, i in enumerate(used)}
+    g.v = [g.v[i] for i in used]; g.plain = {new[i] for i in g.plain if i in new}; g.f = [tuple(new[i] for i in f) for f in g.f]
+    for k, P in stones.items(): # a back for each loose stone, so no light comes through the joints
+        if k not in gone and max(p[2] for p in P) > 23.5 and len(P) > 4: x, z = [p[0] for p in P], [p[2] for p in P]; i = len(g.v); g.v += [(a, .5, c) for a, c in ((min(x) - .05, min(z) - .05), (max(x) + .05, min(z) - .05), (max(x) + .05, max(z)), (min(x) - .05, max(z)))]; g.f.append((i, i + 1, i + 2, i + 3)); g.plain |= set(range(i, i + 4))
+    return g
 def path(): # slabs sunk in the grass, 30 along +Y, in a soft bend
     g = Pile(); y = 0
     while y < 30:
@@ -117,13 +132,13 @@ def old(c, n, k): random.seed(k); b = mix(lin(random.choice(("7b7e7a", "6d7170",
 GRAVES = ("GraveRound", "GraveTall", "GraveBroken", "GraveTomb", "GravePillar")
 t = pale_tree()
 gear = [S("PaleTree", t, ashen), S("PaleLeaves", leaves, silver), S("PondRim", pond_rim(), old), S("Pads", pads(), water_leaf), *[S(n, f(), old) for n, f in zip(GRAVES, (grave_round, grave_tall, grave_broken, grave_tomb, grave_pillar))],
-    S("Lantern", lantern(), old), S("GardenArch", arcade(False)), S("GardenArchTorn", arcade(True)), S("GardenWall", garden_wall()), S("GardenDoor", garden_wall(True)), S("GardenPath", path(), flag)]
-finish(gear, ("PaleLeaves", "Pads", "GardenWall", "GardenDoor"))
-for o in gear: stain(o, ("GardenWall", "GardenDoor", "GardenArch", "GardenArchTorn") + GRAVES + ("Lantern",), ("GardenPath", "PondRim"), ("GardenWall", "GardenDoor", "GardenArch", "GardenArchTorn") + GRAVES)
+    S("Lantern", lantern(), old), S("GardenArch", arcade(False)), S("GardenArchTorn", arcade(True)), S("GardenWall", garden_wall()), S("GardenDoor", garden_wall(True)), S("GardenWallTornA", worn_wall(lambda x: 33 - 9 * math.exp(-((x + 3) / 4.5) ** 2) - 2.5 * (x > 5))), S("GardenWallTornB", worn_wall(lambda x: 24.5 + 3 * math.sin(x * .5) * (x > -4) + 8 * (x < -7.5))), S("GardenPath", path(), flag)]
+finish(gear, ("PaleLeaves", "Pads", "GardenWall", "GardenDoor", "GardenWallTornA", "GardenWallTornB"))
+for o in gear: stain(o, ("GardenWall", "GardenDoor", "GardenWallTornA", "GardenWallTornB", "GardenArch", "GardenArchTorn") + GRAVES + ("Lantern",), ("GardenPath", "PondRim"), ("GardenWall", "GardenDoor", "GardenWallTornA", "GardenWallTornB", "GardenArch", "GardenArchTorn") + GRAVES)
 if "bake" in args: bake(gear, os.path.join(out, "garden.glb"), .6)
 
 put("PaleTree", -25, 4); put("PaleLeaves", -25, 4); put("PondRim", -7, 4); put("Pads", -7, 4); put("GardenPath", 7, -50, .1); put("GardenArch", -16, -22); put("GardenArchTorn", 16, -22)
-for i in range(4): put("GardenDoor" if i == 1 else "GardenWall", 30 - 23 * i, -52, 0, 180); put("GardenWall", 46, 40.5 - 23 * i, -1, -90)
+for i in range(4): put("GardenDoor" if i == 1 else "GardenWallTornB", 30 - 23 * i, -52, 0, 180); put("GardenWall" if i % 2 else "GardenWallTornA", 46, 40.5 - 23 * i, -1, -90)
 for i, (x, y, a) in enumerate(((24, -8, 8), (33, -6, -6), (22, 4, 3), (35, 8, -12), (26, 16, 10), (36, 22, -4), (20, 27, 15), (-34, -18, 12), (-38, -6, -8), (-30, 26, 20))): put(GRAVES[(0, 1, 2, 4, 0, 3, 1, 3, 0, 1)[i]], x, y, 0, a)
 for x, y in ((11, -8), (14, 16), (-24, -12), (-17, 23)): put("Lantern", x, y)
 solid("ground", ((0, 0, -1), (110, 120, 2), "333d1f")); solid("water", ((-7, 4, .02), (26, 26, .1), "10191c")); solid("sea", ((0, 900, -60), (4000, 1600, 1), "9aa8b0"))

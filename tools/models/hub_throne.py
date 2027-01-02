@@ -157,12 +157,16 @@ def tree(): # leans in through the gap from the right, bare below and dark above
     return g
 def bench():
     g = Pile(); g.block(-3.6, 3.6, -1, 1, 1.9, 2.6, .1); [g.block(sd * 2.5 - .5, sd * 2.5 + .5, -.8, .8, -.2, 1.9, .08) for sd in (-1, 1)]; return g
-def fallen_column(): # five drums of a column that came down, lying along x
+def fallen_column(): # five drums of a column that came down, lying along x: worn round edges, one split open, chips beside them
     g = Pile(); x = -9
     for k in range(5):
-        h = R(3, 4.4); q = Pile(); q.lathe(((2.1, 0), (2.1, h)), 9); a, sink = R(-.12, .12), .25; i = len(g.v); oy, c, s_ = R(-.7, .7), math.cos(a), math.sin(a)
+        h = R(3, 4.4); q = Pile(); q.lathe(((1.75, 0), (2.1, .3), (2.1, h * .5 - .07), (1.98, h * .5), (2.1, h * .5 + .07), (2.1, h - .3), (1.75, h)), 12, fold=(lambda z, u: 1 - .22 * max(0, math.cos(u - 1) - .55) * (z > h * .4)) if k == 2 else lambda z, u: 1); a, sink = R(-.12, .12), .25; i = len(g.v); oy, c, s_ = R(-.7, .7), math.cos(a), math.sin(a)
         g.v += [(x + c * z - s_ * py, oy + s_ * z + c * py, px + 2.1 - sink) for px, py, z in q.v]; g.f += [tuple(i + j for j in f) for f in q.f]; x += h + R(.15, 1.1)
+    for _ in range(9): u, w, r = R(-9, 9), random.choice((-1, 1)) * R(2.4, 4), R(.3, .8); g.block(u - r, u + r, w - r * .7, w + r * .7, -.15, r * .9, .2)
     return g
+def drum(c, n, k): # pale where it broke and on top, moss where the rain lies
+    random.seed(k); b = mix(mix(lin("a3a49d"), lin("7b7f7d"), R(0, .8)), lin("b4b2a6"), min(.7, abs(n.x) * .9))
+    return mix(b, lin("4f5f2c"), .75) if n.z > .45 and math.sin(c.x * .9) + math.sin(c.x * 2.3 + c.y * 2) > -.2 else b
 def carpet(): # worn through, running from the door to the steps
     g = Pile(); n = 26; L = 64; e = [(-5 + R(-.1, .9) * (1 + i / n), 5 - R(-.1, .9) * (1 + i / n)) for i in range(n + 1)]
     for i in range(n):
@@ -171,11 +175,11 @@ def carpet(): # worn through, running from the door to the steps
             if (i, a) in ((6, .5), (14, 0), (22, .5)): continue
             k = len(g.v); g.v += [(e[j][0] + (e[j][1] - e[j][0]) * u, L * j / n, .14 + .05 * math.sin(j * 2 + u * 3)) for j in (i, i + 1) for u in (a, b)]; g.f.append((k, k + 1, k + 3, k + 2))
     return g
-def red(c, n, k): return mix(lin("4f1a1b"), lin("201313"), min(.85, max(0, .35 + .3 * math.sin(c.y * .4 + c.x) + abs(c.x) * .05)))
+def red(c, n, k): return mix(lin("5a1819"), lin("241012"), min(.8, max(0, .25 + .3 * math.sin(c.y * .4 + c.x) + abs(c.x) * .05)))
 def rafters(c, n, k): random.seed(k); return mix(lin("382d24"), lin("181412"), R(.1, .6))
 def old(c, n, k): random.seed(k); return mix(mix(lin("6a6d70"), lin("42474a"), R(0, .7)), lin("2c3230"), max(0, .5 - c.z / 16))
 whole, ruin = S("Arcade", arcade(True)), S("ArcadeTorn", arcade(False))
-gear = [whole, ruin, S("Column", column()), S("Vault", vault_bay(False), vault), S("VaultTorn", vault_bay(True), vault), S("VaultRib", rib(1), vault), S("RibStub", rib(.36), vault), S("Aisle", aisle(True)), S("AisleTorn", aisle(False)), S("AisleRoof", aisle_roof(), rafters), S("DoorWall", door_wall()), S("EndWall", end_wall()), S("NaveFloor", ground(92, 19), flag), S("BrokenSteps", steps(), flag), S("Throne", throne(), old), S("Grip", grip(), wood), S("Tree", tree(), wood), S("Bench", bench()), S("FallenColumn", fallen_column()), S("LongCarpet", carpet(), red)]
+gear = [whole, ruin, S("Column", column()), S("Vault", vault_bay(False), vault), S("VaultTorn", vault_bay(True), vault), S("VaultRib", rib(1), vault), S("RibStub", rib(.36), vault), S("Aisle", aisle(True)), S("AisleTorn", aisle(False)), S("AisleRoof", aisle_roof(), rafters), S("DoorWall", door_wall()), S("EndWall", end_wall()), S("NaveFloor", ground(92, 19), flag), S("BrokenSteps", steps(), flag), S("Throne", throne(), old), S("Grip", grip(), wood), S("Tree", tree(), wood), S("Bench", bench()), S("FallenColumn", fallen_column(), drum), S("LongCarpet", carpet(), red)]
 gear.append(S("TreeLeaves", leaves, leafy))
 for o in gear:
     if o.name in ("Aisle", "DoorWall"): cull(o, lambda c, n: n.y > .7)

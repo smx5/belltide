@@ -1950,11 +1950,12 @@ local function taleGoal()
 	local id = me:GetAttribute("Hero") or "Blade"
 	local k, begun, all = D.taleAt(me:GetAttribute("P_t_" .. id) or 0)
 	local name = D.Folk[id].name
+	local person = workspace.Hall:FindFirstChild("Folk") and workspace.Hall.Folk:FindFirstChild(id)
 	local ready = begun and (me:GetAttribute("P_n_" .. id) or 0) >= D.Tales[id].chapters[k].goal.need
 	if all or begun and not ready and D.Tales[id].chapters[k].goal.on ~= "play" then
 		return false
 	end
-	setGoal(if ready then name .. " is waiting to hear what you did" elseif begun then name .. "'s story has one part left. Go and see it through" else name .. " has a story to tell you, when you have a moment", name, D.Hall.origin + D.Folk[id].pos + Vector3.new(0, 4, 0))
+	setGoal(if ready then name .. " is waiting to hear what you did" elseif begun then name .. "'s story has one part left. Go and see it through" else name .. " has a story to tell you, when you have a moment", name, if person then person:GetPivot().Position + Vector3.new(0, 3, 0) else nil)
 	return true
 end
 local function hallGoal(ph)

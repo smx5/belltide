@@ -26,8 +26,8 @@ end
 local LOOK = {
 	-- inside: one fire, a few candles, and the dark between them. The numbers were matched to a picture, see tools/hubcheck.py
 	nave = { t = 18.7, b = 1.1, amb = rgb(38, 42, 54), out = rgb(70, 76, 104), e = 0.25, air = rgb(96, 100, 128), decay = rgb(60, 56, 84), den = 0.2, haze = 0.8, tint = rgb(255, 250, 244), sat = -0.04, con = 0.1, cl = rgb(150, 150, 184), cov = 0.62 },
-	hub = { t = 9.4, b = 0.9, amb = rgb(28, 37, 41), out = rgb(104, 118, 122), e = 0.04, air = rgb(84, 104, 118), decay = rgb(44, 58, 68), den = 0.46, haze = 2.4, tint = rgb(240, 252, 244), sat = -0.16, con = 0.14, cl = rgb(186, 194, 194), cov = 0.9 },
-	cliff = { t = 9.4, b = 1.7, amb = rgb(92, 100, 104), out = rgb(150, 158, 160), e = 0.14, air = rgb(152, 168, 174), decay = rgb(98, 112, 120), den = 0.4, haze = 2.4, tint = rgb(246, 252, 248), sat = -0.1, con = 0.1, cl = rgb(200, 206, 206), cov = 0.9 },
+	hub = { t = 9.4, b = 0.9, amb = rgb(28, 37, 41), out = rgb(104, 118, 122), e = 0.04, air = rgb(84, 104, 118), decay = rgb(44, 58, 68), den = 0.46, haze = 2.4, tint = rgb(240, 252, 244), sat = -0.16, con = 0.14, cl = rgb(172, 182, 184), cov = 0.86 },
+	cliff = { t = 9.4, b = 1.3, amb = rgb(74, 82, 88), out = rgb(128, 136, 140), e = 0.06, air = rgb(152, 168, 174), decay = rgb(98, 112, 120), den = 0.4, haze = 2.4, tint = rgb(246, 252, 248), sat = -0.1, con = 0.1, cl = rgb(166, 176, 180), cov = 0.84 },
 	hall = { t = 18.7, b = 1.5, amb = rgb(60, 60, 86), out = rgb(120, 118, 158), e = 0.06, air = rgb(92, 84, 116), decay = rgb(64, 50, 86), den = 0.3, haze = 1.7, tint = rgb(248, 242, 255), sat = -0.1, con = 0.13, cl = rgb(150, 132, 160), cov = 0.62 },
 	lobby = { t = 17.72, b = 2.4, amb = rgb(74, 70, 104), out = rgb(112, 104, 140), e = 0.1, air = rgb(190, 170, 196), decay = rgb(120, 90, 130), den = 0.34, haze = 2.2, tint = rgb(255, 240, 236), sat = 0, con = 0.06, cl = rgb(200, 180, 206), cov = 0.7 },
 	proving = { t = 15.9, b = 2.6, amb = rgb(96, 98, 118), out = rgb(140, 140, 158), e = 0.05, air = rgb(176, 184, 204), decay = rgb(120, 126, 160), den = 0.22, haze = 1.3, tint = rgb(250, 248, 246), sat = -0.04, con = 0.08, cl = rgb(190, 192, 206), cov = 0.7 },
@@ -198,9 +198,9 @@ local haze = {}
 do
 	local N = 60
 	local rows = { { 2850, -30, 51.2, 0.05 } }
-	for k = 1, 17 do -- thin enough that no step between two of them can be seen
+	for k = 1, 17 do -- each a little thinner than the one below
 		local a = k / 18
-		table.insert(rows, { 2850 + k, 28 + 23 * k, 51 + 23 * k, 0.05 + 0.95 * a * a * (3 - 2 * a) ^ 0.5 / 1 })
+		table.insert(rows, { 2850, 28 + 23 * k, 51 + 23 * k, 0.05 + 0.95 * a * a * (3 - 2 * a) ^ 0.5 / 1 })
 	end
 	for _, b in rows do
 		for i = 1, N do
@@ -208,7 +208,7 @@ do
 			p.Name = "Haze"
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 			p.Material, p.Transparency = Enum.Material.Neon, b[4]
-			p.Size = Vector3.new(2 * b[1] * math.tan(math.pi / N) + 1, b[3] - b[2], 1)
+			p.Size = Vector3.new(2 * b[1] * math.tan(math.pi / N), b[3] - b[2], 0.05)
 			haze[p] = CFrame.Angles(0, i / N * 2 * math.pi, 0) * CFrame.new(0, (b[2] + b[3]) / 2, -b[1])
 			p.CFrame = haze[p]
 			p.Parent = bin
@@ -262,6 +262,7 @@ local function light(dt)
 	local overcast = place == "hub" or place == "cliff"
 	if overcast ~= bridgeGone then
 		hideBridge(overcast)
+		workspace.GlobalWind = if overcast then Vector3.new(9, 0, 4) else Vector3.zero -- the clouds drift
 	end
 	local L = lookFor(place)
 	if not cur or inHall() ~= was then -- no slow fade between places

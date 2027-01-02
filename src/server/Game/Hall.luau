@@ -54,15 +54,6 @@ function Hall.start()
 	f.Name = "Folk"
 	f.Parent = workspace:WaitForChild("Hall")
 	Hall.folder = f
-	for _, place in if inHub then { workspace.Hall, workspace:FindFirstChild("Showcase") } else {} do -- it stands on the horizon of the new hub
-		for _, d in place:GetDescendants() do
-			if d:IsA("BasePart") or d:IsA("Decal") then
-				d.Transparency = 1
-			elseif d:IsA("Light") or d:IsA("ParticleEmitter") or d:IsA("Beam") then
-				d.Enabled = false
-			end
-		end
-	end
 	for id, d in D.Folk do
 		if inHub and D.Hub.folk[id] then
 			continue
@@ -72,11 +63,6 @@ function Hall.start()
 	end
 	if inHub then
 		game:GetService("ServerStorage").HubRooms.Parent = workspace
-	end
-	for id, q in if inHub then D.Hub.folk else {} do
-		local d = D.Folk[id]
-		local root = person(id, d, D.Hub.origin + q.pos, q.yaw, f)
-		station(id, q.pos + root.CFrame.LookVector * 1.5 + Vector3.new(0, 3, 0), "Speak with " .. d.name, d.title, D.Hub.origin)
 	end
 	for id, s in D.Stations do
 		local places = inHub and D.Hub.stations[id]
@@ -119,9 +105,23 @@ function Hall.start()
 		m:AddTag("Rig")
 		station(q.id, bed.Position + bed.CFrame.LookVector * 6 + Vector3.new(0, 3, 0) - O, "Look at the sleeper", "")
 	end
-	for _, q in D.Hall.dummies do
+	for _, q in if inHub then {} else D.Hall.dummies do
 		local e = Ctx.Foes_.spawn("Dummy", O + Vector3.new(q[1], 0, q[2]), { yaw = math.rad(q[3]) })
 		e.root.Anchored = true
+	end
+	for _, place in if inHub then { workspace.Hall, workspace:FindFirstChild("Showcase") } else {} do -- it stands on the horizon of the new hub
+		for _, d in place:GetDescendants() do
+			if d:IsA("BasePart") or d:IsA("Decal") then
+				d.Transparency = 1
+			elseif d:IsA("Light") or d:IsA("ParticleEmitter") or d:IsA("Beam") then
+				d.Enabled = false
+			end
+		end
+	end
+	for id, q in if inHub then D.Hub.folk else {} do
+		local d = D.Folk[id]
+		local root = person(id, d, D.Hub.origin + q.pos, q.yaw, f)
+		station(id, q.pos + root.CFrame.LookVector * 1.5 + Vector3.new(0, 3, 0), "Speak with " .. d.name, d.title, D.Hub.origin)
 	end
 end
 

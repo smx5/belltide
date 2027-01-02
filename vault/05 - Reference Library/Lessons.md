@@ -107,3 +107,7 @@
 - **Mirror on water (`Reflectance`) shows the blue sky box, not our grey sky.** For a dark pond: nearly black, 0.07, and let a lantern shine on it.
 - **A wide fire is five small flames side by side**, not one big one. One light is enough for all of them.
 - Long grass hides paths and edges. Leave trodden ground where the eye should go.
+- **Terrain Slate and Rock look like snow or puddles in flat daylight.** For bare patches in grass take Ground.
+- **Cloud cover 0.74 shows a cheerful blue sky, 0.84 to 0.86 stays grey and still has shapes.** Clouds only drift when `GlobalWind` is set.
+- A red carpet in cold light turns pink. Paint it much darker than it should look.
+- A straight wall top makes an open box of a yard. Take stones off the same wall in the script (`worn_wall`) instead of modelling a second one.

@@ -28,6 +28,9 @@ Worst first. Evidence in [[Audit v7]].
 - Falling stars (`V.comet`) come down with a hard pale beam behind them.
 - New hub at the lowest phone setting, triangles drawn: round hall 528,000, cliff 375,000, throne room 271,000, library 213,000, dining hall 440,000, cellar 294,000, garden 456,000. The garden and the dining hall are the heaviest: look at them first if a phone is slow. Four characters are about 100,000 of that and the far island about 150,000, because the place does not stream. Ferns cost 640 each. To save first: characters, streaming, ferns. Not seen on a real phone.
 - At low graphics settings the haze on the horizon is not drawn (a hard blue line between sea and clouds) and the lantern makes the player's own back much too bright. Both also on the island.
+- **Before publishing:** the land of the new hub is written into the place's own terrain. Until the new hub replaces the old one, players would get a bare island far east of today's Hall. Finish the hub or clear that land first.
+- New hub: the fallen wall of the dining hall is closed by an invisible wall. Close it with rubble high enough to see why.
+- New hub: Rowan's bed, Maren and the training dummies have no place yet. In the walk-in they are left out or hidden.
 
 ## Our own mechanics
 Things that are ours and not Nightreign's. The rule is to follow Nightreign, so the owner decides which stay. Source: the verdicts in [[Nightreign Mechanics - Combat]].
