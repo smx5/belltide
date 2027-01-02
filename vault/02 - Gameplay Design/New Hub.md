@@ -84,3 +84,18 @@ Take all of this as the measure for ours. The table, the figures, the signs, the
 They want to see how the end result will look before the rest is built. So: one real view, from where players appear, built completely in final quality in the game. That picture goes on the board and waits for a yes. Only then is the style used for the other rooms.
 
 **Built for this (2027-01-01):** the round hall, 112 across and 84 high, doors 28 high, two floors of arches, a tree through the broken dome, small bell, four characters, and the view to the cliff. The owner's answer, same day: "I agree with you with what still needs fixed… let's fix the things now, then continue." To fix: too clean and bright, spiky grass, flat black upper arches.
+
+## Round hall: the nine changes (2027-01-01)
+From the manager's sheet `reference-local/review/round-hall-what-to-change.png` (private). Sizes are estimates, judge by eye. 1 to 3 first.
+1. **Floor**, mostly the front half: broken wood, cracked tiles, dust, moss in the joints, some slabs sunk or tilted. The walking line stays flat. *Soot and dirt are made, not in the place yet.*
+2. **Plants**: none in the open floor. Leafy bushes, tall weeds, a few pale flowers, thick at the foot of walls and columns and under the hole in the roof. *Softer grass and fern are in, still too much in the open.*
+3. **Upper arches**: back wall in faint blue light about 10 behind the rail, roots or cloth over it. *Back wall, rafters and light are in, some of it is orange. Roots or cloth missing.*
+4. **Walls**: dark wet streaks, moss on the lowest 6 to 8, one or two bays crumbled into a slope of blocks. *Stains and small heaps are in.*
+5. **Left passage**: orange light down to about a third. Candles in groups of three to five at the foot of columns.
+6. **Niches**: a worn figure of our own in two or three, the others broken open, no flat panels.
+7. **Banners** in about every third bay, from the upper floor, faded blue and old gold, uneven ends. *In, but dark red.*
+8. **Table**: rough broken edge, a few heavy chairs, one tipped over.
+9. **Characters**: soft light only. The fire is the brightest thing inside, the way out the brightest behind it.
+
+Overall a step darker, blue grey haze between near and far. Then the new picture beside the sheet, 1 to 9 checked by the lead, then the art director. Keep the triangles in mind: about 480,000 now, to be halved.
+Throne room after this (still HD-E): dark nave, worn red carpet, plants on both sides, broken steps up to the torn end wall, daylight behind it.
