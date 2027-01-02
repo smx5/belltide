@@ -3,6 +3,7 @@ local RS = game:GetService("ReplicatedStorage")
 local Ctx = require(script.Parent.Ctx)
 local D = Ctx.D
 local O = D.Hall.origin
+local inHub = D.Hub.walk and game:GetService("RunService"):IsStudio()
 local Hall = {}
 Ctx.Hall = Hall
 
@@ -56,6 +57,10 @@ function Hall.start()
 	for id, d in D.Folk do
 		local root = person(id, d, O + d.pos, d.yaw, f)
 		station(id, d.pos + root.CFrame.LookVector * 1.5 + Vector3.new(0, 3, 0), "Speak with " .. d.name, d.title)
+	end
+	local rooms = game:GetService("ServerStorage"):FindFirstChild("HubRooms")
+	if inHub and rooms then
+		rooms.Parent = workspace
 	end
 	local hub = workspace:FindFirstChild("HubRooms")
 	for id, q in if hub then D.Hub.heroes else {} do
@@ -114,6 +119,9 @@ function Hall.arrive(p)
 	if not p.seenGate then -- the first time, you come in through the gate and see all of it
 		p.seenGate = true
 		cf = CFrame.new(O + Vector3.new(math.random(-20, 20) / 10, 0.4, 91 + math.random(-2, 2)))
+	end
+	if inHub then
+		cf = CFrame.lookAt(D.Hub.origin + Vector3.new(13, 0.4, 36), D.Hub.origin + Vector3.new(-3, 0.4, -30))
 	end
 	local woke = p.woke
 	p.woke = nil

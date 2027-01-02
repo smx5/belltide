@@ -305,6 +305,11 @@ local function north()
 	for i = 0, 17 do
 		piece("Tuft", CF((i * 7.3) % 26 - 13, if i < 7 then 5 else 7.5, if i < 7 then -158 - i else -172 - i * 1.3) * CFrame.Angles(0, i, 0), 1.1 + i % 3 * 0.3)
 	end
+	for k = -1, 1, 2 do -- as far as you can walk until the cliff is built
+		unseen(V3(26, 60, 4), CF(22 * k, 30, -169))
+		unseen(V3(2, 60, 76), CF(30 * k, 34, -208))
+	end
+	unseen(V3(62, 60, 2), CF(0, 34, -244))
 	light(0, 24, -184, 110, 3, SKY)
 	light(0, 14, -98, 44, 1.2, SKY)
 	shaft(V3(6, 44, -176), V3(-2, 4, -100), 14, 26, 0.74)
