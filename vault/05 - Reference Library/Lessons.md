@@ -90,3 +90,6 @@
 - Big stone places: build a kit of bays in Blender (`tools/models/stonework.py` has the stones, arches, leaves and the baking) and repeat it round the room. A new mesh is invisible in Studio until it has loaded, so wait before judging.
 - Light for a dark room: set the shade so black stays just readable, one warm fire, one cold light from the opening, and the way out as the brightest place.
 - **Dark squares in a wall = stones turned inside out.** Roblox does not draw the back of a face, Blender does, so the Blender picture looks fine. `Pile.hexa` in `stonework.py` now turns them by itself. For shapes made another way, count closed pieces with a negative volume before uploading.
+- **Grass that turns black:** give every blade a second skin for its back and let all normals point up. Dark, strong green in the picture, because light from above washes it out. Two bends per blade are enough, no shadows.
+- Dirt belongs in the colour that is baked: big soft stains, soot by the fire, earth along the walls. Floors need more of it than walls. Used: `blender-models`, `improve-loop`.
+- Save the pictures in a kit as JPEG: 25 MB became 8, the upload takes 20 at most.

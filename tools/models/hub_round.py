@@ -323,6 +323,10 @@ for o in gear: # damp and dirt in big soft stains, only on stone
     if o.name in ("Door", "Blind", "Gallery", "Pier", "Rib", "RibCut", "Web", "WebTorn", "Floor", "Table", "Walk", "WalkFloor", "Steps", "Slabs", "Breach", "Loft", "Rubble"):
         nt = o.data.materials[0].node_tree; N_ = nt.nodes.new; co, no, ra, mx = N_("ShaderNodeTexCoord"), N_("ShaderNodeTexNoise"), N_("ShaderNodeValToRGB"), N_("ShaderNodeMixRGB"); b = nt.nodes["Principled BSDF"].inputs["Base Color"]; no.inputs["Scale"].default_value, no.inputs["Detail"].default_value = .11, 5; ra.color_ramp.elements[0].position, ra.color_ramp.elements[1].position = .44, .66; ra.color_ramp.elements[1].color = (.72, .72, .72, 1)
         src = b.links[0].from_socket; L_ = nt.links.new; L_(co.outputs["Object"], no.inputs["Vector"]); L_(no.outputs[0], ra.inputs[0]); L_(ra.outputs[0], mx.inputs[0]); L_(src, mx.inputs[1]); mx.inputs[2].default_value = (*lin("1f2820"), 1); L_(mx.outputs[0], b)
+        if o.name == "Floor": # soot round the fire, earth along the wall. Steps are distance from the table / 60
+            ln, dv, rr, mu = N_("ShaderNodeVectorMath"), N_("ShaderNodeMath"), N_("ShaderNodeValToRGB"), N_("ShaderNodeMixRGB"); ln.operation, dv.operation, mu.blend_type = "LENGTH", "DIVIDE", "MULTIPLY"; dv.inputs[1].default_value, mu.inputs[0].default_value = 60, 1; e = rr.color_ramp.elements; e[0].position, e[1].position = .2, .96; e[0].color, e[1].color = (.2, .19, .18, 1), (.36, .3, .22, 1)
+            for at, c in ((.34, (.5, .47, .43, 1)), (.5, (.72, .7, .66, 1)), (.78, (.66, .62, .55, 1))): e.new(at).color = c
+            L_(co.outputs["Object"], ln.inputs[0]); L_(ln.outputs["Value"], dv.inputs[0]); L_(dv.outputs[0], rr.inputs[0]); L_(mx.outputs[0], mu.inputs[1]); L_(rr.outputs[0], mu.inputs[2]); L_(mu.outputs[0], b)
 if "bake" in args: bake(gear, os.path.join(out, "round.glb"), .6)
 
 # pictures: the whole hall put together, at night, from the eyes of a player
