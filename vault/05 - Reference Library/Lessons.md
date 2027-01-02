@@ -104,3 +104,6 @@
 - **Something that glows inside glass is two meshes:** a clear shell of Glass and a smaller Neon core. One neon mesh turns into a white lamp when bright and a flat sticker when dark.
 - Terrain grass grows through floors. Under our own floors the ground must be slate, grass only outside.
 - Moving the player by script in Play needs the debug switch "fast" pressed twice first, or the check against cheating puts them back.
+- **Mirror on water (`Reflectance`) shows the blue sky box, not our grey sky.** For a dark pond: nearly black, 0.07, and let a lantern shine on it.
+- **A wide fire is five small flames side by side**, not one big one. One light is enough for all of them.
+- Long grass hides paths and edges. Leave trodden ground where the eye should go.

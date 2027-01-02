@@ -54,6 +54,15 @@ function Hall.start()
 	f.Name = "Folk"
 	f.Parent = workspace:WaitForChild("Hall")
 	Hall.folder = f
+	for _, place in if inHub then { workspace.Hall, workspace:FindFirstChild("Showcase") } else {} do -- it stands on the horizon of the new hub
+		for _, d in place:GetDescendants() do
+			if d:IsA("BasePart") or d:IsA("Decal") then
+				d.Transparency = 1
+			elseif d:IsA("Light") or d:IsA("ParticleEmitter") or d:IsA("Beam") then
+				d.Enabled = false
+			end
+		end
+	end
 	for id, d in D.Folk do
 		if inHub and D.Hub.folk[id] then
 			continue

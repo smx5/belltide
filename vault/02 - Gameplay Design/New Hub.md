@@ -93,11 +93,13 @@ They want to see how the end result will look before the rest is built. So: one 
 | North cliff | `hub_cliff.py`, `leaf.py` | gold tree, a run starts under it, the island across the water | yes |
 | Library | `hub_library.py` | three hanging rings, round window | yes, both floors |
 | Tobb's cellar | `hub_hearth.py` | everybody's dreams in bottles under a low vault | yes |
-| Dining hall | `hub_hearth.py` | a hearth as wide as a house at the end of one endless table | yes, not round the kettle on the south side |
+| Dining hall | `hub_hearth.py` | a hearth as wide as a house at the end of one endless table | yes, all the way round |
+| Garden | `hub_garden.py` | one pale tree bent over a dark round pond | yes, through the pond and the graves, not every corner |
 
 - The nine changes of the round hall are made: cracked and dirty floor, plants only at the walls, blue light and cloth in the upper arches, wet streaks, orange passage, worn figures and broken niches, blue and gold banners, table with chairs, soft light on the characters.
 - Start of a run: touch the tree, leaves close round the team, amber, wake above the island. Ready at the table takes you to the tree. A second touch steps back.
-- Library: open books on both tables show the page about the great foes. The stair in the east leads to a gallery on all sides but the north-east door. The bookcase in the south-west corner is where the secret passage will begin. The door to the lower hall, and the one from the dining hall to the garden, stay closed until those are built. Ilvane stands in the library, Tobb at his cart, Pell at the hearth. Ysolt and her board still need a place in the library.
+- Library: open books on both tables show the page about the great foes. The stair in the east leads to a gallery on all sides but the north-east door. The bookcase in the south-west corner is where the secret passage will begin. The door from the library to the lower hall stays closed until that is built. Ilvane stands in the library, Tobb at his cart, Pell at the hearth, Anneth in the garden. The chapel's side door into the garden comes with the chapel.
+- While you play in the new hub, today's Hall and the showcase are invisible (`Hall.start`), because they stood on the horizon. With the switch off nothing changes. Ysolt and her board still need a place in the library.
 - Winning the third time shows Rowan waking in the old Hall. In the new hub that scene is left out until the garden has its place for the bed.
 - Quiet music in the hub: `D.Hub.music`, three tracks to choose from (`hub1` to `hub3` in `Audio`). The owner decides by ear.
 - To look at it: Play in Studio starts in the new hub while `D.Hub.walk` is true. Players never see it. With false the old Hall comes back, tried.

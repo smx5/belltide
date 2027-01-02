@@ -67,7 +67,7 @@ local WAYS = { -- from, to, width, goes through rock, height
 	{ V3(-45, 0, 27), V3(-76, 0, 41), 14, false, 16 }, -- Way to the library
 	{ V3(-122, 0, 97), V3(-122, -2, 125), 10, false, 11 }, -- Library to Tobb
 	{ V3(-153, -2, 155.5), V3(-168, -2, 155.5), 10, false, 9 }, -- Tobb to dining hall
-	{ V3(-238, -2, 141.5), V3(-238, -4, 114), 12, false, 4 }, -- Dining hall to garden
+	{ V3(-238, -2, 141.5), V3(-238, -4, 114), 12, false, 9 }, -- Dining hall to garden
 	{ V3(-53, 0, -2), V3(-100, 3, -10), 14, false, 17 }, -- Way to the chapel
 	{ V3(-200, 3, -5), V3(-231, 3, -5), 12, false, 0.1 }, -- Chapel to garden, upper
 	{ V3(-225, 3, 1), V3(-225, -4, 10.5), 12, false, 0 }, -- Chapel to garden, steps
@@ -123,6 +123,13 @@ end
 for _, dye in { "Green", "Amber", "Violet", "Blue" } do
 	MID["Liquid" .. dye] = MID.Liquid
 end
+for name, q in { -- the garden, tools/models/hub_garden.py
+	PaleTree = { 7.431, 0.913, 9.86 }, PaleLeaves = { 8.207, 0.726, 12.505 }, PondRim = { -0.181, -0.162, -0.815 }, Pads = { -1.039, 0.366, 0.343 }, GraveRound = { 0.006, -2.677, 1.997 },
+	GraveTall = { 0.011, 0.044, 3.057 }, GraveBroken = { 0.045, -2.492, 0.993 }, GraveTomb = { 0.077, 0.05, 1.366 }, GravePillar = { 0.011, 0.03, 4.426 }, Lantern = { 0, 0, 3.25 },
+	GardenArch = { 0, 0, 7.831 }, GardenArchTorn = { 0, 0, 7.319 }, GardenWall = { 0.244, -0.2, 14.995 }, GardenDoor = { 0.006, 0.939, 16 }, GardenPath = { 1.467, 15.507, -0.131 },
+} do
+	MID[name] = q
+end
 for name, q in { -- the cliff, tools/models/hub_cliff.py
 	GoldTree = { -6.701, -6.359, 32.932 }, GoldLeavesW = { -31.331, -4.65, 47.951 }, GoldLeavesE = { 23.652, -8.856, 51.186 }, GoldFall = { 0.122, 0.6, 0.094 }, TreeRing = { -0.004, -7.729, -0.283 },
 	Marker = { 0.009, 0, 1.679 }, Parapet = { 1.462, -1.923, 2.213 }, Buttress = { 0, 5.681, 22.582 }, Crag = { 0.637, -0.92, 2.118 },
@@ -130,6 +137,7 @@ for name, q in { -- the cliff, tools/models/hub_cliff.py
 	MID[name] = q
 end
 local LOOK = {
+	PaleTree = M.Wood, PaleLeaves = M.Fabric, Pads = M.Fabric,
 	GoldTree = M.Wood, GoldLeavesW = M.Fabric, GoldLeavesE = M.Fabric, GoldFall = M.Fabric,
 	Ivy = M.Fabric, Crown = M.Fabric, Sward = M.Fabric, Fern = M.Fabric, Weed = M.Fabric, Bush = M.Fabric, Banner = M.Fabric, Drape = M.Fabric,
 	TreeLeaves = M.Fabric, LongCarpet = M.Fabric, Tree = M.Wood, Grip = M.Wood, AisleRoof = M.Wood,
@@ -142,7 +150,7 @@ LOOK.Stacks, LOOK.Spill, LOOK.Rug = M.Fabric, M.Fabric, M.Fabric
 for name, look in { Cart = M.Wood, Canopy = M.Fabric, Hangers = M.Wood, Dreams = M.SmoothPlastic, Logs = M.Wood, Wares = M.Wood, Casks = M.Wood, Ceiling = M.Wood, CeilingTorn = M.Wood, LongTable = M.Wood, LongBench = M.Wood, WheelLamp = M.Wood, Kettle = M.Metal, Rack = M.Wood } do
 	LOOK[name] = look
 end
-local THIN = { Canopy = true, Rug = true, Painting = true, Case = true, CaseWorn = true, CaseHigh = true, Ivy = true, Crown = true, Banner = true, Drape = true, TreeLeaves = true, LongCarpet = true, Weed = true, GoldLeavesW = true, GoldLeavesE = true, GoldFall = true } -- one skin, seen from both sides
+local THIN = { PaleLeaves = true, Canopy = true, Rug = true, Painting = true, Case = true, CaseWorn = true, CaseHigh = true, Ivy = true, Crown = true, Banner = true, Drape = true, TreeLeaves = true, LongCarpet = true, Weed = true, GoldLeavesW = true, GoldLeavesE = true, GoldFall = true } -- one skin, seen from both sides
 local SHADE = {} -- only what stands free throws a shadow, walls and plants would cost twice
 for _, name in { "Table", "Beams", "Roots", "Pier", "Web", "WebTorn", "Banner", "Chair", "Figure", "FigureBroken", "SmallBell" } do
 	SHADE[name] = true
@@ -150,12 +158,12 @@ end
 for _, name in { "Arcade", "ArcadeTorn", "Column", "Vault", "VaultTorn", "EndWall", "Throne", "Grip", "Tree", "TreeLeaves", "FallenColumn", "Bench", "GoldTree", "GoldLeavesW", "GoldLeavesE", "Marker", "Parapet", "Buttress", "Crag" } do
 	SHADE[name] = true
 end
-for _, name in { "Deck", "Rail", "Post", "Truss", "Roof", "RoofTorn", "WestWall", "Stair", "Desk", "Stacks", "Tides", "CellarPost", "CellarRib", "Cart", "GreatArch", "HallBroken", "HallWindow", "Ceiling", "CeilingTorn", "LongTable", "LongBench", "WheelLamp", "Hearth" } do
+for _, name in { "Deck", "Rail", "Post", "Truss", "Roof", "RoofTorn", "WestWall", "Stair", "Desk", "Stacks", "Tides", "CellarPost", "CellarRib", "Cart", "GreatArch", "HallBroken", "HallWindow", "Ceiling", "CeilingTorn", "LongTable", "LongBench", "WheelLamp", "Hearth", "PaleTree", "PaleLeaves", "GardenArch", "GardenArchTorn", "GraveTall", "GravePillar", "GraveTomb" } do
 	SHADE[name] = true
 end
 local function piece(name, cf, scale)
 	local m
-	for _, kit in { "RoundKit", "ThroneKit", "CliffKit", "LibraryKit", "HearthKit" } do
+	for _, kit in { "RoundKit", "ThroneKit", "CliffKit", "LibraryKit", "HearthKit", "GardenKit" } do
 		m = m or script.Parent[kit]:FindFirstChild(name)
 	end
 	m = m:Clone()
@@ -588,7 +596,7 @@ local function cellar()
 				end
 			end
 			local p = (cf * CF(0, -6, 0)).Position
-			light(p.X, p.Y, p.Z, 15, 0.7, color:Lerp(Color3.new(1, 1, 1), 0.3))
+			light(p.X, p.Y, p.Z, 19, 1, color:Lerp(Color3.new(1, 1, 1), 0.35))
 		end
 	end
 	local lamp = at(8, 6, 7.4).Position
@@ -649,7 +657,7 @@ local function dining()
 	unseen(V3(100, 40, 2), at(0, 30, 19))
 	unseen(V3(26, 34, 2), at(-37.5, -30, 17))
 	unseen(V3(66, 34, 2), at(17.5, -30, 17))
-	shut(at(-20, -31.6))
+	narrow(CF(-238, -2, 139.6), 3, 2)
 	for _, q in { { -12, 0, 0 }, { 18, 1, -3 } } do
 		piece("LongTable", at(q[1], q[2], 0, q[3]))
 		unseen(V3(26, 3.8, 6.2), at(q[1], q[2], 1.9, q[3]))
@@ -713,6 +721,84 @@ local function dining()
 	shaft(at(-16, 40, 34).Position, at(-22, 8, 0).Position, 14, 26, 0.82)
 	mist(at(-10, 4, 3).Position, V3(70, 5, 44), 5)
 	narrow(CF(-152.6, -2, 155.5) * CFrame.Angles(0, math.pi / 2, 0), 2, 0)
+end
+-- the garden: still water, one pale tree looking into it, and those nobody comes to visit
+local function garden()
+	folder("Garden")
+	local function at(x, z, y, turn)
+		return CF(-245 + x, -4 + (y or 0), 62 + z) * CFrame.Angles(0, R(turn or 0), 0)
+	end
+	for i = 0, 4 do
+		piece(if i == 2 then "GardenDoor" else "GardenWall", at(53 - 23 * i, 52, 0, 180))
+		piece("GardenWall", at(46, 40.5 - 23 * i, 0, -90))
+	end
+	for i = 0, 1 do
+		piece("GardenWall", at(34.5 - 23 * i, -52))
+	end
+	part(V3(24, 34, 1), at(30, 55.6, 16), NIGHT, "Dark")
+	for k = -1, 1, 2 do
+		unseen(V3(if k > 0 then 36 else 50, 60, 2), at(if k > 0 then 29.4 else -22.4, 53, 30))
+	end
+	unseen(V3(94, 60, 2), at(0, -53, 30))
+	unseen(V3(2, 60, 106), at(47, 0, 30))
+	unseen(V3(2, 60, 106), at(-47, 0, 30))
+	for _, q in { { -46, 36, 82 }, { -47, 10, 94 }, { -45, -24, 86 }, { -32, -51, 8 }, { -10, -52, -4 } } do
+		piece("Parapet", at(q[1], q[2], 0, q[3]))
+	end
+	for _, q in { { -46, -44, 30, 1.1 }, { -48, -8, 120, 0.9 }, { -45, 50, 200, 0.8 } } do
+		piece("Crag", at(q[1], q[2], 0, q[3]), q[4])
+	end
+	-- the pond
+	disc(-252, -6.6, 58, 16.5, 0.6, Color3.fromRGB(18, 24, 22), "Under")
+	local water = disc(-252, -4.5, 58, 15.3, 0.1, Color3.fromRGB(13, 20, 20), "Water")
+	water.Transparency, water.Reflectance, water.CanCollide, water.CastShadow = 0.15, 0.07, false, false
+	piece("PondRim", at(-7, -4))
+	piece("Pads", at(-7, -4, -0.42))
+	for _, name in { "PaleTree", "PaleLeaves" } do
+		piece(name, at(-29, -5, 0, 4), 1.25)
+	end
+	unseen(V3(5, 14, 5), at(-30.5, -5, 7))
+	piece("GardenPath", at(7, 50, 0.1))
+	for _, q in { { "GardenArch", -16, 22 }, { "GardenArchTorn", 16, 22 } } do
+		piece(q[1], at(q[2], q[3]))
+		for k = -1, 1 do
+			unseen(V3(2.8, 8, 2.8), at(q[2] + 12.8 * k, q[3], 4))
+		end
+	end
+	for _, q in {
+		{ "GraveRound", 25, 8, 8 }, { "GraveTall", 34, 6, -6 }, { "GraveBroken", 22, -5, 3 }, { "GravePillar", 36, -8, -12 }, { "GraveRound", 27, -16, 10 },
+		{ "GraveTomb", 37, -22, -4 }, { "GraveTall", 20, -28, 15 }, { "GraveRound", 31, -32, -9 }, { "GraveBroken", 24, -42, 6 }, { "GraveTall", 38, -40, -14 },
+		{ "GraveTomb", -36, 18, 14 }, { "GraveRound", -40, 31, -10 }, { "GraveTall", -30, 33, 7 }, { "GraveRound", -36, -30, 18 }, { "GravePillar", -24, -38, 5 }, { "GraveTall", 36, 30, -5 }, { "GraveRound", 27, 36, 12 },
+	} do
+		piece(q[1], at(q[2], q[3], 0, q[4]))
+		if q[1] == "GraveTomb" then
+			unseen(V3(5.4, 4, 9.6), at(q[2], q[3], 1.8, q[4]))
+		else
+			unseen(V3(3.4, 6, 1.6), at(q[2], q[3], 3, q[4]))
+		end
+	end
+	for _, q in { { 12, 9 }, { 14, -15 }, { -23, 14 }, { -16, -24 }, { 31, -1 }, { 19, 40 }, { -34, 27 } } do
+		piece("Lantern", at(q[1], q[2], 0, q[1] * 9))
+		unseen(V3(2, 7, 2), at(q[1], q[2], 3.4))
+		fire(at(q[1], q[2], 3.7).Position, 0.75, 20, 0.9)
+	end
+	local rng = Random.new(53)
+	local function grow(x, z, k)
+		local wild = { "Bush", "Weed", "Weed", "Fern", "Sward" }
+		piece(wild[rng:NextInteger(1, #wild)], at(x + rng:NextNumber(-2, 2), z + rng:NextNumber(-1.5, 1.5), 0, rng:NextNumber(0, 360)), rng:NextNumber(0.8, 1.4) * (k or 1))
+	end
+	for i = -42, 42, 7 do
+		grow(42, i)
+		grow(-42, i)
+		grow(i, -48)
+		if math.abs(i - 7) > 7 then
+			grow(i, 47)
+		end
+	end
+	for _, q in { { -24, -18 }, { 10, 4 }, { -5, 15 }, { 4, -19 }, { -33, 4 }, { 17, 24 }, { -4, 24 }, { 29, -25 }, { 24, 14 } } do
+		grow(q[1], q[2], 0.8)
+	end
+	mist(at(-4, -2, 1.5).Position, V3(80, 2, 80), 7)
 end
 local function library()
 	folder("Library")
@@ -942,7 +1028,12 @@ local n = math.noise
 local function road(z)
 	return -12 - (z - 246) * 0.27
 end
-local function glade(x, z) -- how far outside the open ground under the tree, or beside the way to it
+local function glade(x, z) -- below 0 where the ground is trodden: under the gold tree and on the way to it, in the garden on the path, round the pond and in patches
+	if z > 0 then
+		local pond = math.sqrt((x + 252) ^ 2 + (z - 58) ^ 2) - 23
+		local way = if z > 76 then math.abs(x + 236) - 7 else 1
+		return math.min(pond, way, 1 - 9 * n(x / 13, z / 13, 21))
+	end
 	local out = math.sqrt((x - HUB.tree.X) ^ 2 + (z - HUB.tree.Z) ^ 2) - 40
 	return if z > HUB.tree.Z then math.min(out, math.abs(x) - 9) else out
 end
@@ -952,7 +1043,7 @@ local function height(x, z) -- also whether a floor of ours lies there
 		local dx, dz = math.abs(x - r[2]) - r[4] / 2, math.abs(z - r[3]) - r[5] / 2
 		local d, over = math.max(dx, dz), HIDDEN[r[1]]
 		if d < 3 and over ~= true then
-			pad, floor = r[6] - 4, r[1] ~= "Garden" and r[1] ~= "North cliff"
+			pad, floor = r[6] - 4, r[1] ~= "North cliff"
 		end
 		if over ~= true then
 			local w = 1 / (math.sqrt(math.max(dx, 0) ^ 2 + math.max(dz, 0) ^ 2) + 2) ^ 3
@@ -980,6 +1071,9 @@ local function height(x, z) -- also whether a floor of ours lies there
 			h, floor = math.min(h, a.Y + (b.Y - a.Y) * t - 4), floor or p[5] > 5
 		end
 	end
+	if math.abs(x + 245) < 52 and math.abs(z - 62) < 52 then -- open ground too, hollow under the pond
+		h, floor = if (x + 252) ^ 2 + (z - 58) ^ 2 < 15 ^ 2 then -10 else -6 + 0.5 * n(x / 16, z / 16, 9), false
+	end
 	local a = math.atan2(z, x)
 	local reach = (math.abs(x) / 330) ^ 2.6 + (math.abs(z) / (if z < 0 then 334 else 392)) ^ 2.6
 	local r = math.sqrt(x * x + z * z)
@@ -992,7 +1086,7 @@ end
 local function land()
 	local T = workspace.Terrain
 	local Y0, NY = -80, 27
-	for _, area in { { -5, 4, -5, -3 }, { -4, -2, 0, 3 } } do -- the cliff and the west, the rest is not built yet
+	for _, area in { { -5, 4, -5, -3 }, { -5, -2, -1, 3 } } do -- the cliff and the west, the rest is not built yet
 		for at = 0, (area[2] - area[1] + 1) * (area[4] - area[3] + 1) - 1 do
 			local bx, bz = area[1] + at // (area[4] - area[3] + 1), area[3] + at % (area[4] - area[3] + 1)
 			local X0, Z0 = bx * 80, bz * 80
@@ -1009,7 +1103,7 @@ local function land()
 					for k = 1, 20 do
 						local f = math.clamp((cols[k] - y) / 4 + 0.5, 0, 1)
 						local sea = y > -68 and y < -56
-						mats[i][j][k] = if f > 0 then (if not bare[k] and cols[k] > (if Z0 < 0 then 5 else -30) and cols[k] - y < 6 then (if glade(X0 + i * 4 - 2, Z0 + k * 4 - 2) < 0 then M.LeafyGrass else M.Grass) else M.Slate) elseif sea then M.Water else M.Air
+						mats[i][j][k] = if f > 0 then (if not bare[k] and cols[k] > (if Z0 < -160 then 5 else -30) and cols[k] - y < 6 then (if glade(X0 + i * 4 - 2, Z0 + k * 4 - 2) < 0 then M.LeafyGrass else M.Grass) else M.Slate) elseif sea then M.Water else M.Air
 						occ[i][j][k] = if f > 0 then f elseif sea then 1 else 0
 					end
 				end
@@ -1049,6 +1143,7 @@ function G.build(what)
 	library()
 	cellar()
 	dining()
+	garden()
 	north()
 	root.Parent = script.Parent
 	if what ~= "noland" then
