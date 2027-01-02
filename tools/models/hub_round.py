@@ -168,7 +168,7 @@ def walk(): # one length of a passage, along +Y
             m = 4; cut = [0] + [L * (k + (.5 if i % 2 else 0) + R(-.15, .15)) / m for k in range(1, m)] + [L]; n = Vector((z1 - z0, x0 - x1)).normalized() * 1.6
             for a, b in zip(cut, cut[1:]):
                 o = R(-.14, .1); e = .05; P = [(x0 + o, z0 + e), (x0 + n.x, z0 + n.y), (x1 + n.x, z1 + n.y), (x1 + o, z1 - e)]
-                c = [(sd * x, y, z) for y in (a + e, b - e) for x, z in P]; g.hexa(c[:4][::-1] + c[4:][::-1] if sd < 0 else c)
+                c = [(sd * x, y, z) for y in (a + e, b - e) for x, z in P]; g.hexa(c)
             g.v += [(sd * (x + n.x * .5), y, z + n.y * .5) for y in (0, L) for x, z in ((x0, z0), (x1, z1))]; k = len(g.v); g.f.append((k - 4, k - 3, k - 1, k - 2) if sd > 0 else (k - 2, k - 1, k - 3, k - 4))
     return g
 def flags_(w, l, z=lambda y: 0, gap=.05): # worn slabs in rows along +Y

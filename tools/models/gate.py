@@ -45,7 +45,6 @@ gate = build("Gate", g.v, g.f, stone, .13)
 # ivy: stems climb the stone, leaves sit on them like tiles and hang from every ledge
 bpy.context.view_layer.update(); leaves = Leaves(); leaf = leaves.leaf
 def climb(x, y, z, goal, steps, spread, dens, side):
-    """A strand from a point on the front or back towards goal (x, z). It feels for the stone at every step."""
     p = Vector((x, z))
     for i in range(steps):
         t = i / steps; p += (Vector(goal) - p) / (steps - i) + Vector((R(-.35, .35), R(-.2, .2)))

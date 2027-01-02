@@ -26,6 +26,8 @@ def build(name, vs, fs, tint, bevel=0): # tint(centre, normal, number of the loo
 class Pile:
     def __init__(s): s.v, s.f = [], []
     def hexa(s, c): # 8 corners: four below, four above, both the same way round
+        a, b, d, up = (Vector(c[i]) for i in (0, 1, 3, 4))
+        if (b - a).cross(d - a).dot(up - a) < 0: c = c[3::-1] + c[:3:-1]
         n = len(s.v); s.v += [tuple(p) for p in c]; s.f += [tuple(n + i for i in q) for q in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))]
     def block(s, x0, x1, y0, y1, z0, z1, j=.1, lean=0):
         j = min(j, (z1 - z0) * .2); s.hexa([(x + R(-j, j) * .6, y + R(-j, j), z + R(-j, j) * .5) for z in (z0, z1) for x, y in ((x0, y0 + (lean if z == z1 else 0)), (x1, y0 + (lean if z == z1 else 0)), (x1, y1), (x0, y1))])
