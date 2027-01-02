@@ -1551,7 +1551,7 @@ RunService.PreRender:Connect(function(dt)
 		local m = state:GetAttribute("Music") or "menu"
 		local st = state:GetAttribute("Stage") or 0
 		if me:GetAttribute("Hall") or me:GetAttribute("Test") then
-			m = "menu"
+			m = if me:GetAttribute("Hall") and workspace:FindFirstChild("HubRooms") then D.Hub.music else "menu"
 		end
 		if m:find("explore") and (st == 1 or st == 3) then
 			m = "tide"

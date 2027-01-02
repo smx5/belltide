@@ -369,7 +369,7 @@ local function throneRoom()
 			end
 			if i < 3 then
 				put("AisleRoof", 26 * sd, if sd > 0 then y else y + 17, 0, if sd > 0 then 0 else 180)
-				part(V3(1, 32, 17), at(49.5 * sd, y + 8.5, 16), NIGHT, "Dark")
+				part(V3(1, 32, 17), at(49.5 * sd, y + 8.5, 16), Color3.fromRGB(52, 60, 68), "Dark")
 			end
 		end
 		if i < 2 then
@@ -466,7 +466,7 @@ local function north()
 	unseen(V3(136, 60, 2), CF(0, 34, -318))
 	local tree = CF(HUB.tree)
 	for _, name in { "GoldTree", "GoldLeavesW", "GoldLeavesE", "GoldFall", "TreeRing" } do
-		piece(name, tree)
+		piece(name, tree * CF(0, if name == "GoldFall" then 0.2 else 0, 0))
 	end
 	unseen(V3(9, 30, 9), tree * CF(0, 15, 0))
 	for i = 0, 5 do
@@ -490,6 +490,12 @@ local function north()
 	end
 	for _, x in { -46, -28, 29, 46 } do
 		piece("Buttress", CF(x, 5, -172))
+	end
+	for k = -1, 1, 2 do -- the castle goes on to both sides of the ruin
+		piece("Aisle", CF(59 * k, 7, -184) * CFrame.Angles(0, math.pi, 0))
+		piece("AisleTorn", CF(76 * k, 7, -184) * CFrame.Angles(0, math.pi, 0))
+		piece("Buttress", CF(67.5 * k, 3, -182))
+		unseen(V3(36, 40, 6), CF(67 * k, 24, -181))
 	end
 	for _, q in { { -24, -186, 30 }, { 27, -188, 200 }, { 48, -196, 110 } } do
 		stand("Rubble", q[1], q[2], q[3], 1.2)
@@ -518,6 +524,10 @@ local n = math.noise
 local function road(z)
 	return -12 - (z - 246) * 0.27
 end
+local function glade(x, z) -- how far outside the open ground under the tree, or beside the way to it
+	local out = math.sqrt((x - HUB.tree.X) ^ 2 + (z - HUB.tree.Z) ^ 2) - 40
+	return if z > HUB.tree.Z then math.min(out, math.abs(x) - 9) else out
+end
 local function height(x, z)
 	local sum, all, pad = 0, 0, nil
 	for _, r in ROOMS do
@@ -542,7 +552,7 @@ local function height(x, z)
 	h = pad or h
 	local shelf = math.max(math.abs(x) - 78, math.abs(z + 262) - 78)
 	if shelf < 0 then -- the cliff is open ground, flat enough to walk
-		h = 7 + math.min(1, -shelf / 20) * n(x / 22, z / 22, 9) * 0.9
+		h = 7 + math.clamp((glade(x, z) - 4) / 16, 0, 1) * math.min(1, -shelf / 20) * n(x / 22, z / 22, 9) * 0.9
 	end
 	for _, p in WAYS do
 		local a, b = p[1], p[2]
@@ -580,7 +590,7 @@ local function land()
 					for k = 1, 20 do
 						local f = math.clamp((cols[k] - y) / 4 + 0.5, 0, 1)
 						local sea = y > -68 and y < -56
-						mats[i][j][k] = if f > 0 then (if Z0 < -160 and cols[k] > 5 and cols[k] - y < 6 then M.Grass else M.Slate) elseif sea then M.Water else M.Air
+						mats[i][j][k] = if f > 0 then (if Z0 < -160 and cols[k] > 5 and cols[k] - y < 6 then (if glade(X0 + i * 4 - 2, Z0 + k * 4 - 2) < 0 then M.LeafyGrass else M.Grass) else M.Slate) elseif sea then M.Water else M.Air
 						occ[i][j][k] = if f > 0 then f elseif sea then 1 else 0
 					end
 				end

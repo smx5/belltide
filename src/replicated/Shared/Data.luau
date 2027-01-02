@@ -581,6 +581,7 @@ D.Hub = { -- the new hall, see vault New Hub
 	walk = true, -- Play in Studio starts there. Players never see it, false brings today's Hall back
 	origin = Vector3.new(1600, 60, 5200),
 	tree = Vector3.new(0, 9, -262), -- where a run starts
+	music = "hub1", -- hub1, hub2 or hub3 in Audio
 	stations = { -- where you can touch a thing, several places if it is big
 		Table = { Vector3.new(5, 3, 14), Vector3.new(14, 3, -4), Vector3.new(-13, 3, -7) },
 		Altar = { Vector3.new(-32.8, 3, 8.8) },

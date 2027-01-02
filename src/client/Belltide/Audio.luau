@@ -43,7 +43,8 @@ local SFX = { -- ids, volume, base pitch
 	tellArea = { { 9116418035 }, 0.6, 0.75 },
 	ready = { { 9119747163 }, 0.5, 2 },
 }
-local MUSIC = { -- id, volume. No "menu" track on purpose: the hall has only the sea and wind
+local MUSIC = { -- id, volume. No "menu" track on purpose: the old hall has only the sea and wind
+	hub1 = { 9044559513, 0.24 }, hub2 = { 1842456107, 0.24 }, hub3 = { 1837020589, 0.24 },
 	explore1 = { 78412222844913, 0.3 }, explore2 = { 111236456699695, 0.34 }, tide = { 86167344898101, 0.36 },
 	boss1 = { 93280557270748, 0.46 }, boss2 = { 9048706704, 0.5 }, final1 = { 1837435800, 0.55 }, final2 = { 1837460196, 0.55 },
 	dread = { 1842402327, 0.4 }, victory = { 1837435712, 0.5 }, defeat = { 135190078276534, 0.36 },

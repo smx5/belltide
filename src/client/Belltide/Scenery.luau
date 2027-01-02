@@ -27,6 +27,7 @@ local LOOK = {
 	-- inside: one fire, a few candles, and the dark between them. The numbers were matched to a picture, see tools/hubcheck.py
 	nave = { t = 18.7, b = 1.1, amb = rgb(38, 42, 54), out = rgb(70, 76, 104), e = 0.25, air = rgb(96, 100, 128), decay = rgb(60, 56, 84), den = 0.2, haze = 0.8, tint = rgb(255, 250, 244), sat = -0.04, con = 0.1, cl = rgb(150, 150, 184), cov = 0.62 },
 	hub = { t = 9.4, b = 0.9, amb = rgb(28, 37, 41), out = rgb(104, 118, 122), e = 0.04, air = rgb(84, 104, 118), decay = rgb(44, 58, 68), den = 0.46, haze = 2.4, tint = rgb(240, 252, 244), sat = -0.16, con = 0.14, cl = rgb(186, 194, 194), cov = 0.9 },
+	cliff = { t = 9.4, b = 1.7, amb = rgb(92, 100, 104), out = rgb(150, 158, 160), e = 0.14, air = rgb(152, 168, 174), decay = rgb(98, 112, 120), den = 0.4, haze = 2.4, tint = rgb(246, 252, 248), sat = -0.1, con = 0.1, cl = rgb(200, 206, 206), cov = 0.9 },
 	hall = { t = 18.7, b = 1.5, amb = rgb(60, 60, 86), out = rgb(120, 118, 158), e = 0.06, air = rgb(92, 84, 116), decay = rgb(64, 50, 86), den = 0.3, haze = 1.7, tint = rgb(248, 242, 255), sat = -0.1, con = 0.13, cl = rgb(150, 132, 160), cov = 0.62 },
 	lobby = { t = 17.72, b = 2.4, amb = rgb(74, 70, 104), out = rgb(112, 104, 140), e = 0.1, air = rgb(190, 170, 196), decay = rgb(120, 90, 130), den = 0.34, haze = 2.2, tint = rgb(255, 240, 236), sat = 0, con = 0.06, cl = rgb(200, 180, 206), cov = 0.7 },
 	proving = { t = 15.9, b = 2.6, amb = rgb(96, 98, 118), out = rgb(140, 140, 158), e = 0.05, air = rgb(176, 184, 204), decay = rgb(120, 126, 160), den = 0.22, haze = 1.3, tint = rgb(250, 248, 246), sat = -0.04, con = 0.08, cl = rgb(190, 192, 206), cov = 0.7 },
@@ -153,7 +154,7 @@ local function wanted()
 		local q = workspace.CurrentCamera.Focus.Position - D.Hall.origin -- where you are, not where the view hangs behind you
 		local x, z = math.abs(q.X), math.abs(q.Z)
 		if (q + D.Hall.origin - D.Hub.origin).Magnitude < 700 then
-			return "hub"
+			return if q.Z + D.Hall.origin.Z < D.Hub.origin.Z - 186 then "cliff" else "hub"
 		end
 		return if q.Y < 58 and (x * x + z * z < 57 * 57 or x < 84 and z < 24 or x < 11 and q.Z < 0 and z < 68) then "nave" else "hall"
 	elseif plr:GetAttribute("Test") then
@@ -215,7 +216,7 @@ do
 	end
 end
 local hazeAt
-local function horizon(col)
+local function horizon(col, overcast)
 	local eye = workspace.CurrentCamera.CFrame.Position
 	local hide = eye.Y > 330 and eye.Z < -8200 -- the spire has clouds of its own
 	local at = Vector3.new(eye.X, if hide then -2000 else 0, eye.Z)
@@ -232,23 +233,37 @@ local function horizon(col)
 	col = col:Lerp(Color3.new(grey, grey, grey), 0.5)
 	-- one side of the sky is always breaking open: gold where the sun is, gloom behind you
 	local sun = Lighting:GetSunDirection()
-	local low = math.clamp((sun.Y + 0.12) * 6, 0, 1)
+	local low = if overcast then 0 else math.clamp((sun.Y + 0.12) * 6, 0, 1)
 	local flat = Vector3.new(sun.X, 0, sun.Z).Unit
 	for p, c in haze do
 		local q = c.Position
 		local to = Vector3.new(q.X, 0, q.Z).Unit:Dot(flat)
 		local warm = math.clamp(to * 0.5 + 0.5, 0, 1) ^ 5 * low
-		local k = 0.72 + 0.24 * warm
+		local k = if overcast then 0.78 else 0.72 + 0.24 * warm
 		p.Color = Color3.new(col.R * k, col.G * k, col.B * k):Lerp(rgb(236, 190, 132), warm * 0.42)
 	end
 end
 S.pulse = 0 -- brief desaturation for perfect dodges
 local wet = 0
 local was, flicker
+local bridgeGone = false
+local function hideBridge(gone) -- the bridge of the dream hangs in the open sky, in sight of the cliff
+	bridgeGone = gone
+	for _, p in workspace.Dream:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.LocalTransparencyModifier = if gone then 1 else 0
+		end
+	end
+end
 local function light(dt)
 	NightTree.step(dt, not inHall(), bin)
 	paintGround()
-	local L = lookFor(wanted())
+	local place = wanted()
+	local overcast = place == "hub" or place == "cliff"
+	if overcast ~= bridgeGone then
+		hideBridge(overcast)
+	end
+	local L = lookFor(place)
 	if not cur or inHall() ~= was then -- no slow fade between places
 		cur = table.clone(L)
 		was = inHall()
@@ -262,7 +277,7 @@ local function light(dt)
 		end
 	end
 	Lighting.ClockTime, Lighting.Brightness = cur.t, cur.b
-	Lighting.EnvironmentDiffuseScale = if wanted() == "nave" or wanted() == "hub" then 0.03 else 0.12 -- the sky does not light a room
+	Lighting.EnvironmentDiffuseScale = if place == "nave" or place == "hub" then 0.03 else 0.12 -- the sky does not light a room
 	Lighting.Ambient, Lighting.OutdoorAmbient, Lighting.ExposureCompensation = cur.amb, cur.out, cur.e
 	atmo.Color, atmo.Decay, atmo.Density, atmo.Haze = cur.air, cur.decay, cur.den + wet * 0.12, cur.haze
 	seaAcc += dt
@@ -276,13 +291,13 @@ local function light(dt)
 		seaAcc = 0
 		local deep = cur.air:Lerp(rgb(20, 30, 42), 0.68)
 		terrain.WaterColor = deep
-		horizon(cur.air:Lerp(cur.cl, 0.25))
+		horizon(cur.air:Lerp(cur.cl, 0.25), overcast)
 		for _, p in outer do
 			p.Color = deep
 		end
 	end
 	if hazeAt and (Vector3.new(workspace.CurrentCamera.CFrame.X, hazeAt.Y, workspace.CurrentCamera.CFrame.Z) - hazeAt).Magnitude > 60 then
-		horizon(cur.air:Lerp(cur.cl, 0.25))
+		horizon(cur.air:Lerp(cur.cl, 0.25), overcast)
 	end
 	if clouds then
 		clouds.Color, clouds.Cover = cur.cl, cur.cov
