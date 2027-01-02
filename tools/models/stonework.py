@@ -1,5 +1,5 @@
 # Shared tools for everything we build out of stone in Blender. One unit is one stud.
-import bmesh, bpy, math, random
+import bmesh, bpy, math, random, sys
 import numpy as np
 from mathutils import Vector
 PI = math.pi; R = random.uniform
@@ -215,7 +215,8 @@ def stain(o, walls, flags, mossy): # damp and dirt in big soft stains, water dow
             ln, dv, rr, mu = N_("ShaderNodeVectorMath"), N_("ShaderNodeMath"), N_("ShaderNodeValToRGB"), N_("ShaderNodeMixRGB"); ln.operation, dv.operation, mu.blend_type = "LENGTH", "DIVIDE", "MULTIPLY"; dv.inputs[1].default_value, mu.inputs[0].default_value = 60, 1; e = rr.color_ramp.elements; e[0].position, e[1].position = .2, .96; e[0].color, e[1].color = (.2, .19, .18, 1), (.36, .3, .22, 1)
             for at, c in ((.34, (.5, .47, .43, 1)), (.5, (.72, .7, .66, 1)), (.78, (.66, .62, .55, 1))): e.new(at).color = c
             L_(co.outputs["Object"], ln.inputs[0]); L_(ln.outputs["Value"], dv.inputs[0]); L_(dv.outputs[0], rr.inputs[0]); L_(last, mu.inputs[1]); L_(rr.outputs[0], mu.inputs[2]); L_(mu.outputs[0], b)
-def bake(gear, path, deep=.4): # colour and shade into one picture each, then all of them into one GLB. deep is how light the darkest corner stays
+def bake(gear, path, deep=.4): # colour and shade into one picture each, then all of them into one GLB. deep is how light the darkest corner stays. only=A,B on the command line bakes just those
+    only = next((a[5:].split(",") for a in sys.argv if a.startswith("only=")), None); gear = [o for o in gear if not only or o.name in only]
     sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 48; sc.render.bake.margin = 4
     for o in gear:
         for q in gear: q.hide_render = q is not o

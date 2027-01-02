@@ -239,7 +239,7 @@ local function horizon(col, overcast)
 		local q = c.Position
 		local to = Vector3.new(q.X, 0, q.Z).Unit:Dot(flat)
 		local warm = math.clamp(to * 0.5 + 0.5, 0, 1) ^ 5 * low
-		local k = if overcast then 0.78 else 0.72 + 0.24 * warm
+		local k = if overcast then 0.56 else 0.72 + 0.24 * warm
 		p.Color = Color3.new(col.R * k, col.G * k, col.B * k):Lerp(rgb(236, 190, 132), warm * 0.42)
 	end
 end

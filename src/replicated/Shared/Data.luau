@@ -585,6 +585,7 @@ D.Hub = { -- the new hall, see vault New Hub
 	stations = { -- where you can touch a thing, several places if it is big
 		Table = { Vector3.new(5, 3, 14), Vector3.new(14, 3, -4), Vector3.new(-13, 3, -7) },
 		Altar = { Vector3.new(-32.8, 3, 8.8) },
+		Foes = { Vector3.new(-118, 3, 54), Vector3.new(-120, 3, 73) },
 		Tree = { Vector3.new(0, 12, -235), Vector3.new(-20, 12, -243), Vector3.new(20, 12, -243) },
 	},
 	heroes = { Blade = { pos = Vector3.new(22.9, 0, -30.3), yaw = 150 }, Bastion = { pos = Vector3.new(34.2, 0, -27.7), yaw = 126 }, Ranger = { pos = Vector3.new(41.4, 0, -17.6), yaw = 118 }, Oracle = { pos = Vector3.new(37.0, 0, -8.5), yaw = 96 } },
@@ -712,6 +713,7 @@ D.Stations = {
 	Call = { label = "Call a foe", info = "Any enemy or boss in the game, as often as you like", open = "call", test = true, pos = Vector3.new(24, 3, 4) },
 	Table = { label = "The Round Table", info = "Ring the small bell and fall asleep", open = "table", pos = Vector3.new(0, 3, 0) },
 	Tree = { label = "The Golden Tree", info = "Stand under it with the others. The leaves take you to the island", act = { "gather" }, hub = true },
+	Foes = { label = "The Open Books", info = "Everybody you have met in the dream, and how they fight", open = "foes", hub = true },
 	Mirror = { label = "The Mirror", info = "Dye your colours", open = "satchel", pos = Vector3.new(75.4, 4, 0) },
 	Altar = { label = "The Small Bell", info = "Hang three chimes on it. They go into the dream with you", open = "chimes", pos = Vector3.new(0, 5, -47) },
 }

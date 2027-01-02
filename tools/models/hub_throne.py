@@ -94,7 +94,11 @@ def end_wall(): # the far wall, torn open from the floor to the sky, what came d
     while z < 62:
         h = R(2.2, 3.2); l -= R(-.5, 1) if z < 26 else R(.1, 1.5); r += R(-.5, .9) if z < 34 else R(.2, 1.9); o = 46 if z < 30 else 24
         for a, b in ((-o, l), (r, o)):
-            if b - a > 1.5: g.course(a, b, 0, 5, z, z + h, 5.2)
+            bite = random.choice((-4.2, -2, 0, 0, 1.2, 2.6)) if z > 6 else 0 # one row in two is torn back or hangs over
+            a, b = (a, b + bite) if b == l else (a - bite, b)
+            if b - a > 1.5: g.course(a, b, 0, 5, z, z + h, random.choice((3.4, 5.2, 6.6)))
+            if z > 12 and random.random() < .55: # a loose block left lying on the edge
+                x, w, t = (b - 1.5 if b == l else a + 1.5), R(1.2, 2), R(.1, .3) * random.choice((-1, 1)); g.hexa([(x + p * w - t * q * 1.4, 2.4 + y, z + h + 1 + t * p * w + q * .95) for q in (-1, 1) for p, y in ((-1, -1.7), (1, -1.4), (1, 1.6), (-1, 1.3))])
         z += h
     corner(g, (38, 24))
     for sd, x0, n in ((-1, -11, 34), (1, 12, 26)):

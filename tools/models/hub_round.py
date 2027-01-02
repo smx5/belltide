@@ -247,8 +247,10 @@ def oak(c, n, k): random.seed(k); return mix(lin("2c2c30"), lin("3a3836"), R(0, 
 def bell(c, n, k):
     if c.z < 1.55: return mix(stone(c, n, k), lin("33383f"), .3)
     r = math.hypot(c.x, c.y)
-    if r < 2.7 and 4 < c.z < 10.3 or abs(c.x) > 4.6 and c.z < 9.95: return mix(lin("8a6a34"), lin("3c4a38"), min(1, max(0, (7.5 - c.z) / 5)) * .55 + (.15 if n.z > .3 else 0))
-    random.seed(k); return mix(lin("4a3828"), lin("2a211a"), R(.1, .5))
+    if r < 2.7 and 4 < c.z < 10.3 or abs(c.x) > 4.6 and c.z < 9.95:
+        if 5 < c.z < 5.6: return lin("9a7a44") # the rim, rubbed bright
+        rot = math.sin(c.x * 2.3 + c.z) * math.sin(c.y * 1.9 + 1); return mix(mix(lin("69502d"), lin("3d3020"), .3 + .3 * math.sin(c.z * 1.7 + c.x)), lin("46584a"), min(1, max(0, (8.2 - c.z) / 3)) * max(0, .5 + .5 * rot))
+    random.seed(k); return mix(lin("35281d"), lin("1e1813"), R(.1, .5))
 def burnt(c, n, k): random.seed(k); return mix(lin("3a3028"), lin("120f0e"), min(1, max(0, 1.3 - c.z / 12)) * .9 + R(0, .1))
 def cloth(c, n, k): random.seed(k); return mix(lin("6e1f22"), lin("3a1a1a"), R(0, .6))
 def ivy(bay): # from the ledge down, thick at the top
