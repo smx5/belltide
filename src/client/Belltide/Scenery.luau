@@ -26,7 +26,7 @@ end
 local LOOK = {
 	-- inside: one fire, a few candles, and the dark between them. The numbers were matched to a picture, see tools/hubcheck.py
 	nave = { t = 18.7, b = 1.1, amb = rgb(38, 42, 54), out = rgb(70, 76, 104), e = 0.25, air = rgb(96, 100, 128), decay = rgb(60, 56, 84), den = 0.2, haze = 0.8, tint = rgb(255, 250, 244), sat = -0.04, con = 0.1, cl = rgb(150, 150, 184), cov = 0.62 },
-	hub = { t = 9.4, b = 0.9, amb = rgb(30, 40, 41), out = rgb(104, 118, 122), e = 0.24, air = rgb(146, 162, 160), decay = rgb(78, 92, 92), den = 0.4, haze = 2.4, tint = rgb(240, 252, 244), sat = -0.16, con = 0.14, cl = rgb(186, 194, 194), cov = 0.9 },
+	hub = { t = 9.4, b = 0.9, amb = rgb(28, 37, 41), out = rgb(104, 118, 122), e = 0.14, air = rgb(132, 152, 164), decay = rgb(70, 85, 95), den = 0.42, haze = 2.7, tint = rgb(240, 252, 244), sat = -0.16, con = 0.14, cl = rgb(186, 194, 194), cov = 0.9 },
 	hall = { t = 18.7, b = 1.5, amb = rgb(60, 60, 86), out = rgb(120, 118, 158), e = 0.06, air = rgb(92, 84, 116), decay = rgb(64, 50, 86), den = 0.3, haze = 1.7, tint = rgb(248, 242, 255), sat = -0.1, con = 0.13, cl = rgb(150, 132, 160), cov = 0.62 },
 	lobby = { t = 17.72, b = 2.4, amb = rgb(74, 70, 104), out = rgb(112, 104, 140), e = 0.1, air = rgb(190, 170, 196), decay = rgb(120, 90, 130), den = 0.34, haze = 2.2, tint = rgb(255, 240, 236), sat = 0, con = 0.06, cl = rgb(200, 180, 206), cov = 0.7 },
 	proving = { t = 15.9, b = 2.6, amb = rgb(96, 98, 118), out = rgb(140, 140, 158), e = 0.05, air = rgb(176, 184, 204), decay = rgb(120, 126, 160), den = 0.22, haze = 1.3, tint = rgb(250, 248, 246), sat = -0.04, con = 0.08, cl = rgb(190, 192, 206), cov = 0.7 },
