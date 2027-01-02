@@ -577,6 +577,10 @@ D.Spire = Vector3.new(0, 400, -9400) -- the white tower before the last fight
 
 ----------------------------------------------------------------- the Hall of Oaths: where every run begins
 D.Hall = { origin = Vector3.new(0, 60, 5200), spawn = Vector3.new(0, 0, 36), yardZ = 62, dummies = { { -31, 70, 180 }, { -38, 81, 230 }, { -25, 84, 150 }, { 84, 118, 160 }, { 100, 134, 160 }, { 116, 150, 160 } } }
+D.Hub = { -- the new hall, see vault New Hub
+	origin = Vector3.new(1600, 60, 5200),
+	heroes = { Blade = { pos = Vector3.new(22.9, 0, -30.3), yaw = 150 }, Bastion = { pos = Vector3.new(34.2, 0, -27.7), yaw = 126 }, Ranger = { pos = Vector3.new(41.4, 0, -17.6), yaw = 118 }, Oracle = { pos = Vector3.new(37.0, 0, -8.5), yaw = 96 } },
+}
 D.Enemies.Dummy = { name = "Straw Sparring Dummy", stance = "none", dummy = true, hp = 9999, dmg = 0, speed = 0, poise = 90, tolls = 0, scale = 1, attacks = {} }
 -- pos is relative to the hall; yaw 0 looks north, towards the altar
 D.Folk = {

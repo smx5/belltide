@@ -20,6 +20,33 @@ local function station(id, pos, label, info)
 	return p
 end
 
+local function person(id, d, at, yaw, parent)
+	local src = if d.hero then RS.Assets.Heroes[d.hero] else RS.Assets.Folk[d.look]
+	local m = src:Clone()
+	m.Name = id
+	local held = m:FindFirstChild("MenuWeapon")
+	if held then
+		held:Destroy()
+	end
+	if d.tint then -- the same few outfits, dyed
+		Ctx.dye(m, d.tint, 0.5)
+	end
+	local hum, root = m.Humanoid, m.HumanoidRootPart
+	hum.DisplayDistanceType, hum.HealthDisplayType = Enum.HumanoidDisplayDistanceType.None, Enum.HumanoidHealthDisplayType.AlwaysOff
+	hum.EvaluateStateMachine = false
+	root.Anchored = true
+	m:PivotTo(CFrame.new(at + Vector3.new(0, hum.HipHeight + root.Size.Y / 2, 0)) * CFrame.Angles(0, math.rad(yaw), 0))
+	local w = if d.hero then D.Heroes[d.hero].weapon else d.weapon
+	if w then
+		Ctx.equip(m, w, 1)
+	end
+	m:SetAttribute("Rigged", true)
+	m:SetAttribute("Folk", id)
+	m.Parent = parent
+	m:AddTag("Rig")
+	return root
+end
+
 function Hall.start()
 	require(game:GetService("ServerStorage").HallGen).renew(workspace:WaitForChild("Hall"))
 	local f = Instance.new("Folder")
@@ -27,30 +54,12 @@ function Hall.start()
 	f.Parent = workspace:WaitForChild("Hall")
 	Hall.folder = f
 	for id, d in D.Folk do
-		local src = if d.hero then RS.Assets.Heroes[d.hero] else RS.Assets.Folk[d.look]
-		local m = src:Clone()
-		m.Name = id
-		local held = m:FindFirstChild("MenuWeapon")
-		if held then
-			held:Destroy()
-		end
-		if d.tint then -- the same few outfits, dyed
-			Ctx.dye(m, d.tint, 0.5)
-		end
-		local hum, root = m.Humanoid, m.HumanoidRootPart
-		hum.DisplayDistanceType, hum.HealthDisplayType = Enum.HumanoidDisplayDistanceType.None, Enum.HumanoidHealthDisplayType.AlwaysOff
-		hum.EvaluateStateMachine = false
-		root.Anchored = true
-		m:PivotTo(CFrame.new(O + d.pos + Vector3.new(0, hum.HipHeight + root.Size.Y / 2, 0)) * CFrame.Angles(0, math.rad(d.yaw), 0))
-		local w = if d.hero then D.Heroes[d.hero].weapon else d.weapon
-		if w then
-			Ctx.equip(m, w, 1)
-		end
-		m:SetAttribute("Rigged", true)
-		m:SetAttribute("Folk", id)
-		m.Parent = f
-		m:AddTag("Rig")
+		local root = person(id, d, O + d.pos, d.yaw, f)
 		station(id, d.pos + root.CFrame.LookVector * 1.5 + Vector3.new(0, 3, 0), "Speak with " .. d.name, d.title)
+	end
+	local hub = workspace:FindFirstChild("HubRooms")
+	for id, q in if hub then D.Hub.heroes else {} do
+		person(id, D.Folk[id], D.Hub.origin + q.pos, q.yaw, hub)
 	end
 	for id, s in D.Stations do
 		station(id, s.pos, s.label, s.info)

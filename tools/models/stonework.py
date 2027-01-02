@@ -9,8 +9,7 @@ def paint():
     m = bpy.data.materials.new("m"); m.use_nodes = True; n = m.node_tree; b = n.nodes["Principled BSDF"]
     a = n.nodes.new("ShaderNodeVertexColor"); a.layer_name = "Col"; n.links.new(a.outputs[0], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = .95; b.inputs["Specular IOR Level"].default_value = .08
     return m
-def build(name, vs, fs, tint, bevel=0):
-    """tint(centre, normal, part) gives the colour of a face; part is the number of the loose piece it belongs to."""
+def build(name, vs, fs, tint, bevel=0): # tint(centre, normal, number of the loose piece) gives the colour of a face
     me = bpy.data.meshes.new(name); me.from_pydata(vs, [], fs); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); me.materials.append(paint())
     bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
     if bevel: b = o.modifiers.new("b", "BEVEL"); b.width, b.segments, b.limit_method, b.angle_limit = bevel, 1, "ANGLE", .6; bpy.ops.object.modifier_apply(modifier="b")

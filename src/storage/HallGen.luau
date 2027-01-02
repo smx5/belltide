@@ -49,6 +49,7 @@ local function flame(p, at, size) -- drawn by the client, see Fire
 	a:SetAttribute("Tint", rgb(255, 168, 84))
 	a:AddTag("Fire")
 end
+H.flame = flame
 local function cup(parent, cf, w) -- an iron cup with a flame in it. cf: where its foot stands
 	local p = part(parent, V3(0.7, w, w), cf * CF(0, 0.35, 0) * CFrame.Angles(0, 0, math.pi / 2), rgb(44, 42, 50), { name = "Lantern", mat = Enum.Material.Metal, ghost = true })
 	p.Shape = Enum.PartType.Cylinder

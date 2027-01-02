@@ -139,6 +139,28 @@ def beams(): # boughs of the tree that broke through the roof, charred and cross
         P = [p + d * l * i / 5 + side * (i / 5) ** 2 + Vector((R(-.25, .25), R(-.25, .25), R(-.2, .2))) for i in range(6)]; g.tube(P, r, r * .35, 6)
         g.tube([P[3], P[3] + d * 1.6 + side * .9, P[3] + d * 2.6 + side * 2.1], r * .45, .1, 5)
     return g
+def doors(): # the closed oak doors at the end of a passage, arched at the top
+    g = Pile(); n = 8; w = 16.6 / n
+    for i in range(n):
+        x0 = -8.3 + w * i; x1 = x0 + w; top = lambda x: next(z / 4 for z in range(128, 60, -1) if big.reach(z / 4, .8) >= min(8.2, abs(x))); o = R(-.07, .07)
+        g.hexa([(x, y, 0) for x, y in ((x0 + .04, o), (x1 - .04, o), (x1 - .04, 1), (x0 + .04, 1))] + [(x, y, top(x)) for x, y in ((x0 + .04, o), (x1 - .04, o), (x1 - .04, 1), (x0 + .04, 1))])
+    for z in (3, 9.5, 16):
+        for sd in (-1, 1): a, b = sorted((sd * .3, sd * 7.4)); g.block(a, b, -.3, .2, z, z + .9, .03)
+    for sd in (-1, 1):
+        for k in range(8): a, b = PI * k / 4, PI * (k + 1) / 4; g.hexa([(sd * 1.3 + r * math.cos(u), y, 6.6 + r * math.sin(u)) for y in (-.6, -.35) for r, u in ((.55, a), (.8, a), (.8, b), (.55, b))])
+    return g
+def small_bell(): # the only one that still rings: a bronze bell on a crooked oak frame, hooks for three chimes
+    g = Wood()
+    for z0, z1, r in ((-.5, .7, 5.6), (.7, 1.5, 4.3)):
+        for k in range(8): a, b = 2 * PI * k / 8 + .01, 2 * PI * (k + 1) / 8 - .01; g.hexa([(r_ * math.cos(u), r_ * math.sin(u) * .8, z) for z in (z0, z1 - .02) for r_, u in ((.2, a), (r + R(-.2, .2), a), (r, b), (.2, b))])
+    V = Vector
+    for sd in (-1, 1): g.tube([V((sd * 3.9, 0, 1)), V((sd * 3.6, .1, 5)), V((sd * 3.7, 0, 9)), V((sd * 3.3, 0, 12.4))], .62, .42, 6); g.tube([V((sd * 3.6, 0, 8.6)), V((sd * 2.6, 0, 10)), V((sd * 1.3, 0, 11.2))], .32, .26, 5)
+    g.tube([V((-5.6, .1, 10.9)), V((-2, 0, 11.5)), V((2, 0, 11.3)), V((5.9, -.1, 12))], .5, .36, 6)
+    for x, l in ((-4.9, 2.2), (4.9, 1.8), (5.5, 2.5)): g.tube([V((x, 0, 11.3)), V((x, 0, 9.9))], .05, .05, 4); g.tube([V((x, 0, 9.9)), V((x, 0, 9.9 - l))], .2, .24, 6)
+    prof = ((.35, 10.9), (.5, 10.2), (1.15, 9.9), (1.45, 9.2), (1.6, 7.6), (1.95, 6.4), (2.5, 5.5), (2.5, 5.2), (2.1, 5.2), (1.5, 7), (1.2, 9)); n = 14; i = len(g.v)
+    g.v += [(r * math.cos(2 * PI * k / n), r * math.sin(2 * PI * k / n), z) for r, z in prof for k in range(n)]; g.f += [(i + a * n + k, i + (a + 1) * n + k, i + (a + 1) * n + (k + 1) % n, i + a * n + (k + 1) % n) for a in range(len(prof) - 1) for k in range(n)]
+    g.tube([V((0, 0, 9)), V((.1, 0, 5)), V((.1, 0, 4.4))], .14, .42, 6)
+    return g
 def walk(): # one length of a passage, along +Y
     g = Pile(); L = 14.5; prof = [(8.2, 0), (8.2, 2.6), (8.2, 5), (8.2, 7.6), (8.2, 10.2), (8.2, 12.6), (8.2, 15.2), (8.2, 18)] + [((12 * math.cos(big.end * i / 5) - big.off) + .7 * (1 - i / 5), 18 + 12.4 * math.sin(big.end * i / 5)) for i in range(1, 6)]
     for sd in (-1, 1):
@@ -229,6 +251,12 @@ def wall(c, n, k): random.seed(k); b = mix(PLASTER, lin("33383f"), .22 + .16 * m
 def vault(c, n, k): random.seed(k); return mix(STONE[0], lin("2f333d"), R(.42, .58))
 def flag(c, n, k): random.seed(k); b = mix(lin(random.choice(("4b4843", "454340", "524e47"))), lin("1c1b19"), R(.35, .6)); return mix(b, lin("2b301d"), R(.3, .6)) if random.random() < .2 else b
 def slab(c, n, k): b = mix(lin("5a564e"), lin("25231f"), .35 + .1 * math.sin(c.x * .5 + c.y * .4)); return mix(b, lin("1b1a18"), .45) if c.z < 2.5 else b
+def oak(c, n, k): random.seed(k); return mix(lin("2c2c30"), lin("3a3836"), R(0, .4)) if c.y < -.1 and c.z > 2 else mix(lin(random.choice(("4a3626", "3f2f22", "54402e"))), lin("201a15"), max(.15, .6 - c.z / 14))
+def bell(c, n, k):
+    if c.z < 1.55: return mix(stone(c, n, k), lin("33383f"), .3)
+    r = math.hypot(c.x, c.y)
+    if r < 2.7 and 4 < c.z < 10.3 or abs(c.x) > 4.6 and c.z < 9.95: return mix(lin("8a6a34"), lin("3c4a38"), min(1, max(0, (7.5 - c.z) / 5)) * .55 + (.15 if n.z > .3 else 0))
+    random.seed(k); return mix(lin("4a3828"), lin("2a211a"), R(.1, .5))
 def burnt(c, n, k): random.seed(k); return mix(lin("3a3028"), lin("120f0e"), min(1, max(0, 1.3 - c.z / 12)) * .9 + R(0, .1))
 def grass(c, n, k): random.seed(k); return mix(lin(random.choice(("56663a", "6a7444", "47582f"))), lin("1f2a18"), max(0, .75 - c.z / 2.4))
 def cloth(c, n, k): random.seed(k); return mix(lin("6e1f22"), lin("3a1a1a"), R(0, .6))
@@ -246,9 +274,9 @@ def S(n, p, t=wall):
     PLAIN = getattr(p, "plain", set()); return build(n, p.v, p.f, t)
 door, blind = S("Door", lower(True)), S("Blind", lower(False)); gallery, pillar, ribs, ribcut = S("Gallery", upper()), S("Pier", pier()), S("Rib", rib(1), vault), S("RibCut", rib(.42), vault)
 shell, torn = S("Web", web(False), vault), S("WebTorn", web(True), vault); flags, stone_table, root = S("Floor", floor(), flag), S("Table", table(), slab), S("Roots", roots(), wood); l = ivy(blind); leaves = build("Ivy", l.v, l.f, green)
-more = [build("Crown", crown.v, crown.f, green), S("Beams", beams(), burnt), S("Walk", walk()), S("WalkFloor", flags_(16.6, 14.5), flag), S("Steps", flags_(16.6, 29, lambda y: 1.25 * min(4, int(y / 6.2))), flag), S("Breach", breach()), S("Slabs", flags_(34, 76, gap=.1), flag), S("Tuft", tuft(), grass), S("Carpet", carpet(), cloth)]; l = bush(); more.append(build("Bush", l.v, l.f, green))
+more = [build("Crown", crown.v, crown.f, green), S("Beams", beams(), burnt), S("Doors", doors(), oak), S("SmallBell", small_bell(), bell), S("Walk", walk()), S("WalkFloor", flags_(16.6, 14.5), flag), S("Steps", flags_(16.6, 29, lambda y: 1.25 * min(4, int(y / 6.2))), flag), S("Breach", breach()), S("Slabs", flags_(34, 76, gap=.1), flag), S("Tuft", tuft(), grass), S("Carpet", carpet(), cloth)]; l = bush(); more.append(build("Bush", l.v, l.f, green))
 gear = [door, blind, gallery, pillar, ribs, ribcut, shell, torn, flags, stone_table, root, leaves] + more
-for o in gear: bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.normals_make_consistent(inside=False) if o.name not in ("Door", "Blind", "Gallery", "Walk", "Crown", "Ivy", "Bush", "Tuft", "Carpet") else None; bpy.ops.object.mode_set(mode="OBJECT")
+for o in gear: bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.normals_make_consistent(inside=False) if o.name not in ("Door", "Blind", "Gallery", "Walk", "SmallBell", "Crown", "Ivy", "Bush", "Tuft", "Carpet") else None; bpy.ops.object.mode_set(mode="OBJECT")
 print("MID", ", ".join("%s = { %g, %g, %g }" % (o.name, *[round((min(v.co[i] for v in o.data.vertices) + max(v.co[i] for v in o.data.vertices)) / 2, 3) for i in range(3)]) for o in gear)) # the table MID in Hub.luau
 print("ROUND", {o.name: (sum(len(p.vertices) - 2 for p in o.data.polygons), [round(v, 1) for v in o.dimensions]) for o in gear})
 if "bake" in args: bake(gear, os.path.join(out, "round.glb"), .6)
@@ -261,7 +289,7 @@ for a in range(0, 360, 30):
     place(door if a in DOORS else blind, a, True); place(gallery, a, True); place(pillar, a + 15); place(ribcut if a in (300, 330) else ribs, a + 15); place(torn if a in OPEN else shell, a)
     if a in (30, 120, 210, 300, 330): place(leaves, a, True)
 for k in range(4): c = flags.copy(); c.rotation_euler.z = k * PI / 2; bpy.context.scene.collection.objects.link(c)
-N = lambda n: bpy.data.objects[n]; N("Steps").location.y = N("Walk").location.y = 63; N("Breach").location = (0, 168, 5); N("Slabs").location = (0, 92, 5); N("Carpet").location = (0, 92, 5); c = N("Walk").copy(); c.location.y = 77.5; bpy.context.scene.collection.objects.link(c)
+N = lambda n: bpy.data.objects[n]; N("SmallBell").matrix_world = Matrix.Translation(polar(255, 40, 0)) @ Matrix.Rotation(math.radians(-255), 4, "Z"); N("Doors").location.y = 200; N("Steps").location.y = N("Walk").location.y = 63; N("Breach").location = (0, 168, 5); N("Slabs").location = (0, 92, 5); N("Carpet").location = (0, 92, 5); c = N("Walk").copy(); c.location.y = 77.5; bpy.context.scene.collection.objects.link(c)
 for o in (door, blind, gallery, pillar, ribs, ribcut, shell, torn, flags, leaves, N("WalkFloor"), N("Tuft"), N("Bush")): o.hide_render = True
 for a, r in ((8, 53), (-8, 53), (345, 46), (322, 40), (300, 46), (52, 53), (20, 12.5), (200, 12.5), (110, 52)): c = N("Tuft").copy(); c.location = polar(a, r, -.1); c.rotation_euler.z = a; bpy.context.scene.collection.objects.link(c)
 for x, y in ((-13, 176), (14, 177), (-9, 184), (11, 160)): c = N("Bush").copy(); c.location = (x, y, 5); c.scale = (2, 2, 2); bpy.context.scene.collection.objects.link(c)

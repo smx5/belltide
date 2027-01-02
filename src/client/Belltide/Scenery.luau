@@ -152,7 +152,7 @@ local function wanted()
 	if inHall() then
 		local q = workspace.CurrentCamera.Focus.Position - D.Hall.origin -- where you are, not where the view hangs behind you
 		local x, z = math.abs(q.X), math.abs(q.Z)
-		if x > 1000 then
+		if (q + D.Hall.origin - D.Hub.origin).Magnitude < 700 then
 			return "hub"
 		end
 		return if q.Y < 58 and (x * x + z * z < 57 * 57 or x < 84 and z < 24 or x < 11 and q.Z < 0 and z < 68) then "nave" else "hall"
