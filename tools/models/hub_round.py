@@ -191,25 +191,31 @@ def breach(): # the north wall of the throne room, torn open from top to bottom.
             d = R(0, 1) ** 1.3; x = x0 + sd * R(-2.5, 9) * (1 - d * .3); y = -d * 9 - .5; w = R(.9, 2); top = max(.5, (1 - d) * 6.5 * min(1, abs(x - x0 + sd * 3) / 7)); a = R(0, 3); c, s_ = math.cos(a), math.sin(a); tl = R(-.3, .3)
             g.hexa([(x + c * p * w - s_ * q * w * .75, y + s_ * p * w + c * q * w * .75, max(-.6, top - 1.7) + zz * 1.7 + p * tl * w) for zz in (0, 1) for p, q in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     return g
-def blade(g, p, a, h, lean, w, n=3): # one blade of grass that bends over under its own weight
+def blade(g, p, a, h, lean, w, n=2): # one blade of grass that bends over under its own weight
     o, s_ = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)) * w; i = len(g.v)
     for k in range(n): u = k / n; q = p + o * lean * u ** 1.8 + Vector((0, 0, h * (u - .3 * u ** 3))); g.v += [tuple(q - s_ * (1 - u * .6)), tuple(q + s_ * (1 - u * .6))]
     g.v.append(tuple(p + o * lean + Vector((0, 0, h * .68)))); g.f += [(i + 2 * k, i + 2 * k + 1, i + 2 * k + 3, i + 2 * k + 2) for k in range(n - 1)] + [(i + 2 * n - 2, i + 2 * n - 1, i + 2 * n)]
 def meadow(n, wide, h0, h1, lean, w):
     g = Pile()
     for _ in range(n): a, r = R(0, 2 * PI), R(0, 1) ** .6 * wide; blade(g, Vector((math.cos(a) * r, math.sin(a) * r * .7, 0)), R(0, 2 * PI), R(h0, h1) * (1.15 - .5 * r / wide), R(.3, 1) * lean, R(.7, 1.2) * w)
-    return g
+    return both(g)
+def both(g): # a second skin for the back of every blade, so both sides can have a normal that points up
+    n = len(g.v); g.v += g.v[:]; g.f += [tuple(n + i for i in q)[::-1] for q in g.f]; return g
 def fern():
     l = Leaves()
     for k in range(9):
         a = 2 * PI * k / 9 + R(-.2, .2); L = R(2, 3.2)
         for i in range(1, 7): u = i / 7; q = Vector((math.cos(a) * L * u, math.sin(a) * L * u, .3 + 2.3 * u - 2 * u * u)); [l.leaf(q, (math.cos(a) * .3, math.sin(a) * .3, 1), .95 * (1.1 - u * .8), a + sd * 1.1) for sd in (-1, 1)]
-    return l
-def rubble(): # what fell off the wall, highest at the back (+Y)
-    g = Pile()
-    for k in range(30):
-        d = R(0, 1) ** 1.2; x = random.gauss(0, 3.4) * (1.1 - d * .4); y = 1 - d * 7.5; w = R(.5, 1.5) * (1.1 - d * .4); top = max(.35, (1 - d) * 4 * max(0, 1 - abs(x) / 8)); a = R(0, 3); c, s_ = math.cos(a), math.sin(a); tl = R(-.35, .35)
-        g.hexa([(x + c * p * w - s_ * q * w * .7, y + s_ * p * w + c * q * w * .7, max(-.4, top - w) + zz * w * 1.1 + p * tl * w) for zz in (0, 1) for p, q in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    return both(l)
+def rubble(): # whole blocks that fell off the wall, highest at the back (+Y)
+    g = Pile(); lie = []
+    def rock(x, y, z, w, h):
+        a = R(0, 3); c, s_ = math.cos(a), math.sin(a); tx, ty = R(-.16, .16), R(-.16, .16)
+        g.hexa([(x + c * p * w - s_ * q * w * .7, y + s_ * p * w + c * q * w * .7, z + zz * h + p * tx * w + q * ty * w) for zz in (0, 1) for p, q in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    for _ in range(300):
+        w = R(.7, 1.7); x, y = R(-5.5, 5.5), R(-6, .8)
+        if len(lie) < 11 and y > -6 + abs(x) * .7 and all(math.hypot(x - a, y - b) > (w + c) * .95 for a, b, c in lie): lie.append((x, y, w)); rock(x, y, -.15, w, w * R(.9, 1.3))
+    for x, y, w, z in ((-1.2, -.2, 1.5, 1.5), (1.6, -.4, 1.2, 1.4), (.2, .3, 1.1, 2.9)): rock(x, y, z, w, w * 1.1)
     return g
 def banner(): # hangs from a pole, torn at the foot, z 0 is the pole
     g = Pile(); n, m = 8, 9; W = 6.4; ends = [R(13, 22) for _ in range(n + 1)]; ends[3] = 9.5; i0 = len(g.v)
@@ -282,7 +288,7 @@ def vault(c, n, k): random.seed(k); return mix(STONE[0], lin("2f333d"), R(.42, .
 def flag(c, n, k): random.seed(k); b = mix(lin(random.choice(("4b4843", "454340", "524e47"))), lin("1c1b19"), R(.4, .7)); return mix(b, lin("2b301d"), R(.4, .8)) if random.random() < .36 else b
 def lofty(c, n, k): random.seed(k); return mix(lin("3a2f26"), lin("221c18"), R(0, .5)) if c.z > 55 and c.y < 7.4 or abs(c.x) < 10 and 3 < c.y < 7.3 and c.z > TIER + 1 else mix(stone(c, n, k), lin("2c3138"), .35)
 def torn_cloth(c, n, k): return lin("2a2420") if c.z > -.35 else mix(lin("5c2226"), lin("1d1516"), min(.8, .15 - c.z / 26 + .12 * math.sin(c.x * 2)))
-def soft(c, n, k): random.seed(k); return mix(lin(random.choice(("4e5c38", "5c6442", "44552f", "6b6a48"))), lin("1b2416"), max(0, .85 - c.z / 1.6))
+def soft(c, n, k): random.seed(k); return mix(lin(random.choice(("2f4219", "384a1c", "28391a", "474b22"))), lin("10180b"), max(0, .8 - c.z / 2))
 def slab(c, n, k): b = mix(lin("5a564e"), lin("25231f"), .35 + .1 * math.sin(c.x * .5 + c.y * .4)); return mix(b, lin("1b1a18"), .45) if c.z < 2.5 else b
 def oak(c, n, k): random.seed(k); return mix(lin("2c2c30"), lin("3a3836"), R(0, .4)) if c.y < -.1 and c.z > 2 else mix(lin(random.choice(("4a3626", "3f2f22", "54402e"))), lin("201a15"), max(.15, .6 - c.z / 14))
 def bell(c, n, k):
@@ -306,9 +312,11 @@ def S(n, p, t=wall):
     PLAIN = getattr(p, "plain", set()); return build(n, p.v, p.f, t)
 door, blind = S("Door", lower(True)), S("Blind", lower(False)); gallery, pillar, ribs, ribcut = S("Gallery", upper()), S("Pier", pier()), S("Rib", rib(1), vault), S("RibCut", rib(.42), vault)
 shell, torn = S("Web", web(False), vault), S("WebTorn", web(True), vault); flags, stone_table, root = S("Floor", floor(), flag), S("Table", table(), slab), S("Roots", roots(), wood); l = ivy(blind); leaves = build("Ivy", l.v, l.f, green)
-more = [build("Crown", crown.v, crown.f, green), S("Beams", beams(), burnt), S("Doors", doors(), oak), S("SmallBell", small_bell(), bell), S("Walk", walk()), S("WalkFloor", flags_(16.6, 14.5), flag), S("Steps", flags_(16.6, 29, lambda y: 1.25 * min(4, int(y / 6.2))), flag), S("Breach", breach()), S("Slabs", flags_(34, 76, gap=.1), flag), S("Tuft", meadow(46, 1.5, 1.6, 3.4, 1.5, .1), soft), S("Sward", meadow(70, 3, .6, 1.5, .9, .09), soft), S("Rubble", rubble()), S("Banner", banner(), torn_cloth), S("Loft", loft(), lofty), S("Carpet", carpet(), cloth)]; l = bush(); more.append(build("Bush", l.v, l.f, green)); l = fern(); more.append(build("Fern", l.v, l.f, green))
+more = [build("Crown", crown.v, crown.f, green), S("Beams", beams(), burnt), S("Doors", doors(), oak), S("SmallBell", small_bell(), bell), S("Walk", walk()), S("WalkFloor", flags_(16.6, 14.5), flag), S("Steps", flags_(16.6, 29, lambda y: 1.25 * min(4, int(y / 6.2))), flag), S("Breach", breach()), S("Slabs", flags_(34, 76, gap=.1), flag), S("Tuft", meadow(55, 1.4, 1.8, 3.6, 1.2, .07), soft), S("Sward", meadow(105, 2.7, .9, 2.3, .8, .08), soft), S("Rubble", rubble()), S("Banner", banner(), torn_cloth), S("Loft", loft(), lofty), S("Carpet", carpet(), cloth)]; l = bush(); more.append(build("Bush", l.v, l.f, green)); l = fern(); more.append(build("Fern", l.v, l.f, green))
 gear = [door, blind, gallery, pillar, ribs, ribcut, shell, torn, flags, stone_table, root, leaves] + more
 for o in gear: bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.normals_make_consistent(inside=False) if o.name not in ("Door", "Blind", "Gallery", "Walk", "SmallBell", "Crown", "Ivy", "Bush", "Tuft", "Sward", "Fern", "Banner", "Carpet") else None; bpy.ops.object.mode_set(mode="OBJECT")
+for o in gear:
+    if o.name in ("Tuft", "Sward", "Fern"): o.data.normals_split_custom_set([(0, 0, 1)] * len(o.data.loops))
 print("MID", ", ".join("%s = { %g, %g, %g }" % (o.name, *[round((min(v.co[i] for v in o.data.vertices) + max(v.co[i] for v in o.data.vertices)) / 2, 3) for i in range(3)]) for o in gear)) # the table MID in Hub.luau
 print("ROUND", {o.name: (sum(len(p.vertices) - 2 for p in o.data.polygons), [round(v, 1) for v in o.dimensions]) for o in gear})
 for o in gear: # damp and dirt in big soft stains, only on stone

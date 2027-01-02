@@ -91,15 +91,17 @@ local MID = { -- middle of each piece in Blender, which says where its origin is
 	RibCut = { -0.008, -55.118, 67.36 }, Web = { 0, -37.855, 72.975 }, WebTorn = { 0, -52.761, 69.593 }, Floor = { 28.75, 28.703, -0.357 }, Table = { -0.124, 0.004, 1.78 },
 	Roots = { -29.117, 29.777, 54.174 }, Ivy = { 0.027, -0.95, 16.985 }, Crown = { -26.158, 30.171, 101.214 }, Beams = { 0.495, 0.052, 4.592 }, Doors = { 0, 0.2, 14.875 },
 	SmallBell = { 0.143, -0.01, 5.976 }, Walk = { 0, 7.25, 15.452 }, WalkFloor = { 0.001, 7.251, -1.075 }, Steps = { 0, 14.497, 0.803 }, Breach = { 0, -2.731, 25.52 },
-	Slabs = { 0.001, 37.998, -1.062 }, Tuft = { 0.046, -0.086, 1.225 }, Carpet = { -0.01, 30, 0.18 }, Sward = { 0.167, -0.227, 0.49 },
-	Fern = { -0.066, -0.206, 0.881 }, Rubble = { 1.124, -2.03, 1.691 }, Banner = { 0.003, -0.002, -9.582 }, Loft = { 0.001, 6.12, 48.037 }, Bush = { -0.01, -0.287, 1.707 },
+	Slabs = { 0.001, 37.998, -1.062 }, Tuft = { 0.04, -0.302, 1.299 }, Carpet = { -0.008, 30, 0.18 }, Sward = { -0.114, 0.149, 0.815 },
+	Fern = { -0.066, -0.206, 0.881 }, Rubble = { -0.651, -2.8, 1.948 }, Banner = { 0.002, -0.002, -9.706 }, Loft = { -0.004, 6.118, 47.996 }, Bush = { -0.01, -0.287, 1.707 },
 }
 local LOOK = { Ivy = M.Fabric, Crown = M.Fabric, Tuft = M.Fabric, Sward = M.Fabric, Fern = M.Fabric, Banner = M.Fabric, Bush = M.Fabric, Carpet = M.Fabric, Roots = M.Wood, Doors = M.Wood, Beams = M.Wood }
+local BOTH = { Tuft = true, Sward = true, Fern = true } -- the model already has both sides of each blade
 local function piece(name, cf, scale)
 	local m = script.Parent.RoundKit:FindFirstChild(name):Clone()
 	local q = MID[name]
 	m.Anchored, m.CanCollide, m.CanTouch, m.Material = true, false, false, LOOK[name] or M.Concrete
-	m.DoubleSided = LOOK[name] == M.Fabric
+	m.CastShadow = not BOTH[name]
+	m.DoubleSided = LOOK[name] == M.Fabric and not BOTH[name]
 	m.CFrame = CF(G.origin) * cf * CFrame.Angles(0, math.pi, 0) * CF(V3(-q[1], q[3], q[2]) * (scale or 1))
 	m.Size *= scale or 1
 	m.Parent = bin
