@@ -66,7 +66,7 @@ def bake(gear, path, deep=.4): # colour and shade into one picture each, then al
     for q in gear: q.hide_render = False
     bpy.ops.object.select_all(action="DESELECT")
     for o in gear: o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, use_selection=True, export_vertex_color="NONE")
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, use_selection=True, export_vertex_color="NONE", export_image_format="JPEG", export_image_quality=92)
 
 
 def solid(n, v, m=None):

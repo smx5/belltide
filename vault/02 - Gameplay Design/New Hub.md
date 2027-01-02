@@ -83,4 +83,4 @@ Take all of this as the measure for ours. The table, the figures, the signs, the
 ## The owner says yes to the look first (2027-01-01)
 They want to see how the end result will look before the rest is built. So: one real view, from where players appear, built completely in final quality in the game. That picture goes on the board and waits for a yes. Only then is the style used for the other rooms.
 
-**Built for this (2027-01-01):** the round hall, 112 across and 84 high, doors 28 high, two floors of arches, a tree through the broken dome, small bell, four characters, and the view to the cliff. Waits for the yes.
+**Built for this (2027-01-01):** the round hall, 112 across and 84 high, doors 28 high, two floors of arches, a tree through the broken dome, small bell, four characters, and the view to the cliff. The owner's answer, same day: "I agree with you with what still needs fixed… let's fix the things now, then continue." To fix: too clean and bright, spiky grass, flat black upper arches.

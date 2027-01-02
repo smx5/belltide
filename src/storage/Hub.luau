@@ -85,14 +85,16 @@ local WAYS = { -- from, to, width, goes through rock, height
 -- the round hall: twelve sides from RoundKit, made by tools/models/hub_round.py
 local R, SKY, NIGHT = math.rad, Color3.fromRGB(190, 212, 230), Color3.fromRGB(12, 15, 18)
 local DOORS, TORN = { [0] = true, [90] = true, [150] = true, [180] = true, [240] = true, [270] = true }, { [0] = true, [300] = true, [330] = true }
+local LOFT = { [0] = 1.1, [30] = 0.5, [60] = 0.8, [90] = 0.5, [240] = 0.7, [270] = 0.5, [300] = 1, [330] = 1.2 } -- light behind the upper arches
 local MID = { -- middle of each piece in Blender, which says where its origin is
 	Door = { -0.004, 2.617, 17.353 }, Blind = { 0.003, 2.621, 17.344 }, Gallery = { 0, 0.732, 48.106 }, Pier = { 0, -56.534, 30.35 }, Rib = { 0.003, -38.496, 72.386 },
 	RibCut = { -0.008, -55.118, 67.36 }, Web = { 0, -37.855, 72.975 }, WebTorn = { 0, -52.761, 69.593 }, Floor = { 28.75, 28.703, -0.357 }, Table = { -0.124, 0.004, 1.78 },
 	Roots = { -29.117, 29.777, 54.174 }, Ivy = { 0.027, -0.95, 16.985 }, Crown = { -26.158, 30.171, 101.214 }, Beams = { 0.495, 0.052, 4.592 }, Doors = { 0, 0.2, 14.875 },
 	SmallBell = { 0.143, -0.01, 5.976 }, Walk = { 0, 7.25, 15.452 }, WalkFloor = { 0.001, 7.251, -1.075 }, Steps = { 0, 14.497, 0.803 }, Breach = { 0, -2.731, 25.52 },
-	Slabs = { 0.001, 37.998, -1.062 }, Tuft = { -0.102, 0.195, 1.543 }, Carpet = { -0.006, 30, 0.18 }, Bush = { -0.01, -0.287, 1.707 },
+	Slabs = { 0.001, 37.998, -1.062 }, Tuft = { 0.046, -0.086, 1.225 }, Carpet = { -0.01, 30, 0.18 }, Sward = { 0.167, -0.227, 0.49 },
+	Fern = { -0.066, -0.206, 0.881 }, Rubble = { 1.124, -2.03, 1.691 }, Banner = { 0.003, -0.002, -9.582 }, Loft = { 0.001, 6.12, 48.037 }, Bush = { -0.01, -0.287, 1.707 },
 }
-local LOOK = { Ivy = M.Fabric, Crown = M.Fabric, Tuft = M.Fabric, Bush = M.Fabric, Carpet = M.Fabric, Roots = M.Wood, Doors = M.Wood, Beams = M.Wood }
+local LOOK = { Ivy = M.Fabric, Crown = M.Fabric, Tuft = M.Fabric, Sward = M.Fabric, Fern = M.Fabric, Banner = M.Fabric, Bush = M.Fabric, Carpet = M.Fabric, Roots = M.Wood, Doors = M.Wood, Beams = M.Wood }
 local function piece(name, cf, scale)
 	local m = script.Parent.RoundKit:FindFirstChild(name):Clone()
 	local q = MID[name]
@@ -154,6 +156,39 @@ local function basket(at)
 	m.Parent = bin
 	fire(at + V3(0, 5.6, 0), 2.6, 26, 1.3)
 end
+local PATH = { V3(13, 0, 40), V3(19, 0, 6), V3(14, 0, -18), V3(0, 0, -56) } -- from where players appear to the way out
+local function free(p, a, r)
+	for i = 1, #PATH - 1 do
+		local from, way = PATH[i], PATH[i + 1] - PATH[i]
+		if (from + way * math.clamp((p - from):Dot(way) / way:Dot(way), 0, 1) - p).Magnitude < 5.5 then
+			return false
+		end
+	end
+	for door in DOORS do
+		if r > 28 and math.abs((a - door + 180) % 360 - 180) < 11 then
+			return false
+		end
+	end
+	return r > 15 and (p - polar(255, 40, 0)).Magnitude > 8
+end
+local function growth() -- thick along the wall and where the light falls in, a little in the cracks
+	local rng = Random.new(5)
+	local function grow(a, r, kinds)
+		local p = polar(a, r, -0.1)
+		if free(p, a % 360, r) then
+			piece(kinds[rng:NextInteger(1, #kinds)], CF(p) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), rng:NextNumber(0.75, 1.3))
+		end
+	end
+	for a = 0, 355, 5 do
+		grow(a + rng:NextNumber(-2, 2), rng:NextNumber(50, 53.5), { "Tuft", "Sward", "Sward", "Fern" })
+	end
+	for _ = 1, 44 do
+		grow(rng:NextNumber(284, 346), rng:NextNumber(17, 48), { "Sward", "Sward", "Tuft", "Fern" })
+	end
+	for _ = 1, 26 do
+		grow(rng:NextNumber(0, 360), rng:NextNumber(20, 47), { "Sward", "Tuft" })
+	end
+end
 local function round()
 	folder("Round hall")
 	local earth = disc(0, -2.1, 0, 60, 2, Color3.fromRGB(44, 46, 32), "Earth")
@@ -167,6 +202,12 @@ local function round()
 		local bay, corner, across = side * CF(0, 0, -56), CFrame.Angles(0, R(180 - a - 15), 0), CFrame.Angles(0, R(180 - a), 0)
 		piece(if DOORS[a] then "Door" else "Blind", bay)
 		piece("Gallery", bay)
+		piece("Loft", bay)
+		if LOFT[a] then
+			local at = (bay * CF(0, 46, -5.5)).Position
+			light(at.X, at.Y, at.Z, 20, LOFT[a], if a == 60 or a == 240 or a == 90 then Color3.fromRGB(255, 176, 104) else SKY)
+			piece("Fern", bay * CF(if a % 60 == 0 then 6 else -6, 35, -5))
+		end
 		piece("Pier", corner)
 		piece(if a == 300 or a == 330 then "RibCut" else "Rib", corner)
 		piece(if TORN[a] then "WebTorn" else "Web", across)
@@ -207,8 +248,13 @@ local function round()
 	for _, name in { "Table", "Beams", "Roots", "Crown" } do
 		piece(name, CF())
 	end
-	for _, q in { { 8, 53 }, { 352, 53 }, { 345, 45 }, { 322, 39 }, { 300, 46 }, { 290, 52 }, { 52, 53 }, { 20, 16 }, { 205, 17 }, { 100, 16 }, { 110, 52 }, { 128, 52 }, { 170, 50 }, { 218, 52 }, { 315, 30 }, { 335, 34 }, { 15, 25 }, { 62, 28 }, { 95, 36 }, { 142, 30 }, { 188, 22 }, { 232, 31 }, { 262, 24 }, { 280, 38 } } do
-		piece("Tuft", CF(polar(q[1], q[2], -0.1)) * CFrame.Angles(0, q[1], 0), 0.8 + q[1] % 7 / 12)
+	growth()
+	for _, q in { { 30, 51 }, { 120, 51 }, { 210, 50 }, { 298, 51 } } do
+		piece("Rubble", CF(polar(q[1], q[2], 0)) * CFrame.Angles(0, R(-q[1]), 0))
+		unseen(V3(9, 4, 4), CF(polar(q[1], q[2] + 1, 1)) * CFrame.Angles(0, R(-q[1]), 0))
+	end
+	for _, q in { 15, 75, 105, 225, 285, 345 } do
+		piece("Banner", CF(polar(q, 52.4, 33.5)) * CFrame.Angles(0, R(-q), 0))
 	end
 	part(V3(4, 27, 27), CF(0, 2, 0) * CFrame.Angles(0, 0, math.pi / 2), MORTAR, "Solid", Enum.PartType.Cylinder).Transparency = 1
 	unseen(V3(13, 14, 7), CF(polar(317, 50, 7)) * CFrame.Angles(0, R(-317), 0))
@@ -227,7 +273,7 @@ local function round()
 	basket(V3(12.5, 0, -49))
 	mist(V3(0, 5, 0), V3(90, 8, 90), 9)
 	mist(V3(0, 50, 0), V3(80, 20, 80), 5)
-	light(0, 46, 0, 90, 0.4, SKY)
+	light(0, 46, 0, 90, 0.28, SKY)
 	shaft(polar(322, 36, 74), V3(2, 0, 2), 16, 40, 0.8)
 	shaft(polar(322, 30, 74), V3(10, 0, -6), 6, 14, 0.78)
 	local moon = part(V3(1, 1, 1), CFrame.lookAt(polar(322, 34, 58), V3(3, 0, 3)), SKY, "Moon")
